@@ -54,7 +54,8 @@
   <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
     <div class="glass-panel w-full max-w-md rounded-2xl border border-amber-400/35 shadow-2xl overflow-hidden">
       <div class="px-6 py-5 bg-[#0b224d] border-b border-blue-400/25 flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-full bg-white p-1 flex-shrink-0 border-2 border-amber-400">
+        <div class="w-12 h-12 rounded-full bg-white p-1 flex-shrink-0 border-2 border-amber-400 overflow-hidden flex items-center justify-center">
+          <img src="logo-bpbd-papua.png" alt="Logo BPBD Papua" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-contain rounded-full" />
           <svg viewBox="0 0 100 100" class="w-full h-full">
             <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
             <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -112,7 +113,8 @@
 
     <header class="rounded-2xl border border-amber-400/30 bg-[#071530] shadow-2xl px-4 py-3.5 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1 shadow-lg flex-shrink-0 border-2 border-amber-400">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1 shadow-lg flex-shrink-0 border-2 border-amber-400 overflow-hidden flex items-center justify-center">
+          <img src="logo-bpbd-papua.png" alt="Logo BPBD Papua" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-contain rounded-full" />
           <svg viewBox="0 0 100 100" class="w-full h-full">
             <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
             <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -411,11 +413,11 @@
             <input type="number" id="form-kapasitas" min="0" required placeholder="150" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Tren Jiwa vs Kemarin (+/-)</label>
+            <label class="block text-xs font-semibold text-blue-200 mb-1">Selisih Jiwa (+/-)</label>
             <input type="number" id="form-delta-jiwa" value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Tren KK vs Kemarin (+/-)</label>
+            <label class="block text-xs font-semibold text-blue-200 mb-1">Selisih KK (+/-)</label>
             <input type="number" id="form-delta-kk" value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
           </div>
         </div>
@@ -574,6 +576,8 @@
       return {
         ...raw,
         totalJiwa,
+        deltaJiwa: Number(raw.deltaJiwa ?? 0),
+        deltaKk: Number(raw.deltaKk ?? 0),
         rincian: {
           laki18_59: Number(r.laki18_59 ?? raw.demografi?.laki ?? 0),
           perempuan18_59: Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0),
@@ -821,6 +825,12 @@
           ? 'bg-rose-500/20 text-rose-300 border-rose-400/40'
           : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
 
+        const deltaLabel = Number(p.deltaJiwa || 0) === 0
+          ? '<span class="text-slate-400">Tidak ada selisih jiwa</span>'
+          : Number(p.deltaJiwa) > 0
+          ? `<span class="text-emerald-300 font-semibold">+${Number(p.deltaJiwa).toLocaleString('id-ID')} Jiwa ditambah</span>`
+          : `<span class="text-rose-300 font-semibold">${Number(p.deltaJiwa).toLocaleString('id-ID')} Jiwa dikurangi</span>`;
+
         return `
           <div class="glass-panel rounded-2xl p-4 border border-blue-400/25 flex flex-col justify-between gap-3.5">
             <div>
@@ -870,7 +880,7 @@
             </div>
 
             <div class="pt-2.5 border-t border-blue-400/15 flex items-center justify-between text-[11px] text-slate-300">
-              <span>Rentan: <strong class="text-amber-300">${rTotal} Jiwa</strong> • Sisa Kapasitas: <strong class="text-sky-300">${p.kapasitasTersisa}</strong></span>
+              <span>${deltaLabel}</span>
               <span class="font-mono text-slate-400">${p.updatedAt.split(' ')[1] || ''} WIT</span>
             </div>
           </div>
@@ -890,7 +900,7 @@
         const currentJiwa = calculatePoskoTotalJiwa(p);
         const nextJiwa = Math.max(0, currentJiwa + delta);
         const actualDiff = nextJiwa - currentJiwa;
-        p.deltaJiwa = (p.deltaJiwa || 0) + actualDiff;
+        p.deltaJiwa = Number(p.deltaJiwa || 0) + actualDiff;
 
         if (actualDiff > 0) {
           const addLaki = Math.ceil(actualDiff / 2);
@@ -917,8 +927,9 @@
       } else if (field === 'kk') {
         const prevKk = Number(p.kk || 0);
         const nextKk = Math.max(0, prevKk + delta);
+        const actualKkDiff = nextKk - prevKk;
         p.kk = nextKk;
-        p.deltaKk = (p.deltaKk || 0) + (nextKk - prevKk);
+        p.deltaKk = Number(p.deltaKk || 0) + actualKkDiff;
       }
 
       p.updatedAt = getCurrentWitStamp();
@@ -1005,7 +1016,14 @@
       updateModalTotalPreview();
 
       const id = document.getElementById('form-id').value;
+      const existing = id ? poskoList.find(item => item.id === id) : null;
+      const oldJiwa = existing ? calculatePoskoTotalJiwa(existing) : 0;
+      const oldKk = existing ? Number(existing.kk || 0) : 0;
+
       const stamp = getCurrentWitStamp();
+      const newKk = parseInt(document.getElementById('form-kk').value, 10) || 0;
+      const inputDeltaJiwa = parseInt(document.getElementById('form-delta-jiwa').value, 10) || 0;
+      const inputDeltaKk = parseInt(document.getElementById('form-delta-kk').value, 10) || 0;
 
       const rawPayload = {
         id: id || `POSKO-${Date.now()}`,
@@ -1013,13 +1031,13 @@
         status: document.getElementById('form-status').value,
         isNew: !id,
         wilayah: document.getElementById('form-wilayah').value,
-        kk: parseInt(document.getElementById('form-kk').value, 10) || 0,
+        kk: newKk,
         kapasitasTersisa: parseInt(document.getElementById('form-kapasitas').value, 10) || 0,
         koordinator: document.getElementById('form-koordinator').value.trim(),
         kontak: document.getElementById('form-kontak').value.trim(),
         updatedAt: stamp,
-        deltaJiwa: parseInt(document.getElementById('form-delta-jiwa').value, 10) || 0,
-        deltaKk: parseInt(document.getElementById('form-delta-kk').value, 10) || 0,
+        deltaJiwa: inputDeltaJiwa,
+        deltaKk: inputDeltaKk,
         rincian: {
           laki18_59: parseInt(document.getElementById('form-laki-18-59').value, 10) || 0,
           perempuan18_59: parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0,
@@ -1036,21 +1054,34 @@
       const payload = normalizePoskoRecord(rawPayload);
       const totalJiwa = payload.totalJiwa;
 
-      if (id) {
-        const index = poskoList.findIndex(item => item.id === id);
-        if (index !== -1) {
-          payload.isNew = poskoList[index].isNew;
-          poskoList[index] = payload;
+      if (existing) {
+        const diffJiwa = totalJiwa - oldJiwa;
+        const diffKk = newKk - oldKk;
+        if (inputDeltaJiwa === Number(existing.deltaJiwa || 0) && diffJiwa !== 0) {
+          payload.deltaJiwa = Number(existing.deltaJiwa || 0) + diffJiwa;
         }
+        if (inputDeltaKk === Number(existing.deltaKk || 0) && diffKk !== 0) {
+          payload.deltaKk = Number(existing.deltaKk || 0) + diffKk;
+        }
+        payload.isNew = existing.isNew;
+
+        const index = poskoList.findIndex(item => item.id === id);
+        poskoList[index] = payload;
         addActivityLog(`Mengubah rincian 8 kategori posko: ${payload.nama} (Total: ${totalJiwa} Jiwa)`);
         showToast(`Data ${payload.nama} diperbarui & tersinkron ke Dashboard.`, 'success');
       } else {
+        if (inputDeltaJiwa === 0 && totalJiwa > 0) {
+          payload.deltaJiwa = totalJiwa;
+        }
+        if (inputDeltaKk === 0 && newKk > 0) {
+          payload.deltaKk = newKk;
+        }
         poskoList.push(payload);
         addActivityLog(`Menambahkan posko baru: ${payload.nama} (${payload.wilayah}, ${totalJiwa} Jiwa)`);
         showToast(`${payload.nama} ditambahkan & tersinkron ke Dashboard.`, 'success');
       }
 
-      broadcastSync(id ? 'posko_updated' : 'posko_added');
+      broadcastSync(existing ? 'posko_updated' : 'posko_added');
       closePoskoModal();
       renderAdminPanel();
     }
@@ -1193,8 +1224,8 @@ _Siaga Bencana, Tangguh Bersama_`;
               applySettingsToUI();
             }
             broadcastSync('json_restore');
-            renderAdminPanel();
             addActivityLog(`Memulihkan database dari file backup (${file.name})`);
+            renderAdminPanel();
             showToast('Data berhasil dipulihkan & disinkronkan ke Dashboard.', 'success');
           } else {
             showToast('Format file backup JSON tidak valid.', 'warning');
