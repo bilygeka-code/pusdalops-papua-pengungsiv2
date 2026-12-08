@@ -652,13 +652,15 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
+        localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
         if (syncChannel) {
           syncChannel.postMessage({
             type: 'POSKO_SYNC',
             reason,
             updatedAt: getCurrentWitStamp(),
             poskoList,
-            settings: systemSettings
+            settings: systemSettings,
+            logs: activityLogs
           });
         }
       } catch (e) {
@@ -699,7 +701,11 @@
           if (event.data.settings) {
             systemSettings = { ...DEFAULT_SETTINGS, ...event.data.settings };
           }
-          loadSettingsAndLogs();
+          if (Array.isArray(event.data.logs)) {
+            activityLogs = event.data.logs;
+          } else {
+            loadSettingsAndLogs();
+          }
           applySettingsToUI();
           renderAdminPanel();
         }
@@ -712,14 +718,17 @@
         const legacy = !saved ? localStorage.getItem(LEGACY_STORAGE_KEY) : null;
         if (saved) {
           const parsed = JSON.parse(saved);
-          poskoList = Array.isArray(parsed) ? parsed.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+          poskoList = Array.isArray(parsed)
+            ? parsed.map(normalizePoskoRecord)
+            : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
         } else if (legacy) {
           const parsedLegacy = JSON.parse(legacy);
-          poskoList = Array.isArray(parsedLegacy) ? parsedLegacy.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
-          broadcastSync('legacy_migrate');
+          poskoList = Array.isArray(parsedLegacy)
+            ? parsedLegacy.map(normalizePoskoRecord)
+            : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
         } else {
           poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
-          broadcastSync('init');
         }
       } catch (e) {
         poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
@@ -741,7 +750,6 @@
             officer: systemSettings.officerName,
             action: 'Inisialisasi Panel Admin Pusdalops PB BPBD Provinsi Papua (Ibu Hamil Dikecualikan dari Total)'
           }];
-          localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
         }
       } catch (e) {
         systemSettings = { ...DEFAULT_SETTINGS };
@@ -795,6 +803,7 @@
         sessionStorage.setItem(SESSION_KEY, 'true');
         unlockAdminUI();
         addActivityLog('Petugas piket masuk ke Panel Admin');
+        broadcastSync('admin_login');
         showToast('Akses Panel Admin Pusdalops diberikan.', 'success');
       } else {
         document.getElementById('admin-pin-error').classList.remove('hidden');
@@ -805,6 +814,7 @@
       sessionStorage.setItem(SESSION_KEY, 'true');
       unlockAdminUI();
       addActivityLog('Masuk Mode Demo Panel Admin');
+      broadcastSync('admin_demo_login');
       showToast('Masuk ke Panel Admin (Mode Demo).', 'info');
     }
 
@@ -980,9 +990,9 @@
 
       p.updatedAt = getCurrentWitStamp();
       poskoList[idx] = normalizePoskoRecord(p);
-      broadcastSync('quick_adjust');
       const updatedJiwa = calculatePoskoTotalJiwa(poskoList[idx]);
       addActivityLog(`Update cepat ${p.nama}: ${field.toUpperCase()} ${delta > 0 ? '+' + delta : delta} (Total: ${updatedJiwa} Jiwa / ${p.kk} KK)`);
+      broadcastSync('quick_adjust');
       renderAdminPanel();
       showToast(`Tersinkron ke Dashboard: ${p.nama} (${updatedJiwa} Jiwa, ${p.kk} KK)`, 'success');
     }
@@ -1142,8 +1152,8 @@
       }
       const target = poskoList.find(p => p.id === poskoId);
       poskoList = poskoList.filter(p => p.id !== poskoId);
-      broadcastSync('posko_deleted');
       addActivityLog(`Menghapus posko pengungsian: ${target ? target.nama : poskoId}`);
+      broadcastSync('posko_deleted');
       renderAdminPanel();
       showToast(`Posko "${target ? target.nama : ''}" telah dihapus.`, 'info');
     }
@@ -1160,8 +1170,8 @@
       systemSettings.requirePin = document.getElementById('set-require-pin').checked;
 
       applySettingsToUI();
-      broadcastSync('settings_updated');
       addActivityLog(`Memperbarui pengaturan operasional (${systemSettings.officerName})`);
+      broadcastSync('settings_updated');
       showToast('Pengaturan berhasil disimpan & disinkronkan.', 'success');
     }
 
@@ -1259,6 +1269,7 @@ _Siaga Bencana, Tangguh Bersama_`;
       a.click();
       URL.revokeObjectURL(url);
       addActivityLog('Mengunduh file cadangan database JSON');
+      broadcastSync('json_backup');
       showToast('Backup JSON berhasil diunduh.', 'success');
     }
 
@@ -1275,8 +1286,8 @@ _Siaga Bencana, Tangguh Bersama_`;
               systemSettings = { ...DEFAULT_SETTINGS, ...parsed.settings };
               applySettingsToUI();
             }
-            broadcastSync('json_restore');
             addActivityLog(`Memulihkan database dari file backup (${file.name})`);
+            broadcastSync('json_restore');
             renderAdminPanel();
             showToast('Data berhasil dipulihkan & disinkronkan ke Dashboard.', 'success');
           } else {
@@ -1291,9 +1302,12 @@ _Siaga Bencana, Tangguh Bersama_`;
     }
 
     function resetDefaultData() {
+      if (!window.confirm('Kembalikan seluruh data posko ke konfigurasi awal BPBD Papua?')) {
+        return;
+      }
       poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
-      broadcastSync('reset_default');
       addActivityLog('Melakukan reset data posko ke konfigurasi default BPBD Papua');
+      broadcastSync('reset_default');
       renderAdminPanel();
       showToast('Data dikembalikan ke awal & tersinkron ke Dashboard.', 'info');
     }
@@ -1323,6 +1337,7 @@ _Siaga Bencana, Tangguh Bersama_`;
       localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
       renderActivityLogs();
       document.getElementById('admin-log-count').textContent = '0';
+      broadcastSync('logs_cleared');
       showToast('Log aktivitas dibersihkan.', 'info');
     }
 
