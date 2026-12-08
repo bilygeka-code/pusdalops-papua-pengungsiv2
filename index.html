@@ -120,9 +120,9 @@
       </div>
 
       <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Logo BPBD Ukuran Penuh + Judul -->
+        <!-- Logo BPBD Tanpa Bingkai & Background Putih + Judul -->
         <div class="flex items-center gap-3.5 sm:gap-4">
-          <div class="h-16 sm:h-20 min-w-[64px] max-w-[140px] rounded-xl bg-white/95 p-1.5 shadow-lg shadow-blue-950/80 flex-shrink-0 flex items-center justify-center border-2 border-amber-400">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center">
             <img
               id="bpbd-logo-img"
               src="logo-bpbd-papua.png"
@@ -130,9 +130,9 @@
               onclick="openFullLogoModal(this.src)"
               title="Klik untuk melihat logo ukuran penuh"
               onerror="this.classList.add('hidden'); document.getElementById('bpbd-logo-fallback').classList.remove('hidden');"
-              class="max-h-full max-w-full w-auto h-auto object-contain cursor-pointer"
+              class="w-full h-full object-contain cursor-pointer"
             />
-            <svg id="bpbd-logo-fallback" viewBox="0 0 100 100" class="hidden w-14 h-14">
+            <svg id="bpbd-logo-fallback" viewBox="0 0 100 100" class="hidden w-full h-full">
               <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
               <circle cx="50" cy="50" r="35" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
               <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -171,7 +171,7 @@
             </div>
             <div class="flex items-center gap-2 mt-1 text-xs sm:text-[13px] font-mono font-semibold text-white">
               <i class="fa-regular fa-clock text-blue-300"></i>
-              <span id="live-clock-wit">Selasa, 8 Desember 2026 14:34:00 WIT</span>
+              <span id="live-clock-wit">Selasa, 8 Desember 2026 14:43:00 WIT</span>
             </div>
           </div>
 
@@ -495,23 +495,23 @@
         status: 'Aktif',
         isNew: false,
         wilayah: 'Kota Jayapura',
-        kk: 114,
-        kapasitasTersisa: 150,
-        koordinator: 'Bpk. Andi Pratama',
-        kontak: '0812-4801-2211',
-        updatedAt: '08/12/2026 13:05 WIT',
-        deltaJiwa: 5,
-        deltaKk: 1,
+        kk: 0,
+        kapasitasTersisa: 0,
+        koordinator: '',
+        kontak: '',
+        updatedAt: '08/12/2026 14:43 WIT',
+        deltaJiwa: 0,
+        deltaKk: 0,
         rincian: {
-          laki18_59: 265,
-          perempuan18_59: 278,
-          bayi0_11: 38,
-          anak5_12: 112,
-          remaja13_17: 96,
-          bumilMenyusui: 44,
-          ibuHamilOnly: 14,
-          disabilitas: 8,
-          lansia60Plus: 30
+          laki18_59: 0,
+          perempuan18_59: 0,
+          bayi0_11: 0,
+          anak5_12: 0,
+          remaja13_17: 0,
+          bumilMenyusui: 0,
+          ibuHamilOnly: 0,
+          disabilitas: 0,
+          lansia60Plus: 0
         }
       },
       {
@@ -520,23 +520,23 @@
         status: 'Aktif',
         isNew: false,
         wilayah: 'Kota Jayapura',
-        kk: 30,
-        kapasitasTersisa: 100,
-        koordinator: 'Ibu Siti Aminah',
-        kontak: '0813-5410-8890',
-        updatedAt: '08/12/2026 13:00 WIT',
-        deltaJiwa: 12,
-        deltaKk: 3,
+        kk: 0,
+        kapasitasTersisa: 0,
+        koordinator: '',
+        kontak: '',
+        updatedAt: '08/12/2026 14:43 WIT',
+        deltaJiwa: 0,
+        deltaKk: 0,
         rincian: {
-          laki18_59: 48,
-          perempuan18_59: 52,
-          bayi0_11: 7,
-          anak5_12: 18,
-          remaja13_17: 14,
-          bumilMenyusui: 11,
-          ibuHamilOnly: 4,
-          disabilitas: 3,
-          lansia60Plus: 11
+          laki18_59: 0,
+          perempuan18_59: 0,
+          bayi0_11: 0,
+          anak5_12: 0,
+          remaja13_17: 0,
+          bumilMenyusui: 0,
+          ibuHamilOnly: 0,
+          disabilitas: 0,
+          lansia60Plus: 0
         }
       },
       {
@@ -545,23 +545,23 @@
         status: 'Aktif',
         isNew: false,
         wilayah: 'Kab. Jayapura',
-        kk: 45,
-        kapasitasTersisa: 180,
-        koordinator: 'Bpk. Markus W.',
-        kontak: '0821-9876-4412',
-        updatedAt: '08/12/2026 12:55 WIT',
-        deltaJiwa: 8,
-        deltaKk: 2,
+        kk: 0,
+        kapasitasTersisa: 0,
+        koordinator: '',
+        kontak: '',
+        updatedAt: '08/12/2026 14:43 WIT',
+        deltaJiwa: 0,
+        deltaKk: 0,
         rincian: {
-          laki18_59: 64,
-          perempuan18_59: 68,
-          bayi0_11: 9,
-          anak5_12: 24,
-          remaja13_17: 18,
-          bumilMenyusui: 15,
-          ibuHamilOnly: 6,
-          disabilitas: 6,
-          lansia60Plus: 17
+          laki18_59: 0,
+          perempuan18_59: 0,
+          bayi0_11: 0,
+          anak5_12: 0,
+          remaja13_17: 0,
+          bumilMenyusui: 0,
+          ibuHamilOnly: 0,
+          disabilitas: 0,
+          lansia60Plus: 0
         }
       }
     ];
@@ -580,6 +580,7 @@
       const ibuHamilOnly = Math.min(Math.max(0, Number(r.ibuHamilOnly ?? raw.rentan?.ibuHamil ?? 0)), Math.max(0, bumilMenyusui));
       return {
         ...raw,
+        koordinator: raw.koordinator ?? '',
         rincian: {
           laki18_59: Number(r.laki18_59 ?? raw.demografi?.laki ?? 0),
           perempuan18_59: Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0),
@@ -1063,7 +1064,7 @@
         const matchKeyword =
           p.nama.toLowerCase().includes(keyword) ||
           p.wilayah.toLowerCase().includes(keyword) ||
-          p.koordinator.toLowerCase().includes(keyword);
+          (p.koordinator || '').toLowerCase().includes(keyword);
         return matchWilayah && matchKeyword;
       });
 
@@ -1113,7 +1114,7 @@
               <td class="py-3 px-4 text-right font-mono font-semibold text-emerald-300">${Number(p.kk || 0).toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-right font-mono font-bold text-amber-300">${rTotal.toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-slate-200">
-                <div>${p.koordinator}</div>
+                <div>${p.koordinator || '-'}</div>
                 ${p.kontak ? `<div class="text-[11px] font-mono text-slate-400">${p.kontak}</div>` : ''}
               </td>
               <td class="py-3 px-4 text-center">
@@ -1172,4 +1173,3 @@
   </script>
 </body>
 </html>
-```[cite: 8]
