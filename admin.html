@@ -87,7 +87,7 @@
 
       <form onsubmit="verifyAdminPin(event)" class="p-6 space-y-4">
         <p class="text-xs text-slate-300 leading-relaxed">
-          Masukkan <strong>PIN Otorisasi Petugas Piket</strong> untuk mengelola data pengungsi. Setiap perubahan tersinkron otomatis ke <strong>Dashboard Utama</strong>.
+          Masukkan <strong>PIN Otorisasi Petugas Piket</strong> untuk mengelola data pengungsi (8 kategori rincian; <strong>Ibu Hamil tidak dihitung dalam jumlah total pengungsi</strong>). Setiap perubahan tersinkron otomatis ke <strong>Dashboard Utama</strong>.
         </p>
 
         <div>
@@ -108,7 +108,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2">
-          <a href="index.html" target="_blank" class="w-full sm:w-auto text-center px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-blue-300 border border-blue-400/25 transition">
+          <a href="index.html" target="_blank" rel="noopener" class="w-full sm:w-auto text-center px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-blue-300 border border-blue-400/25 transition">
             <i class="fa-solid fa-display mr-1.5"></i>Buka Dashboard
           </a>
           <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -181,6 +181,7 @@
         <p class="text-2xl font-extrabold text-white mt-0.5">
           <span id="admin-stat-jiwa">1.169</span> <span class="text-xs font-semibold text-blue-300">Jiwa</span>
         </p>
+        <p class="text-[10px] text-slate-400 mt-0.5">Ibu Hamil tidak dihitung</p>
       </div>
       <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-emerald-500">
         <p class="text-[11px] font-bold uppercase text-slate-400">Total Kepala Keluarga</p>
@@ -189,7 +190,7 @@
         </p>
       </div>
       <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-amber-500">
-        <p class="text-[11px] font-bold uppercase text-slate-400">Total Kelompok Rentan</p>
+        <p class="text-[11px] font-bold uppercase text-slate-400">Kelompok Rentan & Khusus</p>
         <p class="text-2xl font-extrabold text-white mt-0.5">
           <span id="admin-stat-rentan">481</span> <span class="text-xs font-semibold text-amber-300">Jiwa</span>
         </p>
@@ -223,7 +224,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300 bg-[#081838]/90 px-4 py-2.5 rounded-xl border border-blue-400/20">
         <span>
           <i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>
-          <strong>Update Cepat Lapangan:</strong> Gunakan tombol <strong>+1 / -1</strong> atau <strong>+5 / -5</strong> untuk memperbarui jumlah pengungsi & KK secara instan ke Dashboard Utama, atau klik ikon <i class="fa-solid fa-pen-to-square text-amber-300"></i> untuk edit rincian lengkap.
+          <strong>Update Cepat Lapangan:</strong> Gunakan tombol <strong>+1 / -1</strong> atau <strong>+5 / -5</strong> untuk memperbarui jumlah pengungsi & KK secara instan ke Dashboard Utama, atau klik ikon <i class="fa-solid fa-pen-to-square text-amber-300"></i> untuk edit rincian 8 kategori.
         </span>
         <button onclick="openPoskoModal()" class="text-emerald-300 hover:text-emerald-200 font-bold whitespace-nowrap">+ Tambah Posko</button>
       </div>
@@ -256,6 +257,11 @@
           </div>
         </div>
 
+        <div>
+          <label class="block text-xs font-semibold text-blue-200 mb-1">Teks Informasi Resmi / Ticker Footer Dashboard</label>
+          <input type="text" id="set-footer-ticker" required class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-blue-200 mb-1">PIN Akses Panel Admin (4-6 Digit)</label>
@@ -271,7 +277,7 @@
 
         <div class="pt-2 flex items-center justify-end gap-3 border-t border-blue-400/20">
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg flex items-center gap-2 transition">
-            <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+            <i class="fa-solid fa-floppy-disk"></i> Simpan & Sinkronkan Pengaturan
           </button>
         </div>
       </form>
@@ -288,7 +294,7 @@
             <i class="fa-regular fa-copy"></i> Salin Teks WA
           </button>
         </div>
-        <p class="text-xs text-slate-300">Format laporan otomatis disusun berdasarkan data terkini untuk dikirim ke Grup Koordinasi BPBD Provinsi Papua & BNPB.</p>
+        <p class="text-xs text-slate-300">Format laporan otomatis disusun berdasarkan data terkini (ibu hamil tidak dihitung dalam jumlah total pengungsi).</p>
         <textarea id="wa-report-preview" rows="13" readonly class="w-full bg-[#050e21] border border-emerald-500/30 rounded-xl p-3.5 font-mono text-xs text-emerald-100 leading-relaxed focus:outline-none"></textarea>
       </div>
 
@@ -300,7 +306,7 @@
 
           <div class="p-3.5 rounded-xl bg-[#071530] border border-blue-400/20 space-y-2">
             <p class="text-xs font-bold text-white">1. Unduh Laporan Spreadsheet (CSV / Excel)</p>
-            <p class="text-[11px] text-slate-400">Mengekspor seluruh rincian pos pengungsian ke format CSV untuk Microsoft Excel.</p>
+            <p class="text-[11px] text-slate-400">Mengekspor seluruh rincian 8 kategori dan total pengungsi ke format CSV untuk Microsoft Excel.</p>
             <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-file-csv"></i> Download File CSV
             </button>
@@ -360,14 +366,14 @@
       </div>
 
       <div class="text-slate-400 font-medium">
-        Key Sinkronisasi: <code class="font-mono text-sky-300">bpbd_papua_posko_v2</code>
+        Key Sinkronisasi: <code class="font-mono text-sky-300">bpbd_papua_posko_v3</code>
       </div>
     </div>
   </footer>
 
-  <!-- MODAL TAMBAH / EDIT DATA POSKO -->
+  <!-- MODAL TAMBAH / EDIT DATA POSKO (8 KATEGORI RINCIAN) -->
   <div id="posko-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="glass-panel w-full max-w-2xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden">
+    <div class="glass-panel w-full max-w-3xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <i class="fa-solid fa-tent text-amber-400 text-lg"></i>
@@ -384,7 +390,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-semibold text-blue-200 mb-1">Nama Posko Pengungsian *</label>
-            <input type="text" id="form-nama" required placeholder="Contoh: Posko Pengungsian Kotaraja" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
+            <input type="text" id="form-nama" required placeholder="Contoh: Gedung Tongkonan Kotaraja" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-blue-200 mb-1">Wilayah Kab/Kota *</label>
@@ -421,7 +427,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-blue-200 mb-1">Total KK (Keluarga) *</label>
-            <input type="number" id="form-kk" min="1" required placeholder="114" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
+            <input type="number" id="form-kk" min="0" required placeholder="114" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
           </div>
         </div>
 
@@ -440,70 +446,57 @@
           </div>
         </div>
 
-        <!-- Rincian Jenis Kelamin & Usia -->
+        <!-- Rincian 8 Kategori Pengungsi -->
         <div class="p-3.5 rounded-xl bg-blue-950/50 border border-blue-400/20 space-y-3">
-          <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian Demografi Pengungsi</p>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Laki-laki (Jiwa)</label>
-              <input type="number" id="form-laki" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Perempuan (Jiwa)</label>
-              <input type="number" id="form-perempuan" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Balita (Jiwa)</label>
-              <input type="number" id="form-balita" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Anak-anak (Jiwa)</label>
-              <input type="number" id="form-anak" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Dewasa (Jiwa)</label>
-              <input type="number" id="form-dewasa" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Lansia (Jiwa)</label>
-              <input type="number" id="form-lansia" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian 8 Kategori Pengungsi</p>
+            <span class="text-[11px] text-sky-300 font-mono">
+              Pratinjau Total Pengungsi: <strong id="form-preview-total">0</strong> Jiwa
+            </span>
           </div>
-        </div>
 
-        <!-- Rincian Kelompok Rentan -->
-        <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-400/25 space-y-3">
-          <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian Kelompok Rentan</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Ibu Hamil (Jiwa)</label>
-              <input type="number" id="form-hamil" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <label class="block text-[11px] text-slate-200 font-semibold mb-1">LAKI-LAKI (18-59 Thn)</label>
+              <input type="number" id="form-laki-18-59" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Ibu Menyusui (Jiwa)</label>
-              <input type="number" id="form-menyusui" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <label class="block text-[11px] text-slate-200 font-semibold mb-1">PEREMPUAN (18-59 Thn)</label>
+              <input type="number" id="form-perempuan-18-59" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Disabilitas (Jiwa)</label>
-              <input type="number" id="form-disabilitas" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <label class="block text-[11px] text-slate-200 font-semibold mb-1">BAYI (0-11 Bulan)</label>
+              <input type="number" id="form-bayi-0-11" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Lansia Rentan (Jiwa)</label>
-              <input type="number" id="form-rentan-lansia" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <label class="block text-[11px] text-slate-200 font-semibold mb-1">ANAK-ANAK (5-12 Thn)</label>
+              <input type="number" id="form-anak-5-12" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-200 font-semibold mb-1">REMAJA (13-17 Thn)</label>
+              <input type="number" id="form-remaja-13-17" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-amber-300 font-semibold mb-1">IBU HAMIL & MENYUSUI (Khusus)</label>
+              <input type="number" id="form-bumil-menyusui" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-amber-400/40 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-teal-300 font-semibold mb-1">DISABILITAS (Khusus)</label>
+              <input type="number" id="form-disabilitas" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-teal-400/40 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-200 font-semibold mb-1">LANSIA (+60 Thn)</label>
+              <input type="number" id="form-lansia-60" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
-          <p class="text-[11px] text-slate-400">* Total Kelompok Rentan otomatis menjumlahkan Ibu Hamil + Menyusui + Disabilitas + Lansia Rentan.</p>
-        </div>
 
-        <!-- Koordinat Peta -->
-        <div class="grid grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Latitude (Koordinat)</label>
-            <input type="number" step="any" id="form-lat" required value="-2.6015" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Longitude (Koordinat)</label>
-            <input type="number" step="any" id="form-lng" required value="140.6725" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
+          <div class="pt-1 border-t border-blue-400/15 space-y-1 text-[11px] text-slate-300">
+            <p class="text-amber-300 font-semibold"><i class="fa-solid fa-ban mr-1"></i>IBU HAMIL TIDAK DIHITUNG DALAM JUMLAH TOTAL PENGUNGSI.</p>
+            <p class="text-slate-400">Jika mengisikan <strong>IBU HAMIL & MENYUSUI (Khusus)</strong>, isikan jumlah khusus <strong>Ibu Hamil</strong> di bawah agar dikecualikan dari Total Pengungsi:</p>
+            <div class="max-w-xs pt-1">
+              <label class="block text-[11px] text-amber-200 mb-1">Khusus Ibu Hamil (Dikecualikan dari Total)</label>
+              <input type="number" id="form-ibu-hamil-only" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
           </div>
         </div>
 
@@ -521,10 +514,8 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    // =========================================================================
-    // 1. KONFIGURASI KEY STORAGE (SAMA DENGAN DASHBOARD UTAMA UNTUK SINKRONISASI)
-    // =========================================================================
-    const STORAGE_KEY = 'bpbd_papua_posko_v2';
+    const STORAGE_KEY = 'bpbd_papua_posko_v3';
+    const LEGACY_STORAGE_KEY = 'bpbd_papua_posko_v2';
     const SETTINGS_KEY = 'bpbd_papua_settings_v1';
     const LOGS_KEY = 'bpbd_papua_logs_v1';
     const SESSION_KEY = 'bpbd_papua_admin_auth';
@@ -532,10 +523,12 @@
     const DEFAULT_SETTINGS = {
       officerName: 'Regu Piket A – Pusdalops BPBD Papua',
       alertStatus: 'SIAGA DARURAT BENCANA',
+      footerTicker: 'Informasi Resmi Penanggulangan Bencana di Provinsi Papua',
       adminPin: '1234',
       requirePin: true
     };
 
+    // Total jiwa dihitung tanpa ibu hamil (laki18_59 + perempuan18_59 + bayi0_11 + anak5_12 + remaja13_17 + lansia60Plus)
     const DEFAULT_POSKO_DATA = [
       {
         id: 'POSKO-01',
@@ -543,29 +536,23 @@
         status: 'Aktif',
         isNew: false,
         wilayah: 'Kota Jayapura',
-        jiwa: 819,
         kk: 114,
         kapasitasTersisa: 150,
         koordinator: 'Bpk. Andi Pratama',
         kontak: '0812-4801-2211',
-        updatedAt: '08/12/2026 09:05 WIT',
-        lat: -2.6075,
-        lng: 140.6685,
+        updatedAt: '08/12/2026 13:05 WIT',
         deltaJiwa: 5,
         deltaKk: 1,
-        demografi: {
-          laki: 389,
-          perempuan: 430,
-          balita: 112,
-          anak: 192,
-          dewasa: 346,
-          lansia: 169
-        },
-        rentan: {
-          ibuHamil: 20,
-          menyusui: 40,
+        rincian: {
+          laki18_59: 265,
+          perempuan18_59: 278,
+          bayi0_11: 38,
+          anak5_12: 112,
+          remaja13_17: 96,
+          bumilMenyusui: 44,
+          ibuHamilOnly: 14,
           disabilitas: 8,
-          lansia: 278
+          lansia60Plus: 30
         }
       },
       {
@@ -574,29 +561,23 @@
         status: 'Aktif',
         isNew: false,
         wilayah: 'Kota Jayapura',
-        jiwa: 150,
         kk: 30,
         kapasitasTersisa: 100,
         koordinator: 'Ibu Siti Aminah',
         kontak: '0813-5410-8890',
-        updatedAt: '08/12/2026 09:00 WIT',
-        lat: -2.5768,
-        lng: 140.6925,
+        updatedAt: '08/12/2026 13:00 WIT',
         deltaJiwa: 12,
         deltaKk: 3,
-        demografi: {
-          laki: 71,
-          perempuan: 79,
-          balita: 18,
-          anak: 37,
-          dewasa: 70,
-          lansia: 25
-        },
-        rentan: {
-          ibuHamil: 5,
-          menyusui: 12,
+        rincian: {
+          laki18_59: 48,
+          perempuan18_59: 52,
+          bayi0_11: 7,
+          anak5_12: 18,
+          remaja13_17: 14,
+          bumilMenyusui: 11,
+          ibuHamilOnly: 4,
           disabilitas: 3,
-          lansia: 35
+          lansia60Plus: 11
         }
       },
       {
@@ -605,29 +586,23 @@
         status: 'Aktif',
         isNew: false,
         wilayah: 'Kab. Jayapura',
-        jiwa: 200,
         kk: 45,
         kapasitasTersisa: 180,
         koordinator: 'Bpk. Markus W.',
         kontak: '0821-9876-4412',
-        updatedAt: '08/12/2026 08:55 WIT',
-        lat: -2.5695,
-        lng: 140.5180,
+        updatedAt: '08/12/2026 12:55 WIT',
         deltaJiwa: 8,
         deltaKk: 2,
-        demografi: {
-          laki: 96,
-          perempuan: 104,
-          balita: 26,
-          anak: 49,
-          dewasa: 85,
-          lansia: 40
-        },
-        rentan: {
-          ibuHamil: 8,
-          menyusui: 16,
+        rincian: {
+          laki18_59: 64,
+          perempuan18_59: 68,
+          bayi0_11: 9,
+          anak5_12: 24,
+          remaja13_17: 18,
+          bumilMenyusui: 15,
+          ibuHamilOnly: 6,
           disabilitas: 6,
-          lansia: 50
+          lansia60Plus: 17
         }
       }
     ];
@@ -636,9 +611,46 @@
     let systemSettings = { ...DEFAULT_SETTINGS };
     let activityLogs = [];
 
-    // =========================================================================
-    // 2. INISIALISASI & SINKRONISASI LINTAS TAB
-    // =========================================================================
+    function normalizePoskoRecord(raw) {
+      const r = raw.rincian || {};
+      return {
+        ...raw,
+        rincian: {
+          laki18_59: Number(r.laki18_59 ?? raw.demografi?.laki ?? 0),
+          perempuan18_59: Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0),
+          bayi0_11: Number(r.bayi0_11 ?? raw.demografi?.balita ?? 0),
+          anak5_12: Number(r.anak5_12 ?? raw.demografi?.anak ?? 0),
+          remaja13_17: Number(r.remaja13_17 ?? 0),
+          bumilMenyusui: Number(r.bumilMenyusui ?? ((raw.rentan?.ibuHamil || 0) + (raw.rentan?.menyusui || 0))),
+          ibuHamilOnly: Number(r.ibuHamilOnly ?? raw.rentan?.ibuHamil ?? 0),
+          disabilitas: Number(r.disabilitas ?? raw.rentan?.disabilitas ?? 0),
+          lansia60Plus: Number(r.lansia60Plus ?? raw.demografi?.lansia ?? 0)
+        }
+      };
+    }
+
+    // IBU HAMIL TIDAK DIHITUNG DALAM JUMLAH TOTAL PENGUNGSI
+    function calculatePoskoTotalJiwa(p) {
+      const r = p.rincian || {};
+      const baseNonHamil =
+        Number(r.laki18_59 || 0) +
+        Number(r.perempuan18_59 || 0) +
+        Number(r.bayi0_11 || 0) +
+        Number(r.anak5_12 || 0) +
+        Number(r.remaja13_17 || 0) +
+        Number(r.lansia60Plus || 0);
+      return Math.max(0, baseNonHamil);
+    }
+
+    function calculatePoskoRentanTotal(p) {
+      const r = p.rincian || {};
+      return (
+        Number(r.bumilMenyusui || 0) +
+        Number(r.disabilitas || 0) +
+        Number(r.lansia60Plus || 0)
+      );
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadDataFromStorage();
       loadSettingsAndLogs();
@@ -653,7 +665,6 @@
       }
     });
 
-    // Mendengarkan perubahan jika ada tab admin lain yang membuka storage yang sama
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY || event.key === SETTINGS_KEY || event.key === LOGS_KEY) {
         loadDataFromStorage();
@@ -666,8 +677,14 @@
     function loadDataFromStorage() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
+        const legacy = !saved ? localStorage.getItem(LEGACY_STORAGE_KEY) : null;
         if (saved) {
-          poskoList = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          poskoList = Array.isArray(parsed) ? parsed.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
+        } else if (legacy) {
+          const parsedLegacy = JSON.parse(legacy);
+          poskoList = Array.isArray(parsedLegacy) ? parsedLegacy.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
+          saveDataToStorage();
         } else {
           poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
           saveDataToStorage();
@@ -699,7 +716,7 @@
             {
               time: getCurrentWitStamp(),
               officer: systemSettings.officerName,
-              action: 'Inisialisasi Panel Admin Pusdalops PB BPBD Provinsi Papua'
+              action: 'Inisialisasi Panel Admin Pusdalops PB BPBD Provinsi Papua (8 Kategori Rincian, Ibu Hamil Dikecualikan dari Total)'
             }
           ];
           localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
@@ -742,13 +759,11 @@
       document.getElementById('admin-active-officer').textContent = systemSettings.officerName;
       document.getElementById('set-officer-name').value = systemSettings.officerName;
       document.getElementById('set-alert-status').value = systemSettings.alertStatus;
+      document.getElementById('set-footer-ticker').value = systemSettings.footerTicker || DEFAULT_SETTINGS.footerTicker;
       document.getElementById('set-admin-pin').value = systemSettings.adminPin;
       document.getElementById('set-require-pin').checked = systemSettings.requirePin;
     }
 
-    // =========================================================================
-    // 3. AUTENTIKASI & NAVIGASI TAB
-    // =========================================================================
     function verifyAdminPin(e) {
       e.preventDefault();
       const inputPin = document.getElementById('admin-pin-input').value.trim();
@@ -807,17 +822,13 @@
       if (tabName === 'logs') renderActivityLogs();
     }
 
-    // =========================================================================
-    // 4. RENDER PANEL ADMIN & QUICK STEPPER
-    // =========================================================================
     function renderAdminPanel() {
       let totalJiwa = 0, totalKk = 0, totalRentan = 0, totalKapasitas = 0;
 
       poskoList.forEach(p => {
-        const rTotal = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
-        totalJiwa += Number(p.jiwa || 0);
+        totalJiwa += calculatePoskoTotalJiwa(p);
         totalKk += Number(p.kk || 0);
-        totalRentan += rTotal;
+        totalRentan += calculatePoskoRentanTotal(p);
         totalKapasitas += Number(p.kapasitasTersisa || 0);
       });
 
@@ -829,7 +840,8 @@
 
       const cardsContainer = document.getElementById('admin-posko-cards');
       cardsContainer.innerHTML = poskoList.map(p => {
-        const rTotal = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
+        const jiwa = calculatePoskoTotalJiwa(p);
+        const rTotal = calculatePoskoRentanTotal(p);
         const statusBadge = p.status === 'Siaga'
           ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
           : p.status === 'Ditutup'
@@ -850,7 +862,7 @@
                   </p>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button onclick="openPoskoModal('${p.id}')" title="Edit Rincian Lengkap" class="p-2 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white transition">
+                  <button onclick="openPoskoModal('${p.id}')" title="Edit Rincian 8 Kategori" class="p-2 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white transition">
                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                   </button>
                   <button onclick="deletePosko('${p.id}')" title="Hapus Posko" class="p-2 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white transition">
@@ -859,11 +871,10 @@
                 </div>
               </div>
 
-              <!-- Quick Stepper Jiwa & KK -->
               <div class="grid grid-cols-2 gap-2.5 mt-3.5">
                 <div class="bg-[#061229] rounded-xl p-2.5 border border-blue-400/20">
                   <span class="block text-[10px] font-bold uppercase text-blue-300">Jumlah Pengungsi</span>
-                  <div class="text-xl font-extrabold text-white font-mono my-1">${p.jiwa.toLocaleString('id-ID')} <span class="text-xs font-sans font-normal text-slate-400">Jiwa</span></div>
+                  <div class="text-xl font-extrabold text-white font-mono my-1">${jiwa.toLocaleString('id-ID')} <span class="text-xs font-sans font-normal text-slate-400">Jiwa</span></div>
                   <div class="flex items-center gap-1">
                     <button onclick="quickAdjustPosko('${p.id}', 'jiwa', -5)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-5</button>
                     <button onclick="quickAdjustPosko('${p.id}', 'jiwa', -1)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-1</button>
@@ -874,7 +885,7 @@
 
                 <div class="bg-[#061229] rounded-xl p-2.5 border border-emerald-400/20">
                   <span class="block text-[10px] font-bold uppercase text-emerald-300">Kepala Keluarga</span>
-                  <div class="text-xl font-extrabold text-white font-mono my-1">${p.kk.toLocaleString('id-ID')} <span class="text-xs font-sans font-normal text-slate-400">KK</span></div>
+                  <div class="text-xl font-extrabold text-white font-mono my-1">${Number(p.kk || 0).toLocaleString('id-ID')} <span class="text-xs font-sans font-normal text-slate-400">KK</span></div>
                   <div class="flex items-center gap-1">
                     <button onclick="quickAdjustPosko('${p.id}', 'kk', -5)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-5</button>
                     <button onclick="quickAdjustPosko('${p.id}', 'kk', -1)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-1</button>
@@ -903,40 +914,61 @@
       const p = poskoList[idx];
 
       if (field === 'jiwa') {
-        const nextJiwa = Math.max(0, p.jiwa + delta);
-        const actualDiff = nextJiwa - p.jiwa;
-        p.jiwa = nextJiwa;
+        const currentJiwa = calculatePoskoTotalJiwa(p);
+        const nextJiwa = Math.max(0, currentJiwa + delta);
+        const actualDiff = nextJiwa - currentJiwa;
         p.deltaJiwa = Math.max(0, (p.deltaJiwa || 0) + actualDiff);
-        if (actualDiff !== 0) {
-          p.demografi.dewasa = Math.max(0, (p.demografi.dewasa || 0) + actualDiff);
-          if (actualDiff > 0) {
-            const addLaki = Math.ceil(actualDiff / 2);
-            p.demografi.laki += addLaki;
-            p.demografi.perempuan += (actualDiff - addLaki);
-          } else {
-            const sub = Math.abs(actualDiff);
-            const subLaki = Math.min(p.demografi.laki, Math.ceil(sub / 2));
-            p.demografi.laki -= subLaki;
-            p.demografi.perempuan = Math.max(0, p.demografi.perempuan - (sub - subLaki));
+
+        if (actualDiff > 0) {
+          const addLaki = Math.ceil(actualDiff / 2);
+          p.rincian.laki18_59 += addLaki;
+          p.rincian.perempuan18_59 += (actualDiff - addLaki);
+        } else if (actualDiff < 0) {
+          let remSub = Math.abs(actualDiff);
+          const subLaki = Math.min(p.rincian.laki18_59, Math.ceil(remSub / 2));
+          p.rincian.laki18_59 -= subLaki;
+          remSub -= subLaki;
+
+          const subPerempuan = Math.min(p.rincian.perempuan18_59, remSub);
+          p.rincian.perempuan18_59 -= subPerempuan;
+          remSub -= subPerempuan;
+
+          const order = ['remaja13_17', 'anak5_12', 'bayi0_11', 'lansia60Plus'];
+          for (const key of order) {
+            if (remSub <= 0) break;
+            const take = Math.min(p.rincian[key], remSub);
+            p.rincian[key] -= take;
+            remSub -= take;
           }
         }
       } else if (field === 'kk') {
-        const nextKk = Math.max(0, p.kk + delta);
-        const actualDiff = nextKk - p.kk;
+        const nextKk = Math.max(0, Number(p.kk || 0) + delta);
+        const actualDiff = nextKk - Number(p.kk || 0);
         p.kk = nextKk;
         p.deltaKk = Math.max(0, (p.deltaKk || 0) + actualDiff);
       }
 
       p.updatedAt = getCurrentWitStamp();
       saveDataToStorage();
-      addActivityLog(`Update cepat ${p.nama}: ${field.toUpperCase()} ${delta > 0 ? '+' + delta : delta} (Total: ${p.jiwa} Jiwa / ${p.kk} KK)`);
+      const updatedJiwa = calculatePoskoTotalJiwa(p);
+      addActivityLog(`Update cepat ${p.nama}: ${field.toUpperCase()} ${delta > 0 ? '+' + delta : delta} (Total: ${updatedJiwa} Jiwa / ${p.kk} KK)`);
       renderAdminPanel();
-      showToast(`Tersinkron ke Dashboard: ${p.nama} (${p.jiwa} Jiwa, ${p.kk} KK)`, 'success');
+      showToast(`Tersinkron ke Dashboard: ${p.nama} (${updatedJiwa} Jiwa, ${p.kk} KK)`, 'success');
     }
 
-    // =========================================================================
-    // 5. CRUD DATA POSKO (MODAL FORM)
-    // =========================================================================
+    function updateModalTotalPreview() {
+      const laki = parseInt(document.getElementById('form-laki-18-59').value, 10) || 0;
+      const perempuan = parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0;
+      const bayi = parseInt(document.getElementById('form-bayi-0-11').value, 10) || 0;
+      const anak = parseInt(document.getElementById('form-anak-5-12').value, 10) || 0;
+      const remaja = parseInt(document.getElementById('form-remaja-13-17').value, 10) || 0;
+      const lansia = parseInt(document.getElementById('form-lansia-60').value, 10) || 0;
+
+      // Ibu hamil tidak dihitung dalam jumlah total pengungsi
+      const total = Math.max(0, laki + perempuan + bayi + anak + remaja + lansia);
+      document.getElementById('form-preview-total').textContent = total.toLocaleString('id-ID');
+    }
+
     function openPoskoModal(poskoId = null) {
       const modal = document.getElementById('posko-modal');
       const title = document.getElementById('modal-title');
@@ -944,6 +976,7 @@
       if (poskoId) {
         const p = poskoList.find(item => item.id === poskoId);
         if (!p) return;
+        const r = p.rincian || {};
         title.textContent = `Edit Data: ${p.nama}`;
         document.getElementById('form-id').value = p.id;
         document.getElementById('form-nama').value = p.nama;
@@ -956,20 +989,15 @@
         document.getElementById('form-delta-jiwa').value = p.deltaJiwa ?? 0;
         document.getElementById('form-delta-kk').value = p.deltaKk ?? 0;
 
-        document.getElementById('form-laki').value = p.demografi.laki;
-        document.getElementById('form-perempuan').value = p.demografi.perempuan;
-        document.getElementById('form-balita').value = p.demografi.balita;
-        document.getElementById('form-anak').value = p.demografi.anak;
-        document.getElementById('form-dewasa').value = p.demografi.dewasa;
-        document.getElementById('form-lansia').value = p.demografi.lansia;
-
-        document.getElementById('form-hamil').value = p.rentan.ibuHamil;
-        document.getElementById('form-menyusui').value = p.rentan.menyusui;
-        document.getElementById('form-disabilitas').value = p.rentan.disabilitas;
-        document.getElementById('form-rentan-lansia').value = p.rentan.lansia;
-
-        document.getElementById('form-lat').value = p.lat;
-        document.getElementById('form-lng').value = p.lng;
+        document.getElementById('form-laki-18-59').value = r.laki18_59 ?? 0;
+        document.getElementById('form-perempuan-18-59').value = r.perempuan18_59 ?? 0;
+        document.getElementById('form-bayi-0-11').value = r.bayi0_11 ?? 0;
+        document.getElementById('form-anak-5-12').value = r.anak5_12 ?? 0;
+        document.getElementById('form-remaja-13-17').value = r.remaja13_17 ?? 0;
+        document.getElementById('form-bumil-menyusui').value = r.bumilMenyusui ?? 0;
+        document.getElementById('form-ibu-hamil-only').value = r.ibuHamilOnly ?? 0;
+        document.getElementById('form-disabilitas').value = r.disabilitas ?? 0;
+        document.getElementById('form-lansia-60').value = r.lansia60Plus ?? 0;
       } else {
         title.textContent = 'Tambah Posko Pengungsian Baru';
         document.getElementById('posko-form').reset();
@@ -977,10 +1005,9 @@
         document.getElementById('form-status').value = 'Aktif';
         document.getElementById('form-delta-jiwa').value = '0';
         document.getElementById('form-delta-kk').value = '0';
-        document.getElementById('form-lat').value = '-2.5920';
-        document.getElementById('form-lng').value = '140.6650';
       }
 
+      updateModalTotalPreview();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -994,19 +1021,16 @@
     function savePoskoData(e) {
       e.preventDefault();
       const id = document.getElementById('form-id').value;
-      const laki = parseInt(document.getElementById('form-laki').value) || 0;
-      const perempuan = parseInt(document.getElementById('form-perempuan').value) || 0;
-      const balita = parseInt(document.getElementById('form-balita').value) || 0;
-      const anak = parseInt(document.getElementById('form-anak').value) || 0;
-      const dewasa = parseInt(document.getElementById('form-dewasa').value) || 0;
-      const lansia = parseInt(document.getElementById('form-lansia').value) || 0;
+      const laki18_59 = parseInt(document.getElementById('form-laki-18-59').value, 10) || 0;
+      const perempuan18_59 = parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0;
+      const bayi0_11 = parseInt(document.getElementById('form-bayi-0-11').value, 10) || 0;
+      const anak5_12 = parseInt(document.getElementById('form-anak-5-12').value, 10) || 0;
+      const remaja13_17 = parseInt(document.getElementById('form-remaja-13-17').value, 10) || 0;
+      const bumilMenyusui = parseInt(document.getElementById('form-bumil-menyusui').value, 10) || 0;
+      const ibuHamilOnly = parseInt(document.getElementById('form-ibu-hamil-only').value, 10) || 0;
+      const disabilitas = parseInt(document.getElementById('form-disabilitas').value, 10) || 0;
+      const lansia60Plus = parseInt(document.getElementById('form-lansia-60').value, 10) || 0;
 
-      const ibuHamil = parseInt(document.getElementById('form-hamil').value) || 0;
-      const menyusui = parseInt(document.getElementById('form-menyusui').value) || 0;
-      const disabilitas = parseInt(document.getElementById('form-disabilitas').value) || 0;
-      const rentanLansia = parseInt(document.getElementById('form-rentan-lansia').value) || 0;
-
-      const totalJiwa = (laki + perempuan) > 0 ? (laki + perempuan) : (balita + anak + dewasa + lansia);
       const stamp = getCurrentWitStamp();
 
       const payload = {
@@ -1015,19 +1039,27 @@
         status: document.getElementById('form-status').value,
         isNew: !id,
         wilayah: document.getElementById('form-wilayah').value,
-        jiwa: totalJiwa,
-        kk: parseInt(document.getElementById('form-kk').value) || 1,
-        kapasitasTersisa: parseInt(document.getElementById('form-kapasitas').value) || 0,
+        kk: parseInt(document.getElementById('form-kk').value, 10) || 0,
+        kapasitasTersisa: parseInt(document.getElementById('form-kapasitas').value, 10) || 0,
         koordinator: document.getElementById('form-koordinator').value.trim(),
         kontak: document.getElementById('form-kontak').value.trim(),
         updatedAt: stamp,
-        lat: parseFloat(document.getElementById('form-lat').value) || -2.6015,
-        lng: parseFloat(document.getElementById('form-lng').value) || 140.6725,
-        deltaJiwa: parseInt(document.getElementById('form-delta-jiwa').value) || 0,
-        deltaKk: parseInt(document.getElementById('form-delta-kk').value) || 0,
-        demografi: { laki, perempuan, balita, anak, dewasa, lansia },
-        rentan: { ibuHamil, menyusui, disabilitas, lansia: rentanLansia }
+        deltaJiwa: parseInt(document.getElementById('form-delta-jiwa').value, 10) || 0,
+        deltaKk: parseInt(document.getElementById('form-delta-kk').value, 10) || 0,
+        rincian: {
+          laki18_59,
+          perempuan18_59,
+          bayi0_11,
+          anak5_12,
+          remaja13_17,
+          bumilMenyusui,
+          ibuHamilOnly,
+          disabilitas,
+          lansia60Plus
+        }
       };
+
+      const totalJiwa = calculatePoskoTotalJiwa(payload);
 
       if (id) {
         const index = poskoList.findIndex(item => item.id === id);
@@ -1035,11 +1067,11 @@
           payload.isNew = poskoList[index].isNew;
           poskoList[index] = payload;
         }
-        addActivityLog(`Mengubah rincian data posko: ${payload.nama} (${payload.jiwa} Jiwa, ${payload.kk} KK)`);
+        addActivityLog(`Mengubah rincian 8 kategori posko: ${payload.nama} (Total: ${totalJiwa} Jiwa, Ibu Hamil tidak dihitung)`);
         showToast(`Data ${payload.nama} diperbarui & tersinkron ke Dashboard.`, 'success');
       } else {
         poskoList.push(payload);
-        addActivityLog(`Menambahkan posko baru: ${payload.nama} (${payload.wilayah})`);
+        addActivityLog(`Menambahkan posko baru: ${payload.nama} (${payload.wilayah}, ${totalJiwa} Jiwa)`);
         showToast(`${payload.nama} ditambahkan & tersinkron ke Dashboard.`, 'success');
       }
 
@@ -1061,20 +1093,18 @@
       showToast(`Posko "${target ? target.nama : ''}" telah dihapus.`, 'info');
     }
 
-    // =========================================================================
-    // 6. PENGATURAN, LAPORAN WA, EKSPOR & LOG AKTIVITAS
-    // =========================================================================
     function saveSystemSettings(e) {
       e.preventDefault();
       systemSettings.officerName = document.getElementById('set-officer-name').value.trim();
       systemSettings.alertStatus = document.getElementById('set-alert-status').value;
+      systemSettings.footerTicker = document.getElementById('set-footer-ticker').value.trim();
       systemSettings.adminPin = document.getElementById('set-admin-pin').value.trim() || '1234';
       systemSettings.requirePin = document.getElementById('set-require-pin').checked;
 
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
       applySettingsToUI();
       addActivityLog(`Memperbarui pengaturan operasional (${systemSettings.officerName})`);
-      showToast('Pengaturan berhasil disimpan.', 'success');
+      showToast('Pengaturan berhasil disimpan & disinkronkan.', 'success');
     }
 
     function generateWhatsAppReport() {
@@ -1083,11 +1113,12 @@
 
       let totalJiwa = 0, totalKk = 0, totalRentan = 0;
       const lines = poskoList.map((p, i) => {
-        const r = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
-        totalJiwa += p.jiwa;
-        totalKk += p.kk;
+        const jiwa = calculatePoskoTotalJiwa(p);
+        const r = calculatePoskoRentanTotal(p);
+        totalJiwa += jiwa;
+        totalKk += Number(p.kk || 0);
         totalRentan += r;
-        return `${i + 1}. *${p.nama}* (${p.wilayah})\n   • Pengungsi: ${p.jiwa} Jiwa / ${p.kk} KK\n   • Kelompok Rentan: ${r} Jiwa\n   • Sisa Kapasitas: ${p.kapasitasTersisa} Jiwa\n   • Koordinator: ${p.koordinator}`;
+        return `${i + 1}. *${p.nama}* (${p.wilayah})\n   • Pengungsi: ${jiwa} Jiwa / ${p.kk} KK\n   • Kelompok Rentan: ${r} Jiwa\n   • Sisa Kapasitas: ${p.kapasitasTersisa} Jiwa\n   • Koordinator: ${p.koordinator}`;
       }).join('\n\n');
 
       el.value =
@@ -1095,12 +1126,13 @@
 *PUSDALOPS PB – BPBD PROVINSI PAPUA*
 Status: ${systemSettings.alertStatus}
 Update: ${getCurrentWitStamp()}
+Catatan: Ibu Hamil tidak dihitung dalam jumlah total pengungsi.
 
 *REKAPITULASI TOTAL:*
 • Total Posko Aktif: ${poskoList.length} Titik Posko
 • Total Pengungsi: ${totalJiwa.toLocaleString('id-ID')} Jiwa
 • Total Kepala Keluarga: ${totalKk.toLocaleString('id-ID')} KK
-• Total Kelompok Rentan: ${totalRentan.toLocaleString('id-ID')} Jiwa
+• Kelompok Rentan & Khusus: ${totalRentan.toLocaleString('id-ID')} Jiwa
 
 *RINCIAN PER POSKO:*
 ${lines}
@@ -1111,22 +1143,56 @@ _Siaga Bencana, Tangguh Bersama_`;
 
     function copyWhatsAppReport() {
       const textarea = document.getElementById('wa-report-preview');
+      const text = textarea.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Laporan format WhatsApp berhasil disalin.', 'success'))
+          .catch(() => fallbackCopy(textarea));
+      } else {
+        fallbackCopy(textarea);
+      }
+    }
+
+    function fallbackCopy(textarea) {
       textarea.select();
       document.execCommand('copy');
       showToast('Laporan format WhatsApp berhasil disalin.', 'success');
     }
 
     function exportCSV() {
-      const headers = ['No', 'Nama Posko', 'Wilayah', 'Total Jiwa', 'Total KK', 'Kelompok Rentan', 'Koordinator', 'Update Terakhir'];
+      const headers = [
+        'No',
+        'Nama Posko',
+        'Wilayah',
+        'Total Pengungsi (Tanpa Ibu Hamil)',
+        'Total KK',
+        'LAKI-LAKI (18-59 Thn)',
+        'PEREMPUAN (18-59 Thn)',
+        'BAYI (0-11 Bulan)',
+        'ANAK-ANAK (5-12 Thn)',
+        'REMAJA (13-17 Thn)',
+        'IBU HAMIL & MENYUSUI (Khusus)',
+        'DISABILITAS (Khusus)',
+        'LANSIA (+60 Thn)',
+        'Koordinator',
+        'Update Terakhir'
+      ];
       const rows = poskoList.map((p, idx) => {
-        const rTotal = p.rentan.ibuHamil + p.rentan.menyusui + p.rentan.disabilitas + p.rentan.lansia;
+        const r = p.rincian || {};
         return [
           idx + 1,
           `"${p.nama}"`,
           `"${p.wilayah}"`,
-          p.jiwa,
+          calculatePoskoTotalJiwa(p),
           p.kk,
-          rTotal,
+          r.laki18_59 || 0,
+          r.perempuan18_59 || 0,
+          r.bayi0_11 || 0,
+          r.anak5_12 || 0,
+          r.remaja13_17 || 0,
+          r.bumilMenyusui || 0,
+          r.disabilitas || 0,
+          r.lansia60Plus || 0,
           `"${p.koordinator}"`,
           `"${p.updatedAt}"`
         ].join(',');
@@ -1169,7 +1235,7 @@ _Siaga Bencana, Tangguh Bersama_`;
         try {
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.poskoList) && parsed.poskoList.length > 0) {
-            poskoList = parsed.poskoList;
+            poskoList = parsed.poskoList.map(normalizePoskoRecord);
             if (parsed.settings) {
               systemSettings = { ...DEFAULT_SETTINGS, ...parsed.settings };
               localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
@@ -1226,9 +1292,6 @@ _Siaga Bencana, Tangguh Bersama_`;
       showToast('Log aktivitas dibersihkan.', 'info');
     }
 
-    // =========================================================================
-    // 7. SISTEM NOTIFIKASI TOAST
-    // =========================================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const colors = {
@@ -1243,7 +1306,7 @@ _Siaga Bencana, Tangguh Bersama_`;
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold backdrop-filter backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
       toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
 
       container.appendChild(toast);
