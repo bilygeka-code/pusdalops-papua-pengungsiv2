@@ -1,2419 +1,1064 @@
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PUSDALOPS PB – Dashboard Data Pengungsi | BPBD Provinsi Papua</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Favicon BPBD Provinsi Papua -->
+    <link rel="icon" type="image/png" href="/pusdalops-papua-pengungsi/favicon.png?v=3">
+    <link rel="shortcut icon" href="/pusdalops-papua-pengungsi/favicon.png?v=3">
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+    <title>PUSDALOPS PB - Dashboard Data Pengungsi</title>
 
-  <!-- Leaflet CSS & JS untuk Peta Sebaran Posko -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet CSS & JS (Peta tanpa watermark API key) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Font Awesome 6 untuk Ikon -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            navy: {
-              950: '#040c1d',
-              900: '#071329',
-              800: '#0c1f42',
-              700: '#132d5e',
-              600: '#1b3f82',
-            },
-          },
-        },
-      },
-    };
-  </script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
 
-  <style>
-    /* Custom Scrollbar Command Center */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #071329;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e4287;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3b82f6;
-    }
-
-    body {
-      background: radial-gradient(circle at 50% 0%, #102a5c 0%, #071329 55%, #040b1a 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-    }
-
-    /* Glassmorphism Panel */
-    .glass-panel {
-      background: linear-gradient(180deg, rgba(14, 35, 74, 0.85) 0%, rgba(8, 22, 48, 0.92) 100%);
-      border: 1px solid rgba(96, 165, 250, 0.22);
-      box-shadow: 0 10px 30px -5px rgba(2, 8, 23, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-    }
-
-    /* 4 KPI Card Gradients persis seperti referensi */
-    .kpi-blue {
-      background: linear-gradient(135deg, #0084ff 0%, #0052cc 60%, #003d99 100%);
-      box-shadow: 0 10px 25px -5px rgba(0, 114, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-    }
-    .kpi-green {
-      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
-      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-    }
-    .kpi-orange {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
-      box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-    }
-    .kpi-purple {
-      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 60%, #5b21b6 100%);
-      box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-    }
-
-    /* Animasi Bar Chart */
-    .bar-fill {
-      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Custom Map Marker Pulse */
-    .marker-pin-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .marker-pulse {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(239, 68, 68, 0.45);
-      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-    }
-    @keyframes pulse-ring {
-      0% { transform: scale(0.5); opacity: 0.9; }
-      80%, 100% { transform: scale(1.8); opacity: 0; }
-    }
-
-    /* Leaflet Custom White Popup bergaya Mapbox sesuai gambar */
-    .leaflet-popup-content-wrapper {
-      background: #ffffff !important;
-      color: #0f172a !important;
-      border-radius: 10px !important;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
-      padding: 2px !important;
-    }
-    .leaflet-popup-tip {
-      background: #ffffff !important;
-    }
-    .leaflet-container {
-      font-family: 'Plus Jakarta Sans', sans-serif !important;
-    }
-
-    /* Label Tooltip Permanen di atas Marker Posko */
-    .posko-map-label {
-      background: rgba(6, 18, 41, 0.92) !important;
-      color: #f8fafc !important;
-      border: 1px solid rgba(96, 165, 250, 0.65) !important;
-      border-radius: 6px !important;
-      padding: 2px 7px !important;
-      font-size: 10.5px !important;
-      font-weight: 700 !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
-      white-space: nowrap !important;
-    }
-    .posko-map-label::before {
-      border-top-color: rgba(96, 165, 250, 0.65) !important;
-    }
-  </style>
+    <style>
+        body {
+            background-color: #050b18;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 88% 10%, rgba(37, 99, 235, 0.12) 0%, transparent 45%);
+            color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #071022;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a5f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2b5282;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .panel-glass {
+            background: linear-gradient(180deg, rgba(11, 22, 44, 0.92) 0%, rgba(7, 15, 32, 0.96) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+        }
+        .kpi-blue {
+            background: linear-gradient(125deg, #0b5ed7 0%, #0984e3 55%, #00a8cc 100%);
+            border: 1px solid rgba(125, 211, 252, 0.35);
+        }
+        .kpi-teal {
+            background: linear-gradient(125deg, #0f766e 0%, #0d9488 55%, #10b981 100%);
+            border: 1px solid rgba(110, 231, 183, 0.35);
+        }
+        .kpi-amber {
+            background: linear-gradient(125deg, #b45309 0%, #d97706 55%, #f59e0b 100%);
+            border: 1px solid rgba(253, 230, 138, 0.35);
+        }
+        .kpi-indigo {
+            background: linear-gradient(125deg, #4338ca 0%, #4f46e5 55%, #6366f1 100%);
+            border: 1px solid rgba(165, 180, 252, 0.35);
+        }
+        .leaflet-container {
+            background: #091326;
+            font-family: 'Inter', sans-serif;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: #0b162c;
+            color: #f8fafc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+        .posko-map-label {
+            background: rgba(7, 15, 32, 0.92);
+            color: #f8fafc;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+        .posko-map-label::before {
+            display: none;
+        }
+    </style>
 </head>
-<body class="antialiased selection:bg-blue-500 selection:text-white flex flex-col justify-between">
-
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-16 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- MAIN CONTAINER -->
-  <div class="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-3 pb-4 flex-1 flex flex-col gap-3.5">
-
-    <!-- 1. HEADER COMMAND CENTER -->
-    <header class="relative overflow-hidden rounded-2xl border border-blue-400/25 bg-[#071530] shadow-2xl">
-      <!-- Latar Belakang Ilustrasi Panorama Teluk Youtefa & Jembatan Merah Jayapura (SVG Artistik menyatu dengan gradient) -->
-      <div class="absolute inset-0 pointer-events-none overflow-hidden">
-        <svg class="w-full h-full object-cover opacity-55" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#061229" stop-opacity="0.98"/>
-              <stop offset="32%" stop-color="#0b2452" stop-opacity="0.7"/>
-              <stop offset="52%" stop-color="#1d56a8" stop-opacity="0.45"/>
-              <stop offset="75%" stop-color="#0b2452" stop-opacity="0.75"/>
-              <stop offset="100%" stop-color="#061229" stop-opacity="0.96"/>
-            </linearGradient>
-            <linearGradient id="seaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#1e62b5" stop-opacity="0.5"/>
-              <stop offset="100%" stop-color="#061229" stop-opacity="0.95"/>
-            </linearGradient>
-          </defs>
-          <!-- Langit -->
-          <rect width="1440" height="200" fill="url(#skyGrad)" />
-          <!-- Pegunungan Cycloops & Bukit Jayapura -->
-          <path d="M350,130 Q470,55 600,115 Q710,45 830,105 Q940,65 1080,130 L1080,150 L350,150 Z" fill="#0d2b5c" opacity="0.75"/>
-          <path d="M480,135 Q620,80 740,125 Q860,70 1010,135 Z" fill="#133d7a" opacity="0.65"/>
-          <!-- Perairan Teluk Youtefa -->
-          <rect x="320" y="130" width="820" height="70" fill="url(#seaGrad)" />
-          <!-- Siluet Ikonik Jembatan Merah Youtefa -->
-          <g stroke="#e11d48" stroke-width="2.5" fill="none" opacity="0.8">
-            <!-- Dek Jembatan -->
-            <line x1="560" y1="126" x2="900" y2="126" stroke="#93c5fd" stroke-width="2" />
-            <!-- Dua Pelengkung Utama -->
-            <path d="M630,126 Q680,72 730,126" stroke="#f43f5e" stroke-width="3" />
-            <path d="M730,126 Q780,72 830,126" stroke="#f43f5e" stroke-width="3" />
-            <!-- Kabel Vertikal -->
-            <line x1="655" y1="103" x2="655" y2="126" stroke="#fda4af" stroke-width="1"/>
-            <line x1="680" y1="98" x2="680" y2="126" stroke="#fda4af" stroke-width="1"/>
-            <line x1="705" y1="103" x2="705" y2="126" stroke="#fda4af" stroke-width="1"/>
-            <line x1="755" y1="103" x2="755" y2="126" stroke="#fda4af" stroke-width="1"/>
-            <line x1="780" y1="98" x2="780" y2="126" stroke="#fda4af" stroke-width="1"/>
-            <line x1="805" y1="103" x2="805" y2="126" stroke="#fda4af" stroke-width="1"/>
-          </g>
-          <!-- Overlay Vignette Kiri & Kanan agar teks sangat tajam -->
-          <rect width="520" height="200" fill="url(#skyGrad)" />
-        </svg>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#061229] via-[#061229]/65 to-[#061229]/90"></div>
-      </div>
-
-      <!-- Konten Header -->
-      <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Kiri: Logo BPBD + Judul Instansi -->
-        <div class="flex items-center gap-3.5 sm:gap-4">
-          <!-- Custom SVG Logo BPBD Provinsi Papua -->
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white p-1 shadow-lg shadow-blue-950/80 flex-shrink-0 flex items-center justify-center border-2 border-amber-400">
-            <svg viewBox="0 0 100 100" class="w-full h-full">
-              <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
-              <circle cx="50" cy="50" r="35" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
-              <!-- Segitiga Oranye BPBD -->
-              <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
-              <text x="50" y="61" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="sans-serif">BPBD</text>
-              <text x="50" y="83" text-anchor="middle" fill="#fbbf24" font-size="8.5" font-weight="800" font-family="sans-serif">PAPUA</text>
-            </svg>
-          </div>
-
-          <div class="border-l-2 border-blue-400/40 pl-3.5 sm:pl-4">
-            <p class="text-[11px] sm:text-xs font-bold tracking-[0.16em] text-blue-200 uppercase">
-              PEMERINTAH PROVINSI PAPUA
-            </p>
-            <h1 class="text-xl sm:text-2xl md:text-[28px] font-extrabold tracking-tight text-white leading-tight drop-shadow">
-              BPBD PROVINSI PAPUA
-            </h1>
-            <p class="text-xs sm:text-sm md:text-[15px] font-extrabold tracking-wide text-amber-400 uppercase mt-0.5">
-              PUSDALOPS PB – DASHBOARD DATA PENGUNGSI
-            </p>
-          </div>
-        </div>
-
-        <!-- Kanan: Status Live Data, Waktu WIT & Timer Hitung Mundur -->
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 self-start lg:self-center">
-          <!-- Kotak Status Live Data -->
-          <div class="glass-panel rounded-xl px-3.5 py-2 flex flex-col justify-center border border-emerald-400/30">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2">
-                <span class="relative flex h-2.5 w-2.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
-                </span>
-                <span class="text-xs font-semibold text-slate-200">Data Terakhir Diperbarui</span>
-              </div>
-              <span class="px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                LIVE DATA
-              </span>
-            </div>
-            <div class="flex items-center gap-2 mt-1 text-xs sm:text-[13px] font-mono font-semibold text-white">
-              <i class="fa-regular fa-clock text-blue-300"></i>
-              <span id="live-clock-wit">Selasa, 8 Desember 2026 09:11:00 WIT</span>
-            </div>
-          </div>
-
-          <!-- Kotak Timer Hitung Mundur -->
-          <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center gap-3 border border-blue-400/30">
-            <div class="text-center">
-              <p class="text-[11px] font-medium text-blue-200 leading-none">Pembaruan otomatis dalam</p>
-              <div id="countdown-timer" class="text-xl sm:text-2xl font-mono font-extrabold text-white tracking-wider mt-1">
-                04:34
-              </div>
-            </div>
-            <button onclick="manualRefresh()" title="Perbarui Data Sekarang" class="p-2.5 rounded-lg bg-blue-600/40 hover:bg-blue-500 text-white border border-blue-400/40 transition active:scale-95">
-              <i id="refresh-icon" class="fa-solid fa-rotate text-sm"></i>
-            </button>
-          </div>
-
-          <!-- Tombol Akses Rapi ke Panel Admin (Satu-satunya tombol admin di header) -->
-          <button id="header-admin-btn" onclick="requestAdminAccess()" title="Buka Panel Admin Pusdalops" class="px-3.5 py-2.5 rounded-xl bg-slate-900/80 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 border border-amber-400/35 text-xs font-bold shadow-lg transition flex items-center gap-2">
-            <i class="fa-solid fa-user-shield text-sm"></i>
-            <span id="header-admin-btn-label">Panel Admin</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Bar Indikator Khusus Saat Berada di Mode Panel Admin -->
-      <div id="admin-breadcrumb-bar" class="hidden relative z-10 bg-amber-950/85 border-t border-amber-400/30 px-4 sm:px-6 py-2 items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 text-amber-300 font-semibold">
-          <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[11px]"><i class="fa-solid fa-shield-halved mr-1"></i>MODE PANEL ADMIN PUSDALOPS</span>
-          <span class="text-slate-200 hidden md:inline">• Seluruh pengeditan data dilakukan di sini dan otomatis tersinkronisasi ke Dashboard Utama</span>
-        </div>
-        <button onclick="switchViewMode('dashboard')" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1.5 shadow transition">
-          <i class="fa-solid fa-display"></i> Kembali ke Dashboard
-        </button>
-      </div>
-    </header>
-
-    <!-- ===================================================================== -->
-    <!-- VIEW A: COMMAND CENTER DASHBOARD PUBLIK (READ-ONLY MONITOR VIEW)      -->
-    <!-- ===================================================================== -->
-    <main id="view-dashboard" class="flex flex-col gap-3.5">
-
-    <!-- 2. BARIS KPI UTAMA (4 KARTU BERWARNA CERAH) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-      <!-- Kartu 1: Total Pengungsi -->
-      <div class="kpi-blue rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
-          <i class="fa-solid fa-users text-2xl sm:text-3xl text-white"></i>
-        </div>
-        <div class="relative z-10">
-          <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-blue-100">TOTAL PENGUNGSI</p>
-          <div class="flex items-baseline gap-2 mt-0.5">
-            <span id="kpi-total-jiwa" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">1.169</span>
-            <span class="text-sm sm:text-base font-bold text-blue-100">Jiwa</span>
-          </div>
-          <p class="text-xs font-bold text-emerald-200 mt-1 flex items-center gap-1">
-            <span id="kpi-jiwa-delta">+5 vs. yesterday</span>
-            <i class="fa-solid fa-caret-up text-emerald-300"></i>
-          </p>
-        </div>
-        <!-- Dekorasi Siluet Ikon -->
-        <i class="fa-solid fa-users absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
-      </div>
-
-      <!-- Kartu 2: Total KK -->
-      <div class="kpi-green rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
-          <i class="fa-solid fa-house-chimney-user text-2xl sm:text-3xl text-white"></i>
-        </div>
-        <div class="relative z-10">
-          <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-emerald-100">TOTAL KK</p>
-          <div class="flex items-baseline gap-2 mt-0.5">
-            <span id="kpi-total-kk" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">189</span>
-            <span class="text-sm sm:text-base font-bold text-emerald-100">Keluarga</span>
-          </div>
-          <p class="text-xs font-bold text-emerald-100 mt-1 flex items-center gap-1">
-            <span id="kpi-kk-delta">+1 vs. yesterday</span>
-            <i class="fa-solid fa-caret-up text-white"></i>
-          </p>
-        </div>
-        <i class="fa-solid fa-house-chimney-user absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
-      </div>
-
-      <!-- Kartu 3: Kelompok Rentan -->
-      <div class="kpi-orange rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/30">
-          <i class="fa-solid fa-wheelchair text-2xl sm:text-3xl text-white"></i>
-        </div>
-        <div class="relative z-10 flex-1">
-          <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-amber-950/90">KELOMPOK RENTAN</p>
-          <div class="flex items-baseline gap-2 mt-0.5">
-            <span id="kpi-total-rentan" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight drop-shadow-sm">481</span>
-            <span class="text-sm sm:text-base font-bold text-white/95">Jiwa</span>
-          </div>
-          <div class="mt-1.5 inline-block px-3 py-0.5 rounded-full bg-white/30 backdrop-blur-sm border border-white/30">
-            <span id="kpi-rentan-pct" class="text-xs font-extrabold text-amber-950">41,15% Jiwa</span>
-          </div>
-        </div>
-        <i class="fa-solid fa-person-cane absolute -right-2 -bottom-4 text-7xl text-white/15 pointer-events-none"></i>
-      </div>
-
-      <!-- Kartu 4: Posko Aktif -->
-      <div class="kpi-purple rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
-          <i class="fa-solid fa-tent text-2xl sm:text-3xl text-white"></i>
-        </div>
-        <div class="relative z-10">
-          <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-purple-100">POSKO AKTIF</p>
-          <div class="flex items-baseline gap-2 mt-0.5">
-            <span id="kpi-posko-aktif" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">3</span>
-            <span class="text-sm sm:text-base font-bold text-purple-100">Titik Posko</span>
-          </div>
-          <p class="text-xs font-medium text-purple-100/90 mt-1">
-            Beroperasi di wilayah terdampak.
-          </p>
-        </div>
-        <i class="fa-solid fa-campground absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
-      </div>
-    </section>
-
-    <!-- 3. BARIS TENGAH: 3 KOLOM ANALITIK & PETA -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-
-      <!-- Kolom 1: Demografi Pengungsi (5 kolom di layar besar) -->
-      <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-        <div class="flex items-start gap-3 mb-3">
-          <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 flex-shrink-0 mt-0.5">
-            <i class="fa-solid fa-chart-simple text-base"></i>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Demografi Pengungsi</h2>
-            <p class="text-xs text-slate-300/80 mt-0.5">Distribusi berdasarkan jenis kelamin, kelompok usia, dan kondisi khusus</p>
-          </div>
-        </div>
-
-        <!-- Custom Bar Chart dengan Sumbu Y & Label Angka di Atas Batang -->
-        <div class="relative pt-6 pb-1 px-1 flex-1 flex items-end">
-          <!-- Gridlines Horizontal -->
-          <div class="w-full h-52 flex flex-col justify-between text-[11px] font-mono text-slate-400 relative">
-            <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-max" class="w-7 text-right">500</span></div>
-            <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-75" class="w-7 text-right">375</span></div>
-            <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-50" class="w-7 text-right">250</span></div>
-            <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-25" class="w-7 text-right">125</span></div>
-            <div class="flex items-center gap-2 border-b border-slate-600 pb-0.5"><span class="w-7 text-right">0</span></div>
-
-            <!-- Container Batang Grafik -->
-            <div id="demografi-bars" class="absolute inset-0 left-9 right-1 bottom-1 grid grid-cols-6 gap-2 sm:gap-3 items-end pt-2">
-              <!-- Diisi dinamis oleh JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Label Sumbu X -->
-        <div class="grid grid-cols-6 gap-2 sm:gap-3 pl-9 pr-1 pt-2 text-center text-[11px] sm:text-xs font-semibold text-slate-200">
-          <span class="truncate">Laki-laki</span>
-          <span class="truncate">Perempuan</span>
-          <span class="truncate">Balita</span>
-          <span class="truncate">Anak-anak</span>
-          <span class="truncate">Dewasa</span>
-          <span class="truncate">Lansia</span>
-        </div>
-      </div>
-
-      <!-- Kolom 2: Kelompok Rentan Donut Chart (3 kolom di layar besar) -->
-      <div class="lg:col-span-3 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-        <div class="flex items-center gap-2.5 mb-2">
-          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 flex-shrink-0">
-            <i class="fa-solid fa-chart-pie text-sm"></i>
-          </div>
-          <h2 class="text-base sm:text-lg font-bold text-white">Kelompok Rentan</h2>
-        </div>
-
-        <!-- Donut Chart SVG + Legend -->
-        <div class="flex flex-row lg:flex-col xl:flex-row items-center justify-center gap-4 my-auto py-2">
-          <!-- SVG Donut -->
-          <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex-shrink-0">
-            <svg id="rentan-donut-svg" viewBox="0 0 160 160" class="w-full h-full -rotate-90 transform">
-              <!-- Segmen diisi dinamis via JS -->
-            </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span id="donut-center-total" class="text-2xl sm:text-[26px] font-extrabold text-white leading-none">481</span>
-              <span class="text-xs font-semibold text-slate-300 mt-1">Jiwa</span>
-            </div>
-          </div>
-
-          <!-- Legend Kanan -->
-          <div id="rentan-legend" class="flex flex-col gap-2.5 text-xs w-full">
-            <!-- Diisi dinamis via JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Kolom 3: Peta Sebaran Pos Pengungsian (4 kolom di layar besar) -->
-      <div class="lg:col-span-4 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 flex-shrink-0">
-              <i class="fa-solid fa-location-dot text-sm"></i>
-            </div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Peta Sebaran Pos Pengungsian</h2>
-          </div>
-          <button onclick="openFullMapModal()" class="px-3 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600/60 border border-blue-400/40 text-xs font-semibold text-blue-200 hover:text-white transition flex items-center gap-1.5">
-            Lihat Detail <i class="fa-solid fa-arrow-right text-[11px]"></i>
-          </button>
-        </div>
-
-        <!-- Container Peta Interaktif -->
-        <div class="relative w-full h-56 sm:h-60 rounded-xl overflow-hidden border border-blue-400/30 shadow-inner">
-          <div id="posko-map" class="w-full h-full z-10"></div>
-
-          <!-- Overlay Kontrol Bawah Peta (mirip referensi) -->
-          <div class="absolute bottom-2 left-2 right-2 z-[400] flex items-center justify-between gap-2 pointer-events-none">
-            <span class="px-2 py-0.5 rounded bg-slate-950/80 text-[10px] font-semibold text-slate-300 backdrop-blur-sm border border-white/10">
-              <i class="fa-solid fa-satellite text-sky-400 mr-1"></i>Papua / Jayapura GIS
-            </span>
-            <div class="flex items-center gap-1.5 pointer-events-auto">
-              <button onclick="resetMapBounds()" class="px-2.5 py-1 rounded bg-slate-900/90 hover:bg-blue-600 text-[11px] font-semibold text-white border border-slate-600 shadow transition">
-                Semua Titik
-              </button>
-              <button onclick="openFullMapModal()" class="px-2.5 py-1 rounded bg-slate-900/90 hover:bg-blue-600 text-[11px] font-semibold text-white border border-slate-600 shadow transition">
-                Lihat Detail
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. BARIS BAWAH: TABEL RINCIAN DATA PENGUNGSI PER POSKO -->
-    <section class="glass-panel rounded-2xl overflow-hidden flex flex-col">
-      <!-- Header Tabel & Kontrol Pencarian -->
-      <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-blue-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#091b3d]/80">
-    <!-- 4. BARIS BAWAH: TABEL RINCIAN DATA PENGUNGSI PER POSKO (READ-ONLY) -->
-    <section class="glass-panel rounded-2xl overflow-hidden flex flex-col">
-      <!-- Header Tabel & Kontrol Pencarian -->
-      <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-blue-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#091b3d]/80">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
-            <i class="fa-solid fa-list-ul text-sm"></i>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-white">Rincian Data Pengungsi per Posko</h2>
-            <span id="active-scope-badge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[11px] font-semibold">
-              <!-- Diisi dinamis saat baris posko diklik -->
-            </span>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Dropdown Pemilih Cepat 1 Posko atau Semua Posko -->
-          <div class="flex items-center gap-1.5 bg-[#061229] border border-blue-400/35 rounded-lg px-2.5 py-1.5">
-            <i class="fa-solid fa-tent text-amber-400 text-xs"></i>
-            <label for="quick-scope-select" class="sr-only">Pilih Posko</label>
-            <select id="quick-scope-select" onchange="setScope(this.value)" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer pr-1">
-              <option value="ALL" class="bg-[#061229] text-white">Semua Posko</option>
-            </select>
-          </div>
-
-          <!-- Tombol Reset Cakupan ke Semua Posko -->
-          <button id="btn-reset-scope" onclick="setScope('ALL')" class="hidden px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition items-center gap-1.5 shadow">
-            <i class="fa-solid fa-layer-group"></i> Semua Posko
-          </button>
-
-          <!-- Filter Wilayah -->
-          <select id="filter-wilayah" onchange="renderTable()" class="bg-[#061229] border border-blue-400/30 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400">
-            <option value="ALL">Semua Wilayah</option>
-            <option value="Kota Jayapura">Kota Jayapura</option>
-            <option value="Kab. Jayapura">Kab. Jayapura</option>
-            <option value="Kab. Keerom">Kab. Keerom</option>
-          </select>
-
-          <!-- Input Cari Posko -->
-          <div class="relative flex-1 sm:w-64">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input
-              id="search-posko"
-              type="text"
-              oninput="renderTable()"
-              placeholder="Cari Posko..."
-              class="w-full bg-[#061229] border border-blue-400/30 text-white placeholder-slate-400 text-xs rounded-lg pl-8 pr-3 py-2 focus:outline-none focus:border-blue-400"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Tabel Data Responsif (Murni Read-Only sesuai Mockup) -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-[#0d2552]/90 border-b border-blue-400/20 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-200">
-              <th class="py-3 px-4 w-12 text-center">No</th>
-              <th class="py-3 px-4">Posko Pengungsian</th>
-              <th class="py-3 px-4">Wilayah</th>
-              <th class="py-3 px-4 text-right">Jiwa</th>
-              <th class="py-3 px-4 text-right">KK</th>
-              <th class="py-3 px-4 text-right">Kelompok Rentan</th>
-              <th class="py-3 px-4">Koordinator</th>
-              <th class="py-3 px-4 text-center">Status</th>
-              <th class="py-3 px-4">Update Terakhir</th>
-            </tr>
-          </thead>
-          <tbody id="posko-table-body" class="divide-y divide-blue-400/15 text-xs sm:text-[13px] text-slate-100">
-            <!-- Baris diisi dinamis oleh JS -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Paginasi Bawah Tabel -->
-      <div class="px-4 py-2.5 bg-[#071530]/95 border-t border-blue-400/20 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-        <div class="hidden sm:block text-slate-400">
-          Klik baris posko untuk memfokuskan peta & statistik posko tersebut.
-        </div>
-
-        <div class="flex items-center gap-2 mx-auto sm:mx-0">
-          <button onclick="changePage(1)" id="btn-first-page" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200">
-            <i class="fa-solid fa-backward-step"></i>
-          </button>
-          <button onclick="changePage(currentPage - 1)" id="btn-prev-page" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
-          <span class="flex items-center gap-1.5 font-medium">
-            Halaman
-            <span id="current-page-num" class="px-2.5 py-0.5 rounded bg-blue-600 text-white font-bold">1</span>
-            dari <span id="total-pages-num" class="font-bold text-white">1</span>
-          </span>
-          <button onclick="changePage(currentPage + 1)" id="btn-next-page" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200">
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-          <button onclick="changePage(totalPages)" id="btn-last-page" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200">
-            <i class="fa-solid fa-forward-step"></i>
-          </button>
-        </div>
-
-        <div class="hidden sm:block text-slate-400">
-          Total: <span id="total-records-count" class="font-bold text-white">3</span> Posko
-        </div>
-      </div>
-    </section>
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- VIEW B: PANEL ADMIN PUSDALOPS PB (TERSINKRON REAL-TIME)               -->
-    <!-- ===================================================================== -->
-    <section id="view-admin" class="hidden flex-col gap-4">
-      <!-- Bar Atas Panel Admin -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-400/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-start sm:items-center gap-3.5">
-          <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 flex-shrink-0">
-            <i class="fa-solid fa-user-shield text-xl"></i>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-lg sm:text-xl font-extrabold text-white">Panel Admin Pusdalops PB</h2>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Tersinkron Real-Time
-              </span>
-            </div>
-            <p class="text-xs text-slate-300 mt-0.5">
-              Petugas Piket Aktif: <strong id="admin-active-officer" class="text-amber-300">Regu Piket A – Pusdalops BPBD Papua</strong> • Setiap perubahan langsung memperbarui tampilan Dashboard & Monitor Utama.
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openPoskoModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-plus"></i> Tambah Posko Baru
-          </button>
-          <button onclick="switchViewMode('dashboard')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-eye"></i> Lihat Hasil di Dashboard
-          </button>
-          <button onclick="lockAdminSession()" title="Kunci Panel Admin" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/70 border border-slate-600/60 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-lock text-rose-400"></i> Kunci
-          </button>
-        </div>
-      </div>
-
-      <!-- Ringkasan Cepat di Panel Admin -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-blue-500">
-          <p class="text-[11px] font-bold uppercase text-slate-400">Total Pengungsi Terdata</p>
-          <p class="text-2xl font-extrabold text-white mt-0.5"><span id="admin-stat-jiwa">1.169</span> <span class="text-xs font-semibold text-blue-300">Jiwa</span></p>
-        </div>
-        <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-emerald-500">
-          <p class="text-[11px] font-bold uppercase text-slate-400">Total Kepala Keluarga</p>
-          <p class="text-2xl font-extrabold text-white mt-0.5"><span id="admin-stat-kk">189</span> <span class="text-xs font-semibold text-emerald-300">KK</span></p>
-        </div>
-        <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-amber-500">
-          <p class="text-[11px] font-bold uppercase text-slate-400">Total Kelompok Rentan</p>
-          <p class="text-2xl font-extrabold text-white mt-0.5"><span id="admin-stat-rentan">481</span> <span class="text-xs font-semibold text-amber-300">Jiwa</span></p>
-        </div>
-        <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-purple-500">
-          <p class="text-[11px] font-bold uppercase text-slate-400">Total Kapasitas Tersisa</p>
-          <p class="text-2xl font-extrabold text-white mt-0.5"><span id="admin-stat-kapasitas">430</span> <span class="text-xs font-semibold text-purple-300">Jiwa</span></p>
-        </div>
-      </div>
-
-      <!-- Navigasi Sub-Tab Admin -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-blue-400/20 pb-2">
-        <button id="admin-tab-btn-posko" onclick="switchAdminTab('posko')" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow flex items-center gap-2 transition">
-          <i class="fa-solid fa-tent"></i> Manajemen Data Pos Pengungsian
-        </button>
-        <button id="admin-tab-btn-settings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600/50 flex items-center gap-2 transition">
-          <i class="fa-solid fa-sliders"></i> Pengaturan Command Center & Piket
-        </button>
-        <button id="admin-tab-btn-report" onclick="switchAdminTab('report')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600/50 flex items-center gap-2 transition">
-          <i class="fa-brands fa-whatsapp text-emerald-400"></i> Laporan Cepat WA & Backup Data
-        </button>
-        <button id="admin-tab-btn-logs" onclick="switchAdminTab('logs')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600/50 flex items-center gap-2 transition">
-          <i class="fa-solid fa-clock-rotate-left text-sky-400"></i> Log Aktivitas (<span id="admin-log-count">0</span>)
-        </button>
-      </div>
-
-      <!-- SUB-TAB 1: MANAJEMEN DATA POSKO (QUICK STEPPER + DETAIL EDIT) -->
-      <div id="admin-tab-posko" class="space-y-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300 bg-[#081838]/90 px-4 py-2.5 rounded-xl border border-blue-400/20">
-          <span><i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i><strong>Update Cepat Lapangan:</strong> Gunakan tombol <strong>+1 / -1</strong> atau <strong>+5 / -5</strong> untuk memperbarui jumlah pengungsi & KK secara instan, atau klik <strong>Edit Detail</strong> untuk rincian demografi & kelompok rentan.</span>
-          <button onclick="openPoskoModal()" class="text-emerald-300 hover:text-emerald-200 font-bold whitespace-nowrap">+ Tambah Posko</button>
-        </div>
-
-        <div id="admin-posko-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          <!-- Kartu Manajemen Posko diisi dinamis oleh JS -->
-        </div>
-      </div>
-
-      <!-- SUB-TAB 2: PENGATURAN COMMAND CENTER & PETUGAS PIKET -->
-      <div id="admin-tab-settings" class="hidden">
-        <form onsubmit="saveSystemSettings(event)" class="glass-panel rounded-2xl p-5 space-y-4 max-w-4xl">
-          <h3 class="text-base font-bold text-white border-b border-blue-400/20 pb-2.5 flex items-center gap-2">
-            <i class="fa-solid fa-tower-broadcast text-sky-400"></i> Konfigurasi Operasional Pusdalops PB BPBD Provinsi Papua
-          </h3>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-blue-200 mb-1">Regu / Petugas Piket Pusdalops</label>
-              <input type="text" id="set-officer-name" required class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-blue-200 mb-1">Status Siaga Bencana Provinsi</label>
-              <select id="set-alert-status" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none">
-                <option value="SIAGA DARURAT BENCANA">SIAGA DARURAT BENCANA</option>
-                <option value="TANGGAP DARURAT BENCANA">TANGGAP DARURAT BENCANA</option>
-                <option value="TRANSISI DARURAT KE PEMULIHAN">TRANSISI DARURAT KE PEMULIHAN</option>
-                <option value="NORMAL / PEMANTAUAN RUTIN">NORMAL / PEMANTAUAN RUTIN</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Teks Informasi Resmi / Ticker Footer Dashboard</label>
-            <input type="text" id="set-footer-ticker" required class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-blue-200 mb-1">Interval Auto-Refresh Dashboard</label>
-              <select id="set-refresh-interval" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none">
-                <option value="60">Setiap 1 Menit</option>
-                <option value="300">Setiap 5 Menit (Default)</option>
-                <option value="600">Setiap 10 Menit</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-blue-200 mb-1">PIN Akses Panel Admin (4-6 Digit)</label>
-              <input type="text" id="set-admin-pin" maxlength="6" pattern="[0-9]{4,6}" required class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-white focus:border-blue-400 focus:outline-none" />
-            </div>
-            <div class="flex items-end">
-              <label class="flex items-center gap-2.5 cursor-pointer bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 w-full">
-                <input type="checkbox" id="set-require-pin" class="w-4 h-4 rounded text-blue-600 focus:ring-0" />
-                <span class="text-xs font-semibold text-slate-200">Wajibkan PIN saat buka Admin</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="pt-2 flex items-center justify-end gap-3 border-t border-blue-400/20">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg flex items-center gap-2 transition">
-              <i class="fa-solid fa-floppy-disk"></i> Simpan & Sinkronkan Pengaturan
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- SUB-TAB 3: LAPORAN CEPAT WHATSAPP & BACKUP DATA -->
-      <div id="admin-tab-report" class="hidden grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Generator Laporan WhatsApp -->
-        <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-              <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i> Generator Laporan Grup WhatsApp Pusdalops
-            </h3>
-            <button onclick="copyWhatsAppReport()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow flex items-center gap-1.5 transition">
-              <i class="fa-regular fa-copy"></i> Salin Teks WA
-            </button>
-          </div>
-          <p class="text-xs text-slate-300">Format laporan otomatis disusun berdasarkan data terkini untuk dikirim ke Grup Koordinasi BPBD Provinsi Papua & BNPB.</p>
-          <textarea id="wa-report-preview" rows="13" readonly class="w-full bg-[#050e21] border border-emerald-500/30 rounded-xl p-3.5 font-mono text-xs text-emerald-100 leading-relaxed focus:outline-none"></textarea>
-        </div>
-
-        <!-- Backup, Restore & Reset -->
-        <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
-          <div class="space-y-4">
-            <h3 class="text-base font-bold text-white border-b border-blue-400/20 pb-2.5 flex items-center gap-2">
-              <i class="fa-solid fa-database text-amber-400"></i> Ekspor, Cadangkan & Pulihkan Data
-            </h3>
-
-            <div class="p-3.5 rounded-xl bg-[#071530] border border-blue-400/20 space-y-2">
-              <p class="text-xs font-bold text-white">1. Unduh Laporan Spreadsheet (CSV / Excel)</p>
-              <p class="text-[11px] text-slate-400">Mengekspor seluruh rincian pos pengungsian ke dalam format CSV yang siap dibuka di Microsoft Excel.</p>
-              <button onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-file-csv"></i> Download File CSV
-              </button>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-[#071530] border border-blue-400/20 space-y-2">
-              <p class="text-xs font-bold text-white">2. Backup & Restore Database JSON</p>
-              <p class="text-[11px] text-slate-400">Simpan cadangan database ke komputer atau muat ulang dari file backup JSON.</p>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white flex items-center gap-1.5">
-                  <i class="fa-solid fa-download text-sky-400"></i> Backup JSON
-                </button>
-                <label class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer">
-                  <i class="fa-solid fa-upload text-amber-400"></i> Restore JSON
-                  <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/30 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-bold text-rose-200">Reset Data ke Awal</p>
-              <p class="text-[11px] text-rose-300/80">Kembalikan 3 posko default BPBD Papua.</p>
-            </div>
-            <button onclick="resetDefaultData()" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white whitespace-nowrap">
-              Reset Default
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SUB-TAB 4: LOG AKTIVITAS PERUBAHAN DATA -->
-      <div id="admin-tab-logs" class="hidden glass-panel rounded-2xl p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-clipboard-list text-sky-400"></i> Riwayat Pembaruan Data Pusdalops PB
-          </h3>
-          <button onclick="clearActivityLogs()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
-            Bersihkan Log
-          </button>
-        </div>
-        <div id="admin-logs-list" class="divide-y divide-blue-400/15 max-h-80 overflow-y-auto text-xs">
-          <!-- Log diisi dinamis -->
-        </div>
-      </div>
-    </section>
-
-  </div>
-
-  <!-- 5. FOOTER RESMI BPBD PROVINSI PAPUA -->
-  <footer class="w-full bg-[#040b18] border-t border-blue-400/20 mt-2">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-      <!-- Kiri dengan aksen garis miring kuning-biru -->
-      <div class="flex items-center gap-2.5">
-        <span class="inline-block w-3 h-4 bg-amber-400 -skew-x-12 rounded-xs"></span>
-        <span class="inline-block w-1.5 h-4 bg-blue-500 -skew-x-12 rounded-xs"></span>
-        <span class="font-bold tracking-wide text-slate-100">Siaga Bencana, Tangguh Bersama</span>
-      </div>
-
-      <!-- Tengah -->
-      <div class="flex items-center gap-2 text-slate-300 font-semibold">
-        <i class="fa-solid fa-globe text-blue-400"></i>
-        <span>BPBD Provinsi Papua</span>
-        <span class="text-slate-500">|</span>
-        <span id="footer-officer-badge" class="text-sky-300">Regu Piket A</span>
-      </div>
-
-      <!-- Kanan -->
-      <div class="flex items-center gap-2 px-3 py-1 rounded-md bg-amber-500/10 border border-amber-400/30 text-amber-300 font-semibold">
-        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
-        <span id="footer-ticker-text">Informasi Resmi Penanggulangan Bencana di Provinsi Papua</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- MODAL LOGIN PIN PANEL ADMIN -->
-  <div id="admin-login-modal" class="fixed inset-0 z-[1100] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-    <div class="glass-panel w-full max-w-md rounded-2xl border border-amber-400/40 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-shield-halved text-amber-400 text-lg"></i>
-          <h3 class="text-base font-bold text-white">Autentikasi Petugas Piket Pusdalops</h3>
-        </div>
-        <button onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <form onsubmit="verifyAdminPin(event)" class="p-5 space-y-4">
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Masukkan <strong>PIN Otorisasi Pusdalops PB</strong> untuk mengakses Panel Admin dan memperbarui data pos pengungsian.
-        </p>
-        <div>
-          <label class="block text-xs font-semibold text-blue-200 mb-1.5">PIN Akses Admin (Default: <span class="font-mono text-amber-300">1234</span>)</label>
-          <input
-            type="password"
-            id="admin-pin-input"
-            maxlength="6"
-            placeholder="••••"
-            required
-            class="w-full bg-[#061229] border border-blue-400/40 rounded-xl px-4 py-2.5 text-center text-lg font-mono tracking-[0.4em] text-white focus:border-amber-400 focus:outline-none"
-          />
-          <p id="admin-pin-error" class="hidden text-xs text-rose-400 font-semibold mt-1.5">
-            <i class="fa-solid fa-circle-exclamation mr-1"></i>PIN tidak valid. Silakan coba lagi (Default: 1234).
-          </p>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-2">
-          <button type="button" onclick="quickDemoAdminLogin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-amber-400/30">
-            Masuk Cepat (Demo)
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeAdminLoginModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
-              Batal
-            </button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg">
-              Buka Panel Admin
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 1: TAMBAH / EDIT DATA POSKO -->
-  <div id="posko-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="glass-panel w-full max-w-2xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden animate-fade-in">
-      <div class="px-5 py-4 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-tent text-amber-400 text-lg"></i>
-          <h3 id="modal-title" class="text-base sm:text-lg font-bold text-white">Input / Update Data Posko Pengungsian</h3>
-        </div>
-        <button onclick="closePoskoModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <form id="posko-form" onsubmit="savePoskoData(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-        <input type="hidden" id="form-id" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Nama Posko Pengungsian *</label>
-            <input type="text" id="form-nama" required placeholder="Contoh: Posko Pengungsian Kotaraja" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Wilayah Kab/Kota *</label>
-            <select id="form-wilayah" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none">
-              <option value="Kota Jayapura">Kota Jayapura</option>
-              <option value="Kab. Jayapura">Kab. Jayapura</option>
-              <option value="Kab. Keerom">Kab. Keerom</option>
-              <option value="Kab. Sarmi">Kab. Sarmi</option>
-              <option value="Kab. Biak Numfor">Kab. Biak Numfor</option>
-              <option value="Kab. Kepulauan Yapen">Kab. Kepulauan Yapen</option>
-              <option value="Kab. Supiori">Kab. Supiori</option>
-              <option value="Kab. Mamberamo Raya">Kab. Mamberamo Raya</option>
-              <option value="Kab. Waropen">Kab. Waropen</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Status Posko *</label>
-            <select id="form-status" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none">
-              <option value="Aktif">Aktif</option>
-              <option value="Siaga">Siaga</option>
-              <option value="Ditutup">Ditutup</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Koordinator Posko *</label>
-            <input type="text" id="form-koordinator" required placeholder="Bpk. Andi Pratama" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Kontak / HP Koordinator</label>
-            <input type="text" id="form-kontak" placeholder="0812-xxxx-xxxx" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Total KK (Keluarga) *</label>
-            <input type="number" id="form-kk" min="1" required placeholder="114" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Kapasitas Tersisa (Jiwa)</label>
-            <input type="number" id="form-kapasitas" min="0" required placeholder="150" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Tren Jiwa vs Kemarin (+/-)</label>
-            <input type="number" id="form-delta-jiwa" value="5" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Tren KK vs Kemarin (+/-)</label>
-            <input type="number" id="form-delta-kk" value="1" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Rincian Jenis Kelamin & Usia (Otomatis menghitung Total Jiwa) -->
-        <div class="p-3.5 rounded-xl bg-blue-950/50 border border-blue-400/20 space-y-3">
-          <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian Demografi Pengungsi</p>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Laki-laki (Jiwa)</label>
-              <input type="number" id="form-laki" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Perempuan (Jiwa)</label>
-              <input type="number" id="form-perempuan" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Balita (Jiwa)</label>
-              <input type="number" id="form-balita" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Anak-anak (Jiwa)</label>
-              <input type="number" id="form-anak" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Dewasa (Jiwa)</label>
-              <input type="number" id="form-dewasa" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Lansia (Jiwa)</label>
-              <input type="number" id="form-lansia" min="0" required value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Rincian Kelompok Rentan -->
-        <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-400/25 space-y-3">
-          <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian Kelompok Rentan</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Ibu Hamil (Jiwa)</label>
-              <input type="number" id="form-hamil" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Ibu Menyusui (Jiwa)</label>
-              <input type="number" id="form-menyusui" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Disabilitas (Jiwa)</label>
-              <input type="number" id="form-disabilitas" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Lansia Rentan (Jiwa)</label>
-              <input type="number" id="form-rentan-lansia" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-400">* Total Kelompok Rentan merupakan akumulasi Ibu Hamil + Menyusui + Disabilitas + Lansia Rentan.</p>
-        </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Ibu Menyusui (Jiwa)</label>
-              <input type="number" id="form-menyusui" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Disabilitas (Jiwa)</label>
-              <input type="number" id="form-disabilitas" min="0" required value="0" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-400">* Total Kelompok Rentan otomatis menjumlahkan Ibu Hamil + Menyusui + Disabilitas + Lansia.</p>
-        </div>
-
-        <!-- Koordinat Peta -->
-        <div class="grid grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Latitude (Koordinat)</label>
-            <input type="number" step="any" id="form-lat" required value="-2.6015" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-blue-200 mb-1">Longitude (Koordinat)</label>
-            <input type="number" step="any" id="form-lng" required value="140.6725" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-blue-400/20">
-          <button type="button" onclick="closePoskoModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">
-            Batal
-          </button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg">
-            <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Data Posko
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 2: DETAIL PETA & SEBARAN LENGKAP -->
-  <div id="fullmap-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
-    <div class="glass-panel w-full max-w-5xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden flex flex-col h-[85vh]">
-      <div class="px-5 py-3.5 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-map-location-dot text-sky-400 text-lg"></i>
-          <div>
-            <h3 class="text-base sm:text-lg font-bold text-white">Peta Sebaran Detail Pos Pengungsian – Provinsi Papua</h3>
-            <p class="text-xs text-blue-200">Monitoring Geospasial Pusdalops PB BPBD Provinsi Papua</p>
-          </div>
-        </div>
-        <button onclick="closeFullMapModal()" class="text-slate-300 hover:text-white p-2 rounded-lg hover:bg-white/10">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-      </div>
-      <div class="flex-1 relative">
-        <div id="full-posko-map" class="w-full h-full"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- JAVASCRIPT LOGIC -->
-  <script>
-    // =========================================================================
-    // 1. DATA DEFAULT POSKO PENGUNGSIAN RESMI BPBD PROVINSI PAPUA
-    // =========================================================================
-    const STORAGE_KEY = 'bpbd_papua_posko_v2';
-    const SETTINGS_KEY = 'bpbd_papua_settings_v1';
-    const LOGS_KEY = 'bpbd_papua_logs_v1';
-
-    const DEFAULT_SETTINGS = {
-      officerName: 'Regu Piket A – Pusdalops BPBD Papua',
-      alertStatus: 'SIAGA DARURAT BENCANA',
-      footerTicker: 'Informasi Resmi Penanggulangan Bencana di Provinsi Papua',
-      refreshInterval: 300,
-      adminPin: '1234',
-      requirePin: true
-    };
-
-    const DEFAULT_POSKO_DATA = [
-      {
-        id: 'POSKO-01',
-        nama: 'Gedung Tongkonan Kotaraja',
-        status: 'Aktif',
-        isNew: false,
-        wilayah: 'Kota Jayapura',
-        jiwa: 819,
-        kk: 114,
-        kapasitasTersisa: 150,
-        koordinator: 'Bpk. Andi Pratama',
-        kontak: '0812-4801-2211',
-        updatedAt: '08/12/2026 09:05 WIT',
-        lat: -2.6075,
-        lng: 140.6685,
-        deltaJiwa: 5,
-        deltaKk: 1,
-        demografi: {
-          laki: 389,
-          perempuan: 430,
-          balita: 112,
-          anak: 192,
-          dewasa: 346,
-          lansia: 169
-        },
-        rentan: {
-          ibuHamil: 20,
-          menyusui: 40,
-          disabilitas: 8,
-          lansia: 278 // Total Rentan = 346 jiwa
-        }
-      },
-      {
-        id: 'POSKO-02',
-        nama: 'Gedung Dinas Sosial Provinsi Papua',
-        status: 'Aktif',
-        isNew: false,
-        wilayah: 'Kota Jayapura',
-        jiwa: 150,
-        kk: 30,
-        kapasitasTersisa: 100,
-        koordinator: 'Ibu Siti Aminah',
-        kontak: '0813-5410-8890',
-        updatedAt: '08/12/2026 09:00 WIT',
-        lat: -2.5768,
-        lng: 140.6925,
-        deltaJiwa: 12,
-        deltaKk: 3,
-        demografi: {
-          laki: 71,
-          perempuan: 79,
-          balita: 18,
-          anak: 37,
-          dewasa: 70,
-          lansia: 25
-        },
-        rentan: {
-          ibuHamil: 5,
-          menyusui: 12,
-          disabilitas: 3,
-          lansia: 35 // Total Rentan = 55 jiwa
-        }
-      },
-      {
-        id: 'POSKO-03',
-        nama: 'Gedung Tabita Sentani',
-        status: 'Aktif',
-        isNew: false,
-        wilayah: 'Kab. Jayapura',
-        jiwa: 200,
-        kk: 45,
-        kapasitasTersisa: 180,
-        koordinator: 'Bpk. Markus W.',
-        kontak: '0821-9876-4412',
-        updatedAt: '08/12/2026 08:55 WIT',
-        lat: -2.5695,
-        lng: 140.5180,
-        deltaJiwa: 8,
-        deltaKk: 2,
-        demografi: {
-          laki: 96,
-          perempuan: 104,
-          balita: 26,
-          anak: 49,
-          dewasa: 85,
-          lansia: 40
-        },
-        rentan: {
-          ibuHamil: 8,
-          menyusui: 16,
-          disabilitas: 6,
-          lansia: 50 // Total Rentan = 80 jiwa
-        }
-      }
-    ];
-
-    // State Aplikasi
-    let poskoList = [];
-    let systemSettings = { ...DEFAULT_SETTINGS };
-    let activityLogs = [];
-    let activeScope = 'ALL'; // 'ALL' atau ID posko tertentu (mis. 'POSKO-01')
-    let currentViewMode = 'dashboard'; // 'dashboard' atau 'admin'
-    let isAdminAuthenticated = false;
-    let currentPage = 1;
-    const rowsPerPage = 5;
-    let totalPages = 1;
-
-    // Variabel Peta Leaflet
-    let miniMap = null;
-    let fullMap = null;
-    let markersLayer = null;
-    let markerRefs = {};
-
-    // =========================================================================
-    // 2. INISIALISASI SAAT HALAMAN DIMUAT & SINKRONISASI LINTAS TAB
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadDataFromStorage();
-      loadSettingsAndLogs();
-      applySettingsToUI();
-      initMiniMap();
-      updateAllVisuals();
-      startLiveClockAndCountdown();
-
-      // Selalu tampilkan Dashboard Utama sebagai tampilan aktif saat pertama kali dimuat
-      switchViewMode('dashboard');
-    });
-
-    // Real-time Cross-Tab Synchronization (Monitor Dashboard <-> Laptop Admin)
-    window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY || event.key === SETTINGS_KEY || event.key === LOGS_KEY) {
-        loadDataFromStorage();
-        loadSettingsAndLogs();
-        applySettingsToUI();
-        updateAllVisuals();
-        if (currentViewMode === 'admin') {
-          renderAdminPanel();
-        }
-      }
-    });
-
-    function loadDataFromStorage() {
-      try {
-        // Bersihkan cache lama v1 jika masih tersimpan
-        localStorage.removeItem('bpbd_papua_posko_v1');
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          poskoList = JSON.parse(saved);
-        } else {
-          poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
-          saveDataToStorage();
-        }
-      } catch (e) {
-        poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
-      }
-    }
-
-    function saveDataToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
-      } catch (e) {
-        console.warn('Gagal menyimpan ke localStorage:', e);
-      }
-    }
-
-    function loadSettingsAndLogs() {
-      try {
-        const savedSettings = localStorage.getItem(SETTINGS_KEY);
-        if (savedSettings) {
-          systemSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
-        }
-        const savedLogs = localStorage.getItem(LOGS_KEY);
-        if (savedLogs) {
-          activityLogs = JSON.parse(savedLogs);
-        } else {
-          activityLogs = [
-            {
-              time: getCurrentWitStamp(),
-              officer: systemSettings.officerName,
-              action: 'Inisialisasi Sistem Pusdalops PB BPBD Provinsi Papua (3 Posko Aktif)'
-            }
-          ];
-          localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
-        }
-      } catch (e) {
-        systemSettings = { ...DEFAULT_SETTINGS };
-      }
-    }
-
-    function addActivityLog(actionText) {
-      const entry = {
-        time: getCurrentWitStamp(),
-        officer: systemSettings.officerName,
-        action: actionText
-      };
-      activityLogs.unshift(entry);
-      if (activityLogs.length > 50) activityLogs.pop();
-      try {
-        localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
-      } catch (e) {}
-    }
-
-    function getCurrentWitStamp() {
-      const now = new Date();
-      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-      const wit = new Date(utc + 3600000 * 9);
-      return `${String(wit.getDate()).padStart(2, '0')}/${String(wit.getMonth() + 1).padStart(2, '0')}/${wit.getFullYear()} ${String(wit.getHours()).padStart(2, '0')}:${String(wit.getMinutes()).padStart(2, '0')} WIT`;
-    }
-
-    function applySettingsToUI() {
-      document.getElementById('footer-officer-badge').textContent = systemSettings.officerName;
-      document.getElementById('footer-ticker-text').textContent = `${systemSettings.alertStatus} • ${systemSettings.footerTicker}`;
-      document.getElementById('admin-active-officer').textContent = systemSettings.officerName;
-
-      // Isi form pengaturan di admin
-      const offEl = document.getElementById('set-officer-name');
-      if (offEl) {
-        offEl.value = systemSettings.officerName;
-        document.getElementById('set-alert-status').value = systemSettings.alertStatus;
-        document.getElementById('set-footer-ticker').value = systemSettings.footerTicker;
-        document.getElementById('set-refresh-interval').value = String(systemSettings.refreshInterval);
-        document.getElementById('set-admin-pin').value = systemSettings.adminPin;
-        document.getElementById('set-require-pin').checked = systemSettings.requirePin;
-      }
-    }
-
-    // =========================================================================
-    // 2B. NAVIGASI & AUTENTIKASI PANEL ADMIN
-    // =========================================================================
-    function requestAdminAccess() {
-      if (!systemSettings.requirePin || isAdminAuthenticated) {
-        switchViewMode('admin');
-        return;
-      }
-      document.getElementById('admin-pin-input').value = '';
-      document.getElementById('admin-pin-error').classList.add('hidden');
-      const modal = document.getElementById('admin-login-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
-    }
-
-    function closeAdminLoginModal() {
-      const modal = document.getElementById('admin-login-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function verifyAdminPin(e) {
-      e.preventDefault();
-      const inputPin = document.getElementById('admin-pin-input').value.trim();
-      if (inputPin === systemSettings.adminPin) {
-        isAdminAuthenticated = true;
-        closeAdminLoginModal();
-        switchViewMode('admin');
-        addActivityLog('Petugas piket masuk ke Panel Admin Pusdalops');
-        showToast('Akses Panel Admin Pusdalops diberikan.', 'success');
-      } else {
-        document.getElementById('admin-pin-error').classList.remove('hidden');
-      }
-    }
-
-    function quickDemoAdminLogin() {
-      isAdminAuthenticated = true;
-      closeAdminLoginModal();
-      switchViewMode('admin');
-      addActivityLog('Masuk Mode Demo Panel Admin Pusdalops');
-      showToast('Masuk ke Panel Admin (Mode Demo).', 'info');
-    }
-
-    function lockAdminSession() {
-      isAdminAuthenticated = false;
-      switchViewMode('dashboard');
-      showToast('Sesi Panel Admin dikunci.', 'info');
-    }
-
-    function switchViewMode(mode) {
-      currentViewMode = mode;
-      const viewDash = document.getElementById('view-dashboard');
-      const viewAdmin = document.getElementById('view-admin');
-      const headerAdminBtn = document.getElementById('header-admin-btn');
-      const adminCrumb = document.getElementById('admin-breadcrumb-bar');
-
-      if (mode === 'admin') {
-        viewDash.classList.add('hidden');
-        viewAdmin.classList.remove('hidden');
-        viewAdmin.classList.add('flex');
-
-        headerAdminBtn.classList.add('hidden');
-        adminCrumb.classList.remove('hidden');
-        adminCrumb.classList.add('flex');
-
-        window.history.replaceState(null, '', '#admin');
-        renderAdminPanel();
-      } else {
-        viewAdmin.classList.add('hidden');
-        viewAdmin.classList.remove('flex');
-        viewDash.classList.remove('hidden');
-
-        headerAdminBtn.classList.remove('hidden');
-        adminCrumb.classList.add('hidden');
-        adminCrumb.classList.remove('flex');
-
-        window.history.replaceState(null, '', window.location.pathname);
-        updateAllVisuals();
-        if (miniMap) {
-          setTimeout(() => {
-            miniMap.invalidateSize();
-            resetMapBounds();
-          }, 150);
-        }
-      }
-    }
-
-    function switchAdminTab(tabName) {
-      const tabs = ['posko', 'settings', 'report', 'logs'];
-      tabs.forEach(t => {
-        const panel = document.getElementById(`admin-tab-${t}`);
-        const btn = document.getElementById(`admin-tab-btn-${t}`);
-        if (t === tabName) {
-          panel.classList.remove('hidden');
-          if (t === 'report') panel.classList.add('grid');
-          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow flex items-center gap-2 transition';
-        } else {
-          panel.classList.add('hidden');
-          if (t === 'report') panel.classList.remove('grid');
-          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600/50 flex items-center gap-2 transition';
-        }
-      });
-
-      if (tabName === 'report') {
-        generateWhatsAppReport();
-      } else if (tabName === 'logs') {
-        renderActivityLogs();
-      }
-    }
-
-    // =========================================================================
-    // 2C. RENDER & AKSI PANEL ADMIN (QUICK STEPPER, SETTINGS, WA REPORT, LOGS)
-    // =========================================================================
-    function renderAdminPanel() {
-      let totalJiwa = 0;
-      let totalKk = 0;
-      let totalRentan = 0;
-      let totalKapasitas = 0;
-
-      poskoList.forEach(p => {
-        const rTotal = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
-        totalJiwa += Number(p.jiwa || 0);
-        totalKk += Number(p.kk || 0);
-        totalRentan += rTotal;
-        totalKapasitas += Number(p.kapasitasTersisa || 0);
-      });
-
-      document.getElementById('admin-stat-jiwa').textContent = totalJiwa.toLocaleString('id-ID');
-      document.getElementById('admin-stat-kk').textContent = totalKk.toLocaleString('id-ID');
-      document.getElementById('admin-stat-rentan').textContent = totalRentan.toLocaleString('id-ID');
-      document.getElementById('admin-stat-kapasitas').textContent = totalKapasitas.toLocaleString('id-ID');
-      document.getElementById('admin-log-count').textContent = activityLogs.length;
-
-      const cardsContainer = document.getElementById('admin-posko-cards');
-      cardsContainer.innerHTML = poskoList.map(p => {
-        const rTotal = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
-        const statusBadge = p.status === 'Siaga'
-          ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
-          : p.status === 'Ditutup'
-          ? 'bg-rose-500/20 text-rose-300 border-rose-400/40'
-          : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
-
-        return `
-          <div class="glass-panel rounded-2xl p-4 border border-blue-400/25 flex flex-col justify-between gap-3.5">
-            <div>
-              <div class="flex items-start justify-between gap-2">
+<body class="min-h-screen antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+        <!-- TOP HEADER BAR -->
+        <header class="panel-glass rounded-2xl px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <!-- Left: Logo & Title -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
+                    <img
+                        src="logo-bpbd-papua.png"
+                        alt="Logo BPBD Provinsi Papua"
+                        class="w-full h-full object-contain"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                    />
+                    <svg style="display:none;" class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                        <path d="M32 4L8 14V31C8 46.5 18.2 57.6 32 61C45.8 57.6 56 46.5 56 31V14L32 4Z" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+                        <path d="M32 16L45 39H19L32 16Z" fill="#0284c7" stroke="#e0f2fe" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                </div>
                 <div>
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border ${statusBadge}">
-                    ${p.status || 'Aktif'}
-                  </span>
-                  <h4 class="text-base font-extrabold text-white mt-1.5 leading-snug">${p.nama}</h4>
-                  <p class="text-xs text-slate-300 mt-0.5"><i class="fa-solid fa-location-dot text-sky-400 mr-1"></i>${p.wilayah} • Koord: <strong>${p.koordinator}</strong></p>
+                    <p class="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] text-slate-300 uppercase">
+                        PEMERINTAH PROVINSI PAPUA
+                    </p>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+                        BPBD PROVINSI PAPUA
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-bold tracking-wider text-amber-400 uppercase">
+                        PUSDALOPS PB - DASHBOARD DATA PENGUNGSI
+                    </p>
                 </div>
-                <div class="flex items-center gap-1">
-                  <button onclick="openPoskoModal('${p.id}')" title="Edit Rincian Lengkap" class="p-2 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white transition">
-                    <i class="fa-solid fa-pen-to-square text-xs"></i>
-                  </button>
-                  <button onclick="deletePosko('${p.id}')" title="Hapus Posko" class="p-2 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white transition">
-                    <i class="fa-solid fa-trash text-xs"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Quick Stepper Jiwa & KK -->
-              <div class="grid grid-cols-2 gap-2.5 mt-3.5">
-                <div class="bg-[#061229] rounded-xl p-2.5 border border-blue-400/20">
-                  <span class="block text-[10px] font-bold uppercase text-blue-300">Jumlah Pengungsi</span>
-                  <div class="text-xl font-extrabold text-white font-mono my-1">${p.jiwa.toLocaleString('id-ID')} <span class="text-xs font-sans font-normal text-slate-400">Jiwa</span></div>
-                  <div class="flex items-center gap-1">
-                    <button onclick="quickAdjustPosko('${p.id}', 'jiwa', -5)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-5</button>
-                    <button onclick="quickAdjustPosko('${p.id}', 'jiwa', -1)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-1</button>
-                    <button onclick="quickAdjustPosko('${p.id}', 'jiwa', 1)" class="flex-1 py-1 rounded bg-blue-600/80 hover:bg-blue-500 text-[11px] font-bold text-white">+1</button>
-                    <button onclick="quickAdjustPosko('${p.id}', 'jiwa', 5)" class="flex-1 py-1 rounded bg-blue-600/80 hover:bg-blue-500 text-[11px] font-bold text-white">+5</button>
-                  </div>
-                </div>
-
-                <div class="bg-[#061229] rounded-xl p-2.5 border border-emerald-400/20">
-                  <span class="block text-[10px] font-bold uppercase text-emerald-300">Kepala Keluarga</span>
-                  <div class="text-xl font-extrabold text-white font-mono my-1">${p.kk.toLocaleString('id-ID')} <span class="text-xs font-sans font-normal text-slate-400">KK</span></div>
-                  <div class="flex items-center gap-1">
-                    <button onclick="quickAdjustPosko('${p.id}', 'kk', -5)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-5</button>
-                    <button onclick="quickAdjustPosko('${p.id}', 'kk', -1)" class="flex-1 py-1 rounded bg-slate-800 hover:bg-rose-900/70 text-[11px] font-bold text-slate-200">-1</button>
-                    <button onclick="quickAdjustPosko('${p.id}', 'kk', 1)" class="flex-1 py-1 rounded bg-emerald-600/80 hover:bg-emerald-500 text-[11px] font-bold text-white">+1</button>
-                    <button onclick="quickAdjustPosko('${p.id}', 'kk', 5)" class="flex-1 py-1 rounded bg-emerald-600/80 hover:bg-emerald-500 text-[11px] font-bold text-white">+5</button>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            <div class="pt-2.5 border-t border-blue-400/15 flex items-center justify-between text-[11px] text-slate-300">
-              <span>Rentan: <strong class="text-amber-300">${rTotal} Jiwa</strong> • Sisa Kapasitas: <strong class="text-sky-300">${p.kapasitasTersisa}</strong></span>
-              <span class="font-mono text-slate-400">${p.updatedAt.split(' ')[1] || ''} WIT</span>
+            <!-- Right: Last Update, Countdown & Admin Button -->
+            <div class="flex flex-wrap items-center justify-start lg:justify-end gap-2.5 sm:gap-3">
+                <div class="bg-slate-950/75 border border-sky-500/20 rounded-xl px-3.5 py-2 flex items-center gap-3">
+                    <div class="text-xs leading-snug">
+                        <div class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>Data Terakhir Diperbarui</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                LIVE DATA
+                            </span>
+                        </div>
+                        <p id="last-updated-text" class="font-mono text-[11px] text-sky-200 mt-0.5 tabular-nums">
+                            Selasa, 8 Desember 2026 12:30:51 WIT
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/75 border border-sky-500/20 rounded-xl px-3.5 py-2 flex items-center gap-3">
+                    <div class="leading-snug">
+                        <p class="text-[10px] text-slate-400 font-medium">Pembaruan otomatis dalam</p>
+                        <p id="auto-refresh-countdown" class="font-mono text-base sm:text-lg font-extrabold text-sky-300 tabular-nums leading-none mt-1">
+                            04:01
+                        </p>
+                    </div>
+                    <button
+                        onclick="manualRefresh()"
+                        title="Perbarui Data Sekarang"
+                        class="p-2 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/50 text-sky-300 transition cursor-pointer"
+                    >
+                        <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <button
+                    onclick="openAdminModal()"
+                    class="flex items-center gap-2 bg-slate-800/95 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-slate-600/70 transition cursor-pointer shadow"
+                >
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>Panel Admin</span>
+                </button>
             </div>
-          </div>
-        `;
-      }).join('');
+        </header>
 
-      generateWhatsAppReport();
-      renderActivityLogs();
-    }
+        <!-- 4 KARTU KPI UTAMA -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- KPI 1: Total Pengungsi -->
+            <div class="kpi-blue rounded-2xl p-5 relative overflow-hidden shadow-lg">
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">TOTAL PENGUNGSI</p>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="kpi-jiwa" class="text-3xl sm:text-[34px] font-extrabold text-white tabular-nums leading-none">1.169</span>
+                            <span class="text-sm font-semibold text-sky-100">Jiwa</span>
+                        </div>
+                        <p id="kpi-jiwa-delta" class="text-xs font-medium text-sky-100/90 mt-1.5 tabular-nums">
+                            +5 vs. yesterday ^
+                        </p>
+                    </div>
+                </div>
+                <svg class="w-28 h-28 text-white/10 absolute -right-3 -bottom-4 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                </svg>
+            </div>
 
-    function quickAdjustPosko(poskoId, field, delta) {
-      const idx = poskoList.findIndex(p => p.id === poskoId);
-      if (idx === -1) return;
-      const p = poskoList[idx];
+            <!-- KPI 2: Total KK -->
+            <div class="kpi-teal rounded-2xl p-5 relative overflow-hidden shadow-lg">
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">TOTAL KK</p>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="kpi-kk" class="text-3xl sm:text-[34px] font-extrabold text-white tabular-nums leading-none">189</span>
+                            <span class="text-sm font-semibold text-emerald-100">Keluarga</span>
+                        </div>
+                        <p id="kpi-kk-delta" class="text-xs font-medium text-emerald-100/90 mt-1.5 tabular-nums">
+                            +1 vs. yesterday ^
+                        </p>
+                    </div>
+                </div>
+                <svg class="w-28 h-28 text-white/10 absolute -right-3 -bottom-4 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+            </div>
 
-      if (field === 'jiwa') {
-        const nextJiwa = Math.max(0, p.jiwa + delta);
-        const actualDiff = nextJiwa - p.jiwa;
-        p.jiwa = nextJiwa;
-        p.deltaJiwa = Math.max(0, (p.deltaJiwa || 0) + actualDiff);
-        // Sesuaikan proporsi dewasa & laki/perempuan agar grafik demografi tetap sinkron
-        if (actualDiff !== 0) {
-          p.demografi.dewasa = Math.max(0, (p.demografi.dewasa || 0) + actualDiff);
-          if (actualDiff > 0) {
-            const addLaki = Math.ceil(actualDiff / 2);
-            p.demografi.laki += addLaki;
-            p.demografi.perempuan += (actualDiff - addLaki);
-          } else {
-            const sub = Math.abs(actualDiff);
-            const subLaki = Math.min(p.demografi.laki, Math.ceil(sub / 2));
-            p.demografi.laki -= subLaki;
-            p.demografi.perempuan = Math.max(0, p.demografi.perempuan - (sub - subLaki));
-          }
-        }
-      } else if (field === 'kk') {
-        const nextKk = Math.max(0, p.kk + delta);
-        const actualDiff = nextKk - p.kk;
-        p.kk = nextKk;
-        p.deltaKk = Math.max(0, (p.deltaKk || 0) + actualDiff);
-      }
+            <!-- KPI 3: Kelompok Rentan -->
+            <div class="kpi-amber rounded-2xl p-5 relative overflow-hidden shadow-lg">
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">KELOMPOK RENTAN</p>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="kpi-rentan" class="text-3xl sm:text-[34px] font-extrabold text-white tabular-nums leading-none">479</span>
+                            <span class="text-sm font-semibold text-amber-100">Jiwa</span>
+                        </div>
+                        <div class="mt-1.5">
+                            <span id="kpi-rentan-pct" class="inline-block bg-black/25 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums">
+                                40,98% Jiwa
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <svg class="w-28 h-28 text-white/10 absolute -right-3 -bottom-4 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
 
-      p.updatedAt = getCurrentWitStamp();
-      saveDataToStorage();
-      addActivityLog(`Update cepat ${p.nama}: ${field.toUpperCase()} ${delta > 0 ? '+' + delta : delta} (Total: ${p.jiwa} Jiwa / ${p.kk} KK)`);
-      updateAllVisuals();
-      renderAdminPanel();
-      showToast(`Tersinkron: ${p.nama} (${p.jiwa} Jiwa, ${p.kk} KK)`, 'success');
-    }
+            <!-- KPI 4: Posko Aktif -->
+            <div class="kpi-indigo rounded-2xl p-5 relative overflow-hidden shadow-lg">
+                <div class="relative z-10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L2 10h3v10h14V10h3L12 2zm0 5.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-100">POSKO AKTIF</p>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="kpi-posko" class="text-3xl sm:text-[34px] font-extrabold text-white tabular-nums leading-none">3</span>
+                            <span class="text-sm font-semibold text-indigo-100">Titik Posko</span>
+                        </div>
+                        <p class="text-xs font-medium text-indigo-100/90 mt-1.5">
+                            Beroperasi di wilayah terdampak.
+                        </p>
+                    </div>
+                </div>
+                <svg class="w-28 h-28 text-white/10 absolute -right-3 -bottom-4 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2L2 10h3v10h14V10h3L12 2z"/>
+                </svg>
+            </div>
+        </section>
 
-    function saveSystemSettings(e) {
-      e.preventDefault();
-      systemSettings.officerName = document.getElementById('set-officer-name').value.trim();
-      systemSettings.alertStatus = document.getElementById('set-alert-status').value;
-      systemSettings.footerTicker = document.getElementById('set-footer-ticker').value.trim();
-      systemSettings.refreshInterval = parseInt(document.getElementById('set-refresh-interval').value) || 300;
-      systemSettings.adminPin = document.getElementById('set-admin-pin').value.trim() || '1234';
-      systemSettings.requirePin = document.getElementById('set-require-pin').checked;
+        <!-- BARIS TENGAH: DEMOGRAFI PENGUNGSI | KELOMPOK RENTAN | PETA SEBARAN -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- 1. Demografi Pengungsi (Bar Chart) -->
+            <div class="lg:col-span-5 panel-glass rounded-2xl p-5 flex flex-col justify-between">
+                <div class="mb-3">
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <span class="w-5 h-5 rounded bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 text-xs font-bold">|||</span>
+                        <span>Demografi Pengungsi</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Distribusi berdasarkan jenis kelamin, kelompok usia, dan kondisi khusus
+                    </p>
+                </div>
+                <div class="relative w-full h-60 sm:h-64">
+                    <canvas id="demografiChart"></canvas>
+                </div>
+            </div>
 
-      countdownSeconds = systemSettings.refreshInterval;
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
-      applySettingsToUI();
-      addActivityLog(`Memperbarui pengaturan operasional & petugas piket (${systemSettings.officerName})`);
-      showToast('Pengaturan Command Center berhasil disimpan & disinkronkan.', 'success');
-    }
+            <!-- 2. Kelompok Rentan (Donut + Legend) -->
+            <div class="lg:col-span-3 panel-glass rounded-2xl p-5 flex flex-col justify-between">
+                <div class="mb-2">
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                        <span>Kelompok Rentan</span>
+                    </h2>
+                </div>
 
-    function generateWhatsAppReport() {
-      const el = document.getElementById('wa-report-preview');
-      if (!el) return;
+                <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-3 my-auto">
+                    <div class="sm:col-span-5 relative h-40 flex items-center justify-center">
+                        <canvas id="rentanDonutChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span id="donut-center-total" class="text-xl font-extrabold text-white tabular-nums leading-none">479</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">Jiwa</span>
+                        </div>
+                    </div>
 
-      let totalJiwa = 0, totalKk = 0, totalRentan = 0;
-      const lines = poskoList.map((p, i) => {
-        const r = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
-        totalJiwa += p.jiwa;
-        totalKk += p.kk;
-        totalRentan += r;
-        return `${i + 1}. *${p.nama}* (${p.wilayah})\n   • Pengungsi: ${p.jiwa} Jiwa / ${p.kk} KK\n   • Kelompok Rentan: ${r} Jiwa\n   • Sisa Kapasitas: ${p.kapasitasTersisa} Jiwa\n   • Koordinator: ${p.koordinator}`;
-      }).join('\n\n');
+                    <div id="rentan-legend-list" class="sm:col-span-7 space-y-3 text-xs">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+                </div>
+            </div>
 
-      el.value =
-`*LAPORAN SITUASI POS PENGUNGSIAN*
-*PUSDALOPS PB – BPBD PROVINSI PAPUA*
-Status: ${systemSettings.alertStatus}
-Update: ${getCurrentWitStamp()}
+            <!-- 3. Peta Sebaran Pos Pengungsian -->
+            <div class="lg:col-span-4 panel-glass rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <svg class="w-4 h-4 text-rose-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                        <span>Peta Sebaran Pos Pengungsian</span>
+                    </h2>
+                    <button
+                        onclick="showToast('Menampilkan detail sebaran posko di Kota & Kab. Jayapura', 'info')"
+                        class="text-xs font-semibold text-sky-300 hover:text-sky-200 transition cursor-pointer shrink-0"
+                    >
+                        Lihat Detail &rarr;
+                    </button>
+                </div>
 
-*REKAPITULASI TOTAL:*
-• Total Posko Aktif: ${poskoList.length} Titik Posko
-• Total Pengungsi: ${totalJiwa.toLocaleString('id-ID')} Jiwa
-• Total Kepala Keluarga: ${totalKk.toLocaleString('id-ID')} KK
-• Total Kelompok Rentan: ${totalRentan.toLocaleString('id-ID')} Jiwa
+                <div class="relative w-full h-56 sm:h-60 rounded-xl overflow-hidden border border-sky-500/25">
+                    <div id="posko-map" class="w-full h-full z-10"></div>
 
-*RINCIAN PER POSKO:*
-${lines}
+                    <!-- Bottom overlay controls seperti screenshot -->
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                        <span class="bg-slate-950/90 border border-slate-700/90 text-slate-200 text-[11px] font-medium px-2.5 py-1 rounded-md shadow">
+                            &#9881; Papua / Jayapura GIS
+                        </span>
+                        <div class="flex items-center gap-1.5 pointer-events-auto">
+                            <button
+                                onclick="resetMapView()"
+                                class="bg-slate-950/90 hover:bg-slate-800 border border-slate-700/90 text-slate-200 text-[11px] font-semibold px-2.5 py-1 rounded-md shadow transition cursor-pointer"
+                            >
+                                Semua Titik
+                            </button>
+                            <button
+                                onclick="zoomInMap()"
+                                class="bg-slate-950/90 hover:bg-slate-800 border border-slate-700/90 text-slate-200 text-[11px] font-semibold px-2.5 py-1 rounded-md shadow transition cursor-pointer"
+                            >
+                                Lihat Detail
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-Petugas Piket: ${systemSettings.officerName}
-_Siaga Bencana, Tangguh Bersama_`;
-    }
+        <!-- TABEL RINCIAN DATA PENGUNGSI PER POSKO -->
+        <section class="panel-glass rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                    </svg>
+                    <span>Rincian Data Pengungsi per Posko</span>
+                </h2>
 
-    function copyWhatsAppReport() {
-      const textarea = document.getElementById('wa-report-preview');
-      textarea.select();
-      document.execCommand('copy');
-      showToast('Laporan format WhatsApp berhasil disalin ke clipboard.', 'success');
-    }
+                <!-- Filter Bar -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select
+                        id="filter-posko"
+                        onchange="renderTable()"
+                        class="bg-slate-950/85 hover:bg-slate-900 text-slate-100 text-xs sm:text-sm font-medium rounded-lg border border-slate-700/80 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
+                    >
+                        <option value="ALL">Semua Posko (3)</option>
+                    </select>
 
-    function exportJSONBackup() {
-      const backupObj = {
-        exportedAt: getCurrentWitStamp(),
-        source: 'PUSDALOPS PB BPBD PROVINSI PAPUA',
-        settings: systemSettings,
-        poskoList: poskoList
-      };
-      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Backup_Pusdalops_Papua_${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      addActivityLog('Mengunduh file cadangan database JSON');
-      showToast('Backup JSON berhasil diunduh.', 'success');
-    }
+                    <select
+                        id="filter-wilayah"
+                        onchange="renderTable()"
+                        class="bg-slate-950/85 hover:bg-slate-900 text-slate-100 text-xs sm:text-sm font-medium rounded-lg border border-slate-700/80 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
+                    >
+                        <option value="ALL">Semua Wilayah</option>
+                        <option value="Kota Jayapura">Kota Jayapura</option>
+                        <option value="Kab. Jayapura">Kab. Jayapura</option>
+                    </select>
 
-    function importJSONBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.poskoList) && parsed.poskoList.length > 0) {
-            poskoList = parsed.poskoList;
-            if (parsed.settings) {
-              systemSettings = { ...DEFAULT_SETTINGS, ...parsed.settings };
-              localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
-              applySettingsToUI();
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input
+                            id="search-posko"
+                            type="text"
+                            oninput="renderTable()"
+                            placeholder="Cari Posko..."
+                            class="bg-slate-950/85 text-slate-100 placeholder-slate-400 text-xs sm:text-sm rounded-lg border border-slate-700/80 pl-9 pr-3 py-2 w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-700/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <th class="py-3 px-3">NO</th>
+                            <th class="py-3 px-3">POSKO PENGUNGSIAN</th>
+                            <th class="py-3 px-3">WILAYAH</th>
+                            <th class="py-3 px-3 text-right">JIWA</th>
+                            <th class="py-3 px-3 text-right">KK</th>
+                            <th class="py-3 px-3 text-right">KELOMPOK RENTAN</th>
+                            <th class="py-3 px-3">KOORDINATOR</th>
+                            <th class="py-3 px-3 text-center">STATUS</th>
+                            <th class="py-3 px-3 text-right">UPDATE TERAKHIR</th>
+                        </tr>
+                    </thead>
+                    <tbody id="posko-table-body" class="divide-y divide-slate-800/80 text-xs sm:text-sm tabular-nums">
+                        <!-- Diisi otomatis via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL PANEL ADMIN (Tambah / Edit Data Posko) -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="panel-glass rounded-2xl w-full max-w-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Panel Admin — Data Posko Pengungsian</h3>
+                    <p class="text-xs text-slate-400">Kelola data posko real-time (tersimpan otomatis di browser)</p>
+                </div>
+                <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+
+            <form id="posko-form" onsubmit="savePoskoForm(event)" class="space-y-4 text-xs sm:text-sm">
+                <input type="hidden" id="form-id" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-300 mb-1">Nama Posko Pengungsian</label>
+                        <input id="form-name" type="text" required placeholder="Contoh: Posko Kantor Distrik Abepura" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 mb-1">Wilayah</label>
+                        <select id="form-wilayah" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                            <option value="Kota Jayapura">Kota Jayapura</option>
+                            <option value="Kab. Jayapura">Kab. Jayapura</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 mb-1">Koordinator Posko</label>
+                        <input id="form-koordinator" type="text" required placeholder="Nama Koordinator" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-slate-300 mb-1">KK</label>
+                            <input id="form-kk" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1">Status</label>
+                            <select id="form-status" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                                <option value="Aktif">Aktif</option>
+                                <option value="Siaga">Siaga</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-1">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Laki-laki</label>
+                        <input id="form-laki" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Perempuan</label>
+                        <input id="form-perempuan" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Balita</label>
+                        <input id="form-balita" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Anak-anak</label>
+                        <input id="form-anak" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Dewasa</label>
+                        <input id="form-dewasa" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Lansia</label>
+                        <input id="form-lansia" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Ibu Hamil &amp; Menyusui (Kelompok Rentan)</label>
+                        <input id="form-bumil" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Penyandang Disabilitas (Kelompok Rentan)</label>
+                        <input id="form-disabilitas" type="number" min="0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white" />
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="resetDefaultData()" class="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer">
+                        Reset Data Awal
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer">
+                            Simpan Posko
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "pusdalops_papua_dashboard_v2";
+        const REFRESH_SECONDS_TOTAL = 241; // 04:01 seperti pada tampilan
+
+        const INITIAL_POSKO = [
+            {
+                id: "POSKO-01",
+                name: "Posko Lapangan Trikora Abepura",
+                wilayah: "Kota Jayapura",
+                kk: 78,
+                laki: 185,
+                perempuan: 198,
+                balita: 56,
+                anak: 74,
+                dewasa: 230,
+                lansia: 68,
+                bumil: 52,
+                disabilitas: 26,
+                koordinator: "Yohanes Wenda",
+                status: "Aktif",
+                updatedAt: "08/12/2026 11:45 WIT",
+                lat: -2.6015,
+                lng: 140.6845
+            },
+            {
+                id: "POSKO-02",
+                name: "Posko Balai Kampung Waena",
+                wilayah: "Kota Jayapura",
+                kk: 64,
+                laki: 162,
+                perempuan: 184,
+                balita: 49,
+                anak: 68,
+                dewasa: 214,
+                lansia: 47,
+                bumil: 41,
+                disabilitas: 19,
+                koordinator: "Maria Kogoya",
+                status: "Aktif",
+                updatedAt: "08/12/2026 12:05 WIT",
+                lat: -2.5920,
+                lng: 140.6480
+            },
+            {
+                id: "POSKO-03",
+                name: "Posko GOR Sentani Barat",
+                wilayah: "Kab. Jayapura",
+                kk: 47,
+                laki: 227,
+                perempuan: 213,
+                balita: 78,
+                anak: 90,
+                dewasa: 244,
+                lansia: 31,
+                bumil: 70,
+                disabilitas: 39,
+                koordinator: "Petrus Demotekay",
+                status: "Aktif",
+                updatedAt: "08/12/2026 12:18 WIT",
+                lat: -2.5670,
+                lng: 140.5120
             }
-            saveDataToStorage();
-            updateAllVisuals();
-            renderAdminPanel();
-            addActivityLog(`Memulihkan database dari file backup (${file.name})`);
-            showToast('Data posko berhasil dipulihkan dari file JSON.', 'success');
-          } else {
-            showToast('Format file backup JSON tidak valid.', 'warning');
-          }
-        } catch (err) {
-          showToast('Gagal membaca file JSON.', 'warning');
+        ];
+
+        let poskoList = [];
+        let remainingSeconds = REFRESH_SECONDS_TOTAL;
+        let demografiChart = null;
+        let rentanDonutChart = null;
+        let leafletMap = null;
+        let markersLayer = null;
+
+        function formatNum(val) {
+            return new Intl.NumberFormat("id-ID").format(Number(val) || 0);
         }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
 
-    function renderActivityLogs() {
-      const container = document.getElementById('admin-logs-list');
-      if (!container) return;
-      if (activityLogs.length === 0) {
-        container.innerHTML = '<p class="py-6 text-center text-slate-400">Belum ada riwayat perubahan data.</p>';
-        return;
-      }
-      container.innerHTML = activityLogs.map(log => `
-        <div class="py-2.5 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 hover:bg-blue-900/20 rounded">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sky-400 flex-shrink-0"></span>
-            <span class="text-slate-100 font-medium">${log.action}</span>
-          </div>
-          <div class="text-[11px] font-mono text-slate-400 whitespace-nowrap">
-            ${log.officer} • ${log.time}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function clearActivityLogs() {
-      activityLogs = [];
-      localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
-      renderActivityLogs();
-      document.getElementById('admin-log-count').textContent = '0';
-      showToast('Log aktivitas dibersihkan.', 'info');
-    }
-
-    // =========================================================================
-    // 3. JAM REAL-TIME WIT & HITUNG MUNDUR AUTO-REFRESH
-    // =========================================================================
-    let countdownSeconds = 274; // 04:34 sesuai tampilan referensi
-
-    function startLiveClockAndCountdown() {
-      updateClockDisplay();
-      setInterval(() => {
-        updateClockDisplay();
-
-        countdownSeconds--;
-        if (countdownSeconds < 0) {
-          countdownSeconds = systemSettings.refreshInterval || 300;
-          showToast('Sinkronisasi otomatis data posko selesai.', 'success');
+        function showToast(msg, type = "info") {
+            const box = document.getElementById("toast-container");
+            if (!box) return;
+            const el = document.createElement("div");
+            const badge = type === "success"
+                ? "bg-slate-900 border-emerald-400/50 text-emerald-300"
+                : "bg-slate-900 border-sky-400/50 text-sky-200";
+            el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-xl transition-opacity duration-300 ${badge}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
         }
-        const mins = String(Math.floor(countdownSeconds / 60)).padStart(2, '0');
-        const secs = String(countdownSeconds % 60).padStart(2, '0');
-        document.getElementById('countdown-timer').textContent = `${mins}:${secs}`;
-      }, 1000);
-    }
 
-    function updateClockDisplay() {
-      const now = new Date();
-      // Konversi ke WIT (UTC+9)
-      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-      const witDate = new Date(utc + 3600000 * 9);
-
-      const hariArr = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const bulanArr = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-      ];
-
-      const hari = hariArr[witDate.getDay()];
-      const tgl = witDate.getDate();
-      const bulan = bulanArr[witDate.getMonth()];
-      const tahun = witDate.getFullYear();
-      const jam = String(witDate.getHours()).padStart(2, '0');
-      const menit = String(witDate.getMinutes()).padStart(2, '0');
-      const detik = String(witDate.getSeconds()).padStart(2, '0');
-
-      document.getElementById('live-clock-wit').textContent =
-        `${hari}, ${tgl} ${bulan} ${tahun} ${jam}:${menit}:${detik} WIT`;
-    }
-
-    function manualRefresh() {
-      const icon = document.getElementById('refresh-icon');
-      icon.classList.add('fa-spin');
-      countdownSeconds = 300;
-      setTimeout(() => {
-        icon.classList.remove('fa-spin');
-        updateAllVisuals();
-        showToast('Data Pusdalops PB berhasil diperbarui.', 'success');
-      }, 500);
-    }
-
-    // =========================================================================
-    // 4. FILTER CAKUPAN (SEMUA POSKO VS POSKO SPESIFIK)
-    // =========================================================================
-    function populateScopeDropdown() {
-      const select = document.getElementById('quick-scope-select');
-      if (!select) return;
-      const currentVal = activeScope;
-      const optionsHtml = [
-        `<option value="ALL" class="bg-[#061229] text-white">Semua Posko (${poskoList.length})</option>`,
-        ...poskoList.map(p => `<option value="${p.id}" class="bg-[#061229] text-white">${p.nama}</option>`)
-      ].join('');
-      select.innerHTML = optionsHtml;
-      select.value = poskoList.some(p => p.id === currentVal) ? currentVal : 'ALL';
-    }
-
-    function setScope(scopeId) {
-      activeScope = scopeId;
-      const select = document.getElementById('quick-scope-select');
-      if (select) {
-        select.value = scopeId;
-      }
-      updateAllVisuals();
-
-      // Jika memilih posko tertentu, fokuskan peta ke posko itu
-      if (scopeId !== 'ALL' && markerRefs[scopeId] && miniMap) {
-        const target = poskoList.find(p => p.id === scopeId);
-        if (target) {
-          miniMap.flyTo([target.lat, target.lng], 13, { duration: 1 });
-          markerRefs[scopeId].openPopup();
+        function getPoskoJiwa(p) {
+            return (p.laki || 0) + (p.perempuan || 0) + (p.balita || 0) +
+                   (p.anak || 0) + (p.dewasa || 0) + (p.lansia || 0);
         }
-      } else if (scopeId === 'ALL' && miniMap) {
-        resetMapBounds();
-      }
-    }
 
-    function getFilteredDataForAnalytics() {
-      if (activeScope === 'ALL') {
-        return poskoList;
-      }
-      const found = poskoList.filter(p => p.id === activeScope);
-      return found.length > 0 ? found : poskoList;
-    }
+        function getPoskoRentan(p) {
+            return (p.bumil || 0) + (p.disabilitas || 0) + (p.lansia || 0);
+        }
 
-    // =========================================================================
-    // 5. UPDATE SELURUH VISUAL (KPI, BAR CHART, DONUT CHART, PETA, TABEL)
-    // =========================================================================
-    function updateAllVisuals() {
-      populateScopeDropdown();
-      const dataset = getFilteredDataForAnalytics();
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                poskoList = Array.isArray(parsed) && parsed.length > 0
+                    ? parsed
+                    : structuredClone(INITIAL_POSKO);
+            } catch {
+                poskoList = structuredClone(INITIAL_POSKO);
+            }
+        }
 
-      // Update indikator filter cakupan pada tabel dashboard (jika 1 posko sedang dipilih)
-      const badge = document.getElementById('active-scope-badge');
-      const btnResetScope = document.getElementById('btn-reset-scope');
+        function persistData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
+        }
 
-      if (activeScope === 'ALL') {
-        badge.classList.add('hidden');
-        badge.classList.remove('inline-flex');
-        btnResetScope.classList.add('hidden');
-        btnResetScope.classList.remove('inline-flex');
-      } else {
-        const selected = poskoList.find(p => p.id === activeScope);
-        badge.innerHTML = `<i class="fa-solid fa-filter"></i> Filter Aktif: ${selected ? selected.nama : ''}`;
-        badge.classList.remove('hidden');
-        badge.classList.add('inline-flex');
-        btnResetScope.classList.remove('hidden');
-        btnResetScope.classList.add('inline-flex');
-      }
+        function computeTotals(list) {
+            const t = {
+                kk: 0, jiwa: 0, rentan: 0, poskoAktif: 0,
+                laki: 0, perempuan: 0, balita: 0, anak: 0, dewasa: 0, lansia: 0,
+                bumil: 0, disabilitas: 0
+            };
+            list.forEach(p => {
+                t.kk += Number(p.kk) || 0;
+                t.laki += Number(p.laki) || 0;
+                t.perempuan += Number(p.perempuan) || 0;
+                t.balita += Number(p.balita) || 0;
+                t.anak += Number(p.anak) || 0;
+                t.dewasa += Number(p.dewasa) || 0;
+                t.lansia += Number(p.lansia) || 0;
+                t.bumil += Number(p.bumil) || 0;
+                t.disabilitas += Number(p.disabilitas) || 0;
+                if (p.status === "Aktif") t.poskoAktif += 1;
+            });
+            t.jiwa = t.laki + t.perempuan + t.balita + t.anak + t.dewasa + t.lansia;
+            t.rentan = t.bumil + t.disabilitas + t.lansia;
+            return t;
+        }
 
-      // Agregasi Angka
-      let totalJiwa = 0;
-      let totalKk = 0;
-      let totalRentan = 0;
-      let deltaJiwa = 0;
-      let deltaKk = 0;
+        function updateHeaderClock() {
+            const now = new Date();
+            const formatted = new Intl.DateTimeFormat("id-ID", {
+                timeZone: "Asia/Jayapura",
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
+            }).format(now).replace(".", ":");
+            const el = document.getElementById("last-updated-text");
+            if (el) el.textContent = `${formatted} WIT`;
+        }
 
-      const demoSum = { laki: 0, perempuan: 0, balita: 0, anak: 0, dewasa: 0, lansia: 0 };
-      const rentanSum = { ibuHamil: 0, menyusui: 0, disabilitas: 0, lansia: 0 };
+        function updateCountdown() {
+            const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+            const secs = String(remainingSeconds % 60).padStart(2, "0");
+            const el = document.getElementById("auto-refresh-countdown");
+            if (el) el.textContent = `${mins}:${secs}`;
 
-      dataset.forEach(p => {
-        const rTotal = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
-        totalJiwa += Number(p.jiwa || 0);
-        totalKk += Number(p.kk || 0);
-        totalRentan += rTotal;
-        deltaJiwa += Number(p.deltaJiwa || 0);
-        deltaKk += Number(p.deltaKk || 0);
+            if (remainingSeconds <= 0) {
+                remainingSeconds = REFRESH_SECONDS_TOTAL;
+                renderAll();
+                showToast("Data dashboard diperbarui otomatis", "info");
+            } else {
+                remainingSeconds -= 1;
+            }
+        }
 
-        demoSum.laki += Number(p.demografi.laki || 0);
-        demoSum.perempuan += Number(p.demografi.perempuan || 0);
-        demoSum.balita += Number(p.demografi.balita || 0);
-        demoSum.anak += Number(p.demografi.anak || 0);
-        demoSum.dewasa += Number(p.demografi.dewasa || 0);
-        demoSum.lansia += Number(p.demografi.lansia || 0);
+        function manualRefresh() {
+            remainingSeconds = REFRESH_SECONDS_TOTAL;
+            const icon = document.getElementById("refresh-icon");
+            if (icon) {
+                icon.classList.add("animate-spin");
+                setTimeout(() => icon.classList.remove("animate-spin"), 600);
+            }
+            loadData();
+            updateHeaderClock();
+            renderAll();
+            showToast("Data berhasil disinkronkan", "success");
+        }
 
-        rentanSum.ibuHamil += Number(p.rentan.ibuHamil || 0);
-        rentanSum.menyusui += Number(p.rentan.menyusui || 0);
-        rentanSum.disabilitas += Number(p.rentan.disabilitas || 0);
-        rentanSum.lansia += Number(p.rentan.lansia || 0);
-      });
+        function renderKPIs(totals) {
+            document.getElementById("kpi-jiwa").textContent = formatNum(totals.jiwa);
+            document.getElementById("kpi-kk").textContent = formatNum(totals.kk);
+            document.getElementById("kpi-rentan").textContent = formatNum(totals.rentan);
+            document.getElementById("kpi-posko").textContent = formatNum(totals.poskoAktif);
 
-      // 1. Update KPI Cards
-      document.getElementById('kpi-total-jiwa').textContent = totalJiwa.toLocaleString('id-ID');
-      document.getElementById('kpi-jiwa-delta').textContent = `${deltaJiwa >= 0 ? '+' : ''}${deltaJiwa} vs. yesterday`;
+            const rentanPct = totals.jiwa > 0 ? ((totals.rentan / totals.jiwa) * 100).toFixed(2).replace(".", ",") : "0,00";
+            document.getElementById("kpi-rentan-pct").textContent = `${rentanPct}% Jiwa`;
+            document.getElementById("donut-center-total").textContent = formatNum(totals.rentan);
+        }
 
-      document.getElementById('kpi-total-kk').textContent = totalKk.toLocaleString('id-ID');
-      document.getElementById('kpi-kk-delta').textContent = `${deltaKk >= 0 ? '+' : ''}${deltaKk} vs. yesterday`;
+        function renderCharts(totals) {
+            const barCtx = document.getElementById("demografiChart")?.getContext("2d");
+            if (barCtx) {
+                if (demografiChart) demografiChart.destroy();
+                demografiChart = new Chart(barCtx, {
+                    type: "bar",
+                    data: {
+                        labels: ["Laki-laki", "Perempuan", "Balita", "Anak-anak", "Dewasa", "Lansia"],
+                        datasets: [{
+                            data: [
+                                totals.laki,
+                                totals.perempuan,
+                                totals.balita,
+                                totals.anak,
+                                totals.dewasa,
+                                totals.lansia
+                            ],
+                            backgroundColor: [
+                                "#3b82f6",
+                                "#a855f7",
+                                "#ec4899",
+                                "#10b981",
+                                "#6366f1",
+                                "#06b6d4"
+                            ],
+                            borderRadius: 6,
+                            barThickness: 32
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: "#cbd5e1", font: { size: 11, weight: "500" } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: "rgba(148, 163, 184, 0.12)" },
+                                ticks: { color: "#94a3b8", font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
 
-      document.getElementById('kpi-total-rentan').textContent = totalRentan.toLocaleString('id-ID');
-      const pctRentan = totalJiwa > 0 ? ((totalRentan / totalJiwa) * 100).toFixed(2).replace('.', ',') : '0,00';
-      document.getElementById('kpi-rentan-pct').textContent = `${pctRentan}% Jiwa`;
+            const donutCtx = document.getElementById("rentanDonutChart")?.getContext("2d");
+            const rentanItems = [
+                { label: "Ibu Hamil & Men...", full: "Ibu Hamil & Menyusui", value: totals.bumil, color: "#ec4899" },
+                { label: "Penyandang Disa...", full: "Penyandang Disabilitas", value: totals.disabilitas, color: "#a855f7" },
+                { label: "Lansia Rentan", full: "Lansia Rentan", value: totals.lansia, color: "#f59e0b" }
+            ];
 
-      const activePoskoCount = dataset.filter(p => (p.status || 'Aktif') !== 'Ditutup').length;
-      document.getElementById('kpi-posko-aktif').textContent = activePoskoCount;
-      // 2. Update Bar Chart Demografi
-      renderDemografiChart(demoSum);
+            if (donutCtx) {
+                if (rentanDonutChart) rentanDonutChart.destroy();
+                rentanDonutChart = new Chart(donutCtx, {
+                    type: "doughnut",
+                    data: {
+                        labels: rentanItems.map(i => i.full),
+                        datasets: [{
+                            data: rentanItems.map(i => i.value),
+                            backgroundColor: rentanItems.map(i => i.color),
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "72%",
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
 
-      // 3. Update Donut Chart Kelompok Rentan
-      renderRentanDonut(rentanSum, totalRentan);
+            const legendBox = document.getElementById("rentan-legend-list");
+            if (legendBox) {
+                const denom = totals.rentan > 0 ? totals.rentan : 1;
+                legendBox.innerHTML = rentanItems.map(item => {
+                    const pct = totals.rentan > 0 ? ((item.value / denom) * 100).toFixed(1).replace(".", ",") : "0,0";
+                    return `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.color}"></span>
+                                <span class="text-slate-200 font-medium truncate" title="${item.full}">${item.label}</span>
+                            </div>
+                            <div class="text-right shrink-0 tabular-nums">
+                                <span class="font-bold text-white">${formatNum(item.value)}</span>
+                                <span class="text-[11px] text-slate-400 ml-1">(${pct}%)</span>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+        }
 
-      // 4. Update Markers Peta
-      renderMapMarkers();
+        function initMap() {
+            const mapEl = document.getElementById("posko-map");
+            if (!mapEl || typeof L === "undefined") return;
 
-      // 5. Update Tabel
-      renderTable();
-    }
+            leafletMap = L.map("posko-map", {
+                center: [-2.585, 140.615],
+                zoom: 11,
+                zoomControl: true
+            });
 
-    // =========================================================================
-    // 6. RENDER BAR CHART DEMOGRAFI PENGUNGSI
-    // =========================================================================
-    function renderDemografiChart(demo) {
-      const items = [
-        { label: 'Laki-laki', value: demo.laki, gradient: 'from-sky-400 to-blue-600' },
-        { label: 'Perempuan', value: demo.perempuan, gradient: 'from-pink-400 to-rose-600' },
-        { label: 'Balita', value: demo.balita, gradient: 'from-teal-300 to-emerald-500' },
-        { label: 'Anak-anak', value: demo.anak, gradient: 'from-amber-400 to-orange-600' },
-        { label: 'Dewasa', value: demo.dewasa, gradient: 'from-violet-400 to-purple-600' },
-        { label: 'Lansia', value: demo.lansia, gradient: 'from-lime-400 to-emerald-600' },
-      ];
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+                maxZoom: 18,
+                attribution: "&copy; OSM &copy; CARTO"
+            }).addTo(leafletMap);
 
-      const maxVal = Math.max(...items.map(i => i.value), 100);
-      // Bulatkan skala atas sumbu Y kelipatan 100
-      const yMax = Math.ceil(maxVal / 100) * 100;
+            markersLayer = L.layerGroup().addTo(leafletMap);
+        }
 
-      document.getElementById('y-max').textContent = yMax;
-      document.getElementById('y-75').textContent = Math.round(yMax * 0.75);
-      document.getElementById('y-50').textContent = Math.round(yMax * 0.5);
-      document.getElementById('y-25').textContent = Math.round(yMax * 0.25);
+        function renderMapMarkers() {
+            if (!leafletMap || !markersLayer) return;
+            markersLayer.clearLayers();
 
-      const container = document.getElementById('demografi-bars');
-      container.innerHTML = items.map(item => {
-        const heightPct = Math.max((item.value / yMax) * 100, 3);
-        return `
-          <div class="h-full flex flex-col items-center justify-end group">
-            <div class="text-center mb-1 transition-transform group-hover:-translate-y-0.5">
-              <span class="block text-xs sm:text-sm font-extrabold text-white leading-none">${item.value}</span>
-              <span class="block text-[10px] font-medium text-slate-300">Jiwa</span>
-            </div>
-            <div
-              style="height: ${heightPct}%"
-              class="bar-fill w-full max-w-[44px] rounded-t-lg bg-gradient-to-b ${item.gradient} shadow-lg relative overflow-hidden border-t border-white/40"
-              title="${item.label}: ${item.value} Jiwa"
-            >
-              <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+            const bounds = [];
+            poskoList.forEach(p => {
+                if (typeof p.lat !== "number" || typeof p.lng !== "number") return;
+                const jiwa = getPoskoJiwa(p);
+                const marker = L.circleMarker([p.lat, p.lng], {
+                    radius: 8,
+                    fillColor: "#ef4444",
+                    color: "#ffffff",
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.95
+                });
 
-    // =========================================================================
-    // 7. RENDER DONUT CHART KELOMPOK RENTAN
-    // =========================================================================
-    function renderRentanDonut(rentan, total) {
-      document.getElementById('donut-center-total').textContent = total.toLocaleString('id-ID');
+                marker.bindTooltip(`${p.name} (${formatNum(jiwa)} Jiwa)`, {
+                    permanent: true,
+                    direction: "right",
+                    offset: [8, 0],
+                    className: "posko-map-label"
+                });
 
-      const categories = [
-        { name: 'Ibu Hamil', value: rentan.ibuHamil, color: '#3b82f6', dot: 'bg-blue-500' },
-        { name: 'Menyusui', value: rentan.menyusui, color: '#ec4899', dot: 'bg-pink-500' },
-        { name: 'Disabilitas', value: rentan.disabilitas, color: '#14b8a6', dot: 'bg-teal-400' },
-        { name: 'Lansia', value: rentan.lansia, color: '#f59e0b', dot: 'bg-amber-500' },
-      ];
+                marker.bindPopup(`
+                    <div class="text-xs space-y-1">
+                        <p class="font-bold text-sky-300">${p.name}</p>
+                        <p>Wilayah: <b>${p.wilayah}</b></p>
+                        <p>Pengungsi: <b>${formatNum(jiwa)} Jiwa</b> (${formatNum(p.kk)} KK)</p>
+                        <p>Koordinator: ${p.koordinator}</p>
+                    </div>
+                `);
 
-      const radius = 56;
-      const circumference = 2 * Math.PI * radius;
-      let cumulativePercent = 0;
+                marker.addTo(markersLayer);
+                bounds.push([p.lat, p.lng]);
+            });
 
-      const svg = document.getElementById('rentan-donut-svg');
-      // Lingkaran dasar
-      let circlesHtml = `<circle cx="80" cy="80" r="${radius}" fill="transparent" stroke="#1e293b" stroke-width="24" />`;
+            if (bounds.length > 0) {
+                leafletMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
+            }
+        }
 
-      if (total > 0) {
-        categories.forEach(cat => {
-          const pct = cat.value / total;
-          const dashArray = `${pct * circumference} ${circumference}`;
-          const dashOffset = -cumulativePercent * circumference;
-          cumulativePercent += pct;
+        function resetMapView() {
+            if (!leafletMap) return;
+            renderMapMarkers();
+        }
 
-          circlesHtml += `
-            <circle
-              cx="80" cy="80" r="${radius}"
-              fill="transparent"
-              stroke="${cat.color}"
-              stroke-width="24"
-              stroke-dasharray="${dashArray}"
-              stroke-dashoffset="${dashOffset}"
-              class="transition-all duration-700"
-            />
-          `;
+        function zoomInMap() {
+            if (!leafletMap) return;
+            leafletMap.setView([-2.592, 140.648], 12);
+        }
+
+        function populatePoskoDropdown() {
+            const sel = document.getElementById("filter-posko");
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = `<option value="ALL">Semua Posko (${poskoList.length})</option>`;
+            poskoList.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.id;
+                opt.textContent = p.name;
+                sel.appendChild(opt);
+            });
+            if (prev && [...sel.options].some(o => o.value === prev)) {
+                sel.value = prev;
+            }
+        }
+
+        function renderTable() {
+            const poskoFilter = document.getElementById("filter-posko")?.value || "ALL";
+            const wilayahFilter = document.getElementById("filter-wilayah")?.value || "ALL";
+            const query = (document.getElementById("search-posko")?.value || "").trim().toLowerCase();
+
+            const filtered = poskoList.filter(p => {
+                const matchPosko = poskoFilter === "ALL" || p.id === poskoFilter;
+                const matchWilayah = wilayahFilter === "ALL" || p.wilayah === wilayahFilter;
+                const matchSearch = !query ||
+                    p.name.toLowerCase().includes(query) ||
+                    p.wilayah.toLowerCase().includes(query) ||
+                    p.koordinator.toLowerCase().includes(query);
+                return matchPosko && matchWilayah && matchSearch;
+            });
+
+            const tbody = document.getElementById("posko-table-body");
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-6 text-center text-slate-400">
+                            Tidak ada data posko yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((p, idx) => {
+                const jiwa = getPoskoJiwa(p);
+                const rentan = getPoskoRentan(p);
+                return `
+                    <tr class="hover:bg-sky-500/5 transition">
+                        <td class="py-3.5 px-3 text-slate-300 font-medium">${idx + 1}</td>
+                        <td class="py-3.5 px-3 font-semibold text-white">
+                            <span class="inline-flex items-center gap-2">
+                                <svg class="w-4 h-4 text-sky-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2L2 10h3v10h14V10h3L12 2z"/>
+                                </svg>
+                                <span>${p.name}</span>
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3 text-slate-300">${p.wilayah}</td>
+                        <td class="py-3.5 px-3 text-right font-bold text-white">${formatNum(jiwa)}</td>
+                        <td class="py-3.5 px-3 text-right font-semibold text-sky-300">${formatNum(p.kk)}</td>
+                        <td class="py-3.5 px-3 text-right font-bold text-amber-400">${formatNum(rentan)}</td>
+                        <td class="py-3.5 px-3 text-slate-200">${p.koordinator}</td>
+                        <td class="py-3.5 px-3 text-center">
+                            <span class="inline-flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                ${p.status}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3 text-right font-mono text-xs text-slate-300">${p.updatedAt}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openAdminModal() {
+            document.getElementById("posko-form").reset();
+            document.getElementById("form-id").value = "";
+            document.getElementById("admin-modal").classList.remove("hidden");
+        }
+
+        function closeAdminModal() {
+            document.getElementById("admin-modal").classList.add("hidden");
+        }
+
+        function savePoskoForm(e) {
+            e.preventDefault();
+            const nowStr = new Intl.DateTimeFormat("id-ID", {
+                timeZone: "Asia/Jayapura",
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit", hour12: false
+            }).format(new Date()).replace(".", ":") + " WIT";
+
+            const entry = {
+                id: "POSKO-" + String(Date.now()).slice(-4),
+                name: document.getElementById("form-name").value.trim(),
+                wilayah: document.getElementById("form-wilayah").value,
+                koordinator: document.getElementById("form-koordinator").value.trim(),
+                kk: Number(document.getElementById("form-kk").value) || 0,
+                status: document.getElementById("form-status").value,
+                laki: Number(document.getElementById("form-laki").value) || 0,
+                perempuan: Number(document.getElementById("form-perempuan").value) || 0,
+                balita: Number(document.getElementById("form-balita").value) || 0,
+                anak: Number(document.getElementById("form-anak").value) || 0,
+                dewasa: Number(document.getElementById("form-dewasa").value) || 0,
+                lansia: Number(document.getElementById("form-lansia").value) || 0,
+                bumil: Number(document.getElementById("form-bumil").value) || 0,
+                disabilitas: Number(document.getElementById("form-disabilitas").value) || 0,
+                updatedAt: nowStr,
+                lat: -2.595 + (Math.random() - 0.5) * 0.05,
+                lng: 140.63 + (Math.random() - 0.5) * 0.12
+            };
+
+            poskoList.push(entry);
+            persistData();
+            closeAdminModal();
+            renderAll();
+            showToast("Posko baru berhasil ditambahkan", "success");
+        }
+
+        function resetDefaultData() {
+            poskoList = structuredClone(INITIAL_POSKO);
+            persistData();
+            closeAdminModal();
+            renderAll();
+            showToast("Data dikembalikan ke pengaturan awal", "info");
+        }
+
+        function renderAll() {
+            const totals = computeTotals(poskoList);
+            renderKPIs(totals);
+            renderCharts(totals);
+            populatePoskoDropdown();
+            renderTable();
+            renderMapMarkers();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadData();
+            initMap();
+            updateHeaderClock();
+            updateCountdown();
+            renderAll();
+
+            setInterval(updateHeaderClock, 1000);
+            setInterval(updateCountdown, 1000);
         });
-      }
-      svg.innerHTML = circlesHtml;
-
-      // Render Legend
-      const legendEl = document.getElementById('rentan-legend');
-      legendEl.innerHTML = categories.map(cat => {
-        const pct = total > 0 ? Math.round((cat.value / total) * 100) : 0;
-        return `
-          <div class="flex items-start gap-2">
-            <span class="w-3 h-3 rounded-full ${cat.dot} mt-0.5 flex-shrink-0 shadow-sm"></span>
-            <div class="leading-tight">
-              <p class="font-bold text-slate-100 text-xs">${cat.name}</p>
-              <p class="text-[11px] text-slate-300 font-medium">${cat.value} Jiwa <span class="text-slate-400">(${pct}%)</span></p>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 8. PETA INTERAKTIF LEAFLET (SEBARAN POS PENGUNGSIAN)
-    // =========================================================================
-    function initMiniMap() {
-      miniMap = L.map('posko-map', {
-        zoomControl: false,
-        attributionControl: false
-      }).setView([-2.588, 140.610], 11);
-
-      // Menggunakan Esri World Imagery (Satelit) agar tampilan geografis Jayapura-Sentani menyerupai gambar referensi
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18
-      }).addTo(miniMap);
-
-      // Layer label jalan/wilayah tipis
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
-        maxZoom: 18,
-        opacity: 0.85
-      }).addTo(miniMap);
-
-      markersLayer = L.layerGroup().addTo(miniMap);
-      renderMapMarkers();
-      resetMapBounds();
-    }
-
-    function createPinIcon(isSelected) {
-      return L.divIcon({
-        className: 'custom-posko-pin',
-        html: `
-          <div class="marker-pin-wrapper">
-            <div class="marker-pulse"></div>
-            <div class="relative z-10 w-8 h-8 rounded-full ${isSelected ? 'bg-amber-500 scale-110' : 'bg-red-600'} border-2 border-white shadow-lg flex items-center justify-center text-white">
-              <i class="fa-solid fa-tent text-xs"></i>
-            </div>
-          </div>
-        `,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
-        popupAnchor: [0, -16]
-      });
-    }
-
-    function buildPopupHtml(p) {
-      return `
-        <div class="p-1 min-w-[205px]">
-          <div class="font-extrabold text-slate-900 text-xs sm:text-[13px] border-b border-slate-200 pb-1 mb-1.5">
-            ${p.nama}
-          </div>
-          <div class="text-[11px] text-slate-700 space-y-0.5 font-medium">
-            <div>• Pengungsi: <strong class="text-blue-700">${p.jiwa} Jiwa (${p.kk} KK)</strong></div>
-            <div>• Kapasitas Tersisa: <strong class="text-emerald-700">${p.kapasitasTersisa} Jiwa</strong></div>
-            <div>• Koordinator: <strong>${p.koordinator}</strong></div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderMapMarkers() {
-      if (!markersLayer) return;
-      markersLayer.clearLayers();
-      markerRefs = {};
-
-      poskoList.forEach(p => {
-        const isSelected = activeScope === p.id;
-        const marker = L.marker([p.lat, p.lng], {
-          icon: createPinIcon(isSelected)
-        }).bindPopup(buildPopupHtml(p));
-
-        // Label nama posko selalu tampil agar langsung terbaca tanpa perlu klik
-        marker.bindTooltip(p.nama, {
-          permanent: true,
-          direction: 'top',
-          offset: [0, -16],
-          className: 'posko-map-label'
-        });
-
-        marker.on('click', () => {
-          marker.openPopup();
-          setScope(p.id);
-        });
-
-        marker.addTo(markersLayer);
-        markerRefs[p.id] = marker;
-      });
-
-      // Buka otomatis popup Gedung Tongkonan Kotaraja saat pertama kali load
-      if (activeScope === 'ALL' && markerRefs['POSKO-01']) {
-        setTimeout(() => {
-          if (markerRefs['POSKO-01']) markerRefs['POSKO-01'].openPopup();
-        }, 400);
-      }
-    }
-
-    function resetMapBounds() {
-      if (!miniMap || poskoList.length === 0) return;
-      const bounds = L.latLngBounds(poskoList.map(p => [p.lat, p.lng]));
-      miniMap.fitBounds(bounds, { padding: [45, 45], maxZoom: 11 });
-    }
-
-    // Modal Peta Penuh
-    function openFullMapModal() {
-      const modal = document.getElementById('fullmap-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      setTimeout(() => {
-        if (!fullMap) {
-          fullMap = L.map('full-posko-map').setView([-2.595, 140.62], 11);
-          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18
-          }).addTo(fullMap);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
-            maxZoom: 18
-          }).addTo(fullMap);
-        } else {
-          fullMap.invalidateSize();
-        }
-
-        // Bersihkan marker lama di fullMap
-        fullMap.eachLayer(layer => {
-          if (layer instanceof L.Marker) fullMap.removeLayer(layer);
-        });
-
-        const bounds = [];
-        poskoList.forEach(p => {
-          const m = L.marker([p.lat, p.lng], { icon: createPinIcon(false) })
-          .bindPopup(buildPopupHtml(p))
-          .bindTooltip(p.nama, {
-            permanent: true,
-            direction: 'top',
-            offset: [0, -16],
-            className: 'posko-map-label'
-          })
-          .addTo(fullMap);
-        bounds.push([p.lat, p.lng]);
-      });
-        if (bounds.length > 0) {
-          fullMap.fitBounds(bounds, { padding: [60, 60], maxZoom: 13 });
-        }
-      }, 150);
-    }
-
-    function closeFullMapModal() {
-      const modal = document.getElementById('fullmap-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // =========================================================================
-    // 9. TABEL RINCIAN DATA PENGUNGSI PER POSKO + PAGINASI
-    // =========================================================================
-    function renderTable() {
-      const keyword = document.getElementById('search-posko').value.toLowerCase().trim();
-      const wilayahFilter = document.getElementById('filter-wilayah').value;
-
-      const filtered = poskoList.filter(p => {
-        const matchWilayah = wilayahFilter === 'ALL' || p.wilayah === wilayahFilter;
-        const matchKeyword =
-          p.nama.toLowerCase().includes(keyword) ||
-          p.wilayah.toLowerCase().includes(keyword) ||
-          p.koordinator.toLowerCase().includes(keyword);
-        return matchWilayah && matchKeyword;
-      });
-
-      totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      const startIdx = (currentPage - 1) * rowsPerPage;
-      const paginated = filtered.slice(startIdx, startIdx + rowsPerPage);
-
-      const tbody = document.getElementById('posko-table-body');
-      if (paginated.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="9" class="py-8 text-center text-slate-400">
-              <i class="fa-solid fa-folder-open text-2xl mb-2 block text-slate-500"></i>
-              Tidak ada data posko pengungsian yang sesuai kriteria pencarian.
-            </td>
-          </tr>
-        `;
-      } else {
-        tbody.innerHTML = paginated.map((p, idx) => {
-          const rowNum = startIdx + idx + 1;
-          const rTotal = (p.rentan.ibuHamil || 0) + (p.rentan.menyusui || 0) + (p.rentan.disabilitas || 0) + (p.rentan.lansia || 0);
-          const isSelected = activeScope === p.id;
-          const status = p.status || 'Aktif';
-          const statusClass = status === 'Siaga'
-            ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
-            : status === 'Ditutup'
-            ? 'bg-rose-500/20 text-rose-300 border-rose-400/40'
-            : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
-
-          return `
-            <tr
-              onclick="toggleRowSelection('${p.id}')"
-              class="cursor-pointer transition-colors ${isSelected ? 'bg-blue-600/30 border-l-4 border-l-amber-400' : 'hover:bg-blue-900/35'}"
-            >
-              <td class="py-3 px-4 text-center font-mono font-bold text-slate-300">${rowNum}</td>
-              <td class="py-3 px-4 font-bold text-white">
-                <div class="flex items-center gap-2">
-                  <span>${p.nama}</span>
-                  ${p.isNew ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">New</span>' : ''}
-                </div>
-              </td>
-              <td class="py-3 px-4 text-slate-200">${p.wilayah}</td>
-              <td class="py-3 px-4 text-right font-mono font-bold text-sky-300">${p.jiwa.toLocaleString('id-ID')}</td>
-              <td class="py-3 px-4 text-right font-mono font-semibold text-emerald-300">${p.kk.toLocaleString('id-ID')}</td>
-              <td class="py-3 px-4 text-right font-mono font-bold text-amber-300">${rTotal.toLocaleString('id-ID')}</td>
-              <td class="py-3 px-4 text-slate-200">
-                <div>${p.koordinator}</div>
-                ${p.kontak ? `<div class="text-[11px] font-mono text-slate-400">${p.kontak}</div>` : ''}
-              </td>
-              <td class="py-3 px-4 text-center">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusClass}">${status}</span>
-              </td>
-              <td class="py-3 px-4 font-mono text-xs text-slate-300">${p.updatedAt}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // Update Kontrol Paginasi
-      document.getElementById('current-page-num').textContent = currentPage;
-      document.getElementById('total-pages-num').textContent = totalPages;
-      document.getElementById('total-records-count').textContent = filtered.length;
-
-      document.getElementById('btn-first-page').disabled = currentPage <= 1;
-      document.getElementById('btn-prev-page').disabled = currentPage <= 1;
-      document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
-      document.getElementById('btn-last-page').disabled = currentPage >= totalPages;
-    }
-
-    function toggleRowSelection(poskoId) {
-      if (activeScope === poskoId) {
-        setScope('ALL');
-      } else {
-        setScope(poskoId);
-      }
-    }
-
-    function focusOnMap(poskoId) {
-      const target = poskoList.find(p => p.id === poskoId);
-      if (target && miniMap && markerRefs[poskoId]) {
-        miniMap.flyTo([target.lat, target.lng], 13, { duration: 1 });
-        markerRefs[poskoId].openPopup();
-        showToast(`Menyorot lokasi ${target.nama}`, 'info');
-      }
-    }
-
-    function changePage(page) {
-      if (page < 1 || page > totalPages) return;
-      currentPage = page;
-      renderTable();
-    }
-
-    // =========================================================================
-    // 10. CRUD DATA POSKO (TAMBAH, EDIT, HAPUS, RESET, EXPORT CSV)
-    // =========================================================================
-    function openPoskoModal(poskoId = null) {
-      const modal = document.getElementById('posko-modal');
-      const title = document.getElementById('modal-title');
-
-      if (poskoId) {
-        const p = poskoList.find(item => item.id === poskoId);
-        if (!p) return;
-        title.textContent = `Edit Data: ${p.nama}`;
-        document.getElementById('form-id').value = p.id;
-        document.getElementById('form-nama').value = p.nama;
-        document.getElementById('form-wilayah').value = p.wilayah;
-        document.getElementById('form-status').value = p.status || 'Aktif';
-        document.getElementById('form-koordinator').value = p.koordinator;
-        document.getElementById('form-kontak').value = p.kontak || '';
-        document.getElementById('form-kk').value = p.kk;
-        document.getElementById('form-kapasitas').value = p.kapasitasTersisa;
-        document.getElementById('form-delta-jiwa').value = p.deltaJiwa ?? 0;
-        document.getElementById('form-delta-kk').value = p.deltaKk ?? 0;
-
-        document.getElementById('form-laki').value = p.demografi.laki;
-        document.getElementById('form-perempuan').value = p.demografi.perempuan;
-        document.getElementById('form-balita').value = p.demografi.balita;
-        document.getElementById('form-anak').value = p.demografi.anak;
-        document.getElementById('form-dewasa').value = p.demografi.dewasa;
-        document.getElementById('form-lansia').value = p.demografi.lansia;
-
-        document.getElementById('form-hamil').value = p.rentan.ibuHamil;
-        document.getElementById('form-menyusui').value = p.rentan.menyusui;
-        document.getElementById('form-disabilitas').value = p.rentan.disabilitas;
-        document.getElementById('form-rentan-lansia').value = p.rentan.lansia;
-
-        document.getElementById('form-lat').value = p.lat;
-        document.getElementById('form-lng').value = p.lng;
-      } else {
-        title.textContent = 'Tambah Posko Pengungsian Baru';
-        document.getElementById('posko-form').reset();
-        document.getElementById('form-id').value = '';
-        document.getElementById('form-status').value = 'Aktif';
-        document.getElementById('form-delta-jiwa').value = '0';
-        document.getElementById('form-delta-kk').value = '0';
-        document.getElementById('form-lat').value = '-2.5920';
-        document.getElementById('form-lng').value = '140.6650';
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closePoskoModal() {
-      const modal = document.getElementById('posko-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function savePoskoData(e) {
-      e.preventDefault();
-      const id = document.getElementById('form-id').value;
-      const laki = parseInt(document.getElementById('form-laki').value) || 0;
-      const perempuan = parseInt(document.getElementById('form-perempuan').value) || 0;
-      const balita = parseInt(document.getElementById('form-balita').value) || 0;
-      const anak = parseInt(document.getElementById('form-anak').value) || 0;
-      const dewasa = parseInt(document.getElementById('form-dewasa').value) || 0;
-      const lansia = parseInt(document.getElementById('form-lansia').value) || 0;
-
-      const ibuHamil = parseInt(document.getElementById('form-hamil').value) || 0;
-      const menyusui = parseInt(document.getElementById('form-menyusui').value) || 0;
-      const disabilitas = parseInt(document.getElementById('form-disabilitas').value) || 0;
-      const rentanLansia = parseInt(document.getElementById('form-rentan-lansia').value) || 0;
-
-      const totalJiwa = (laki + perempuan) > 0 ? (laki + perempuan) : (balita + anak + dewasa + lansia);
-      const stamp = getCurrentWitStamp();
-
-      const payload = {
-        id: id || `POSKO-${Date.now()}`,
-        nama: document.getElementById('form-nama').value.trim(),
-        status: document.getElementById('form-status').value,
-        isNew: !id,
-        wilayah: document.getElementById('form-wilayah').value,
-        jiwa: totalJiwa,
-        kk: parseInt(document.getElementById('form-kk').value) || 1,
-        kapasitasTersisa: parseInt(document.getElementById('form-kapasitas').value) || 0,
-        koordinator: document.getElementById('form-koordinator').value.trim(),
-        kontak: document.getElementById('form-kontak').value.trim(),
-        updatedAt: stamp,
-        lat: parseFloat(document.getElementById('form-lat').value) || -2.6015,
-        lng: parseFloat(document.getElementById('form-lng').value) || 140.6725,
-        deltaJiwa: parseInt(document.getElementById('form-delta-jiwa').value) || 0,
-        deltaKk: parseInt(document.getElementById('form-delta-kk').value) || 0,
-        demografi: { laki, perempuan, balita, anak, dewasa, lansia },
-        rentan: { ibuHamil, menyusui, disabilitas, lansia: rentanLansia }
-      };
-
-      if (id) {
-        const index = poskoList.findIndex(item => item.id === id);
-        if (index !== -1) {
-          payload.isNew = poskoList[index].isNew;
-          poskoList[index] = payload;
-        }
-        addActivityLog(`Mengubah rincian data posko: ${payload.nama} (${payload.jiwa} Jiwa, ${payload.kk} KK)`);
-        showToast(`Data ${payload.nama} berhasil diperbarui & disinkronkan.`, 'success');
-      } else {
-        poskoList.push(payload);
-        addActivityLog(`Menambahkan posko baru: ${payload.nama} (${payload.wilayah})`);
-        showToast(`${payload.nama} berhasil ditambahkan ke sistem.`, 'success');
-      }
-
-      saveDataToStorage();
-      closePoskoModal();
-      updateAllVisuals();
-      if (currentViewMode === 'admin') renderAdminPanel();
-    }
-
-    function deletePosko(poskoId) {
-      if (poskoList.length <= 1) {
-        showToast('Minimal harus terdapat 1 posko aktif di dalam sistem.', 'warning');
-        return;
-      }
-      const target = poskoList.find(p => p.id === poskoId);
-      poskoList = poskoList.filter(p => p.id !== poskoId);
-      if (activeScope === poskoId) activeScope = 'ALL';
-      saveDataToStorage();
-      addActivityLog(`Menghapus posko pengungsian: ${target ? target.nama : poskoId}`);
-      updateAllVisuals();
-      if (currentViewMode === 'admin') renderAdminPanel();
-      showToast(`Posko "${target ? target.nama : ''}" telah dihapus.`, 'info');
-    }
-
-    function resetDefaultData() {
-      poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
-      activeScope = 'ALL';
-      saveDataToStorage();
-      addActivityLog('Melakukan reset data posko ke konfigurasi default BPBD Papua');
-      updateAllVisuals();
-      if (currentViewMode === 'admin') renderAdminPanel();
-      showToast('Data dikembalikan ke konfigurasi awal Pusdalops Papua.', 'info');
-    }
-
-    function exportCSV() {
-      const headers = ['No', 'Nama Posko', 'Wilayah', 'Total Jiwa', 'Total KK', 'Kelompok Rentan', 'Koordinator', 'Update Terakhir'];
-      const rows = poskoList.map((p, idx) => {
-        const rTotal = p.rentan.ibuHamil + p.rentan.menyusui + p.rentan.disabilitas + p.rentan.lansia;
-        return [
-          idx + 1,
-          `"${p.nama}"`,
-          `"${p.wilayah}"`,
-          p.jiwa,
-          p.kk,
-          rTotal,
-          `"${p.koordinator}"`,
-          `"${p.updatedAt}"`
-        ].join(',');
-      });
-
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', 'Laporan_Pengungsi_BPBD_Papua.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('File CSV Laporan Pengungsi berhasil diunduh.', 'success');
-    }
-
-    // =========================================================================
-    // 11. SISTEM NOTIFIKASI TOAST (PENGGANTI ALERT)
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
-        warning: 'bg-amber-900/95 border-amber-400 text-amber-100',
-        info: 'bg-blue-900/95 border-blue-400 text-blue-100'
-      };
-      const icons = {
-        success: 'fa-circle-check text-emerald-400',
-        warning: 'fa-triangle-exclamation text-amber-400',
-        info: 'fa-circle-info text-blue-400'
-      };
-
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
-
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-  </script>
+    </script>
 </body>
 </html>
