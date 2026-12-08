@@ -85,7 +85,7 @@
     <!-- 1. HEADER COMMAND CENTER -->
     <header class="relative overflow-hidden rounded-2xl border border-blue-400/25 bg-[#071530] shadow-2xl">
       <div class="absolute inset-0 pointer-events-none overflow-hidden">
-        <svg class="w-full h-full object-cover opacity-55" viewBox="0 1440 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <svg class="w-full h-full object-cover opacity-55" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#061229" stop-opacity="0.98"/>
@@ -122,8 +122,15 @@
       <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <!-- Logo BPBD + Judul -->
         <div class="flex items-center gap-3.5 sm:gap-4">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white p-1 shadow-lg shadow-blue-950/80 flex-shrink-0 flex items-center justify-center border-2 border-amber-400">
-            <svg viewBox="0 0 100 100" class="w-full h-full">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white p-1 shadow-lg shadow-blue-950/80 flex-shrink-0 flex items-center justify-center border-2 border-amber-400 overflow-hidden">
+            <img
+              id="bpbd-logo-img"
+              src="logo-bpbd-papua.png"
+              alt="Logo BPBD Provinsi Papua"
+              onerror="this.classList.add('hidden'); document.getElementById('bpbd-logo-fallback').classList.remove('hidden');"
+              class="w-full h-full object-contain rounded-full"
+            />
+            <svg id="bpbd-logo-fallback" viewBox="0 0 100 100" class="hidden w-full h-full">
               <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
               <circle cx="50" cy="50" r="35" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
               <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -162,7 +169,7 @@
             </div>
             <div class="flex items-center gap-2 mt-1 text-xs sm:text-[13px] font-mono font-semibold text-white">
               <i class="fa-regular fa-clock text-blue-300"></i>
-              <span id="live-clock-wit">Selasa, 8 Desember 2026 14:14:00 WIT</span>
+              <span id="live-clock-wit">Selasa, 8 Desember 2026 14:28:00 WIT</span>
             </div>
           </div>
 
@@ -202,7 +209,6 @@
               <span id="kpi-total-jiwa" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0</span>
               <span class="text-sm sm:text-base font-bold text-blue-100">Jiwa</span>
             </div>
-            <!-- Hanya tampil otomatis saat ada penambahan atau pengurangan jiwa -->
             <p id="kpi-jiwa-delta" class="hidden text-xs font-extrabold text-white mt-1 bg-black/20 px-2 py-0.5 rounded-md inline-block"></p>
           </div>
           <i class="fa-solid fa-users absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
@@ -348,11 +354,8 @@
               <i class="fa-solid fa-layer-group"></i> Semua Posko
             </button>
 
-            <select id="filter-wilayah" onchange="renderTable()" class="bg-[#061229] border border-blue-400/30 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400">
+            <select id="filter-wilayah" onchange="onFilterOrSearchChange()" class="bg-[#061229] border border-blue-400/30 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400">
               <option value="ALL">Semua Wilayah</option>
-              <option value="Kota Jayapura">Kota Jayapura</option>
-              <option value="Kab. Jayapura">Kab. Jayapura</option>
-              <option value="Kab. Keerom">Kab. Keerom</option>
             </select>
 
             <div class="relative flex-1 sm:w-64">
@@ -360,7 +363,7 @@
               <input
                 id="search-posko"
                 type="text"
-                oninput="renderTable()"
+                oninput="onFilterOrSearchChange()"
                 placeholder="Cari Posko..."
                 class="w-full bg-[#061229] border border-blue-400/30 text-white placeholder-slate-400 text-xs rounded-lg pl-8 pr-3 py-2 focus:outline-none focus:border-blue-400"
               />
@@ -456,6 +459,7 @@
       officerName: 'Regu Piket A – Pusdalops BPBD Papua',
       alertStatus: 'SIAGA DARURAT BENCANA',
       footerTicker: 'Informasi Resmi Penanggulangan Bencana di Provinsi Papua',
+      customLogo: '',
       refreshInterval: 300
     };
 
@@ -593,6 +597,7 @@
       loadSettingsFromStorage();
       countdownSeconds = systemSettings.refreshInterval || 300;
       applySettingsToUI();
+      populateWilayahFilter();
       updateAllVisuals();
       startLiveClockAndCountdown();
 
@@ -606,6 +611,7 @@
         loadDataFromStorage();
         loadSettingsFromStorage();
         applySettingsToUI();
+        populateWilayahFilter();
         updateAllVisuals();
         showToast('Data dashboard tersinkronisasi dari Panel Admin.', 'info');
       }
@@ -625,6 +631,7 @@
             loadSettingsFromStorage();
           }
           applySettingsToUI();
+          populateWilayahFilter();
           updateAllVisuals();
           showToast('Data dashboard diperbarui real-time.', 'success');
         }
@@ -661,13 +668,44 @@
       }
     }
 
+    function applyLogoToDashboard(customLogoDataUrl) {
+      const img = document.getElementById('bpbd-logo-img');
+      const fallback = document.getElementById('bpbd-logo-fallback');
+      if (!img) return;
+      const targetSrc = (customLogoDataUrl && customLogoDataUrl.trim())
+        ? customLogoDataUrl.trim()
+        : 'logo-bpbd-papua.png';
+      img.classList.remove('hidden');
+      if (fallback) fallback.classList.add('hidden');
+      img.src = targetSrc;
+    }
+
     function applySettingsToUI() {
       document.getElementById('footer-officer-badge').textContent = systemSettings.officerName || DEFAULT_SETTINGS.officerName;
       document.getElementById('footer-ticker-text').textContent =
         `${systemSettings.alertStatus || DEFAULT_SETTINGS.alertStatus} • ${systemSettings.footerTicker || DEFAULT_SETTINGS.footerTicker}`;
+      applyLogoToDashboard(systemSettings.customLogo);
     }
 
-    // Hanya menampilkan tulisan saat ada penambahan (> 0) atau pengurangan (< 0) jiwa
+    function populateWilayahFilter() {
+      const select = document.getElementById('filter-wilayah');
+      if (!select) return;
+      const prevVal = select.value || 'ALL';
+      const wilayahSet = new Set(poskoList.map(p => p.wilayah).filter(Boolean));
+      const sortedWilayah = Array.from(wilayahSet).sort((a, b) => a.localeCompare(b, 'id'));
+
+      select.innerHTML = [
+        `<option value="ALL">Semua Wilayah</option>`,
+        ...sortedWilayah.map(w => `<option value="${w}">${w}</option>`)
+      ].join('');
+      select.value = sortedWilayah.includes(prevVal) ? prevVal : 'ALL';
+    }
+
+    function onFilterOrSearchChange() {
+      currentPage = 1;
+      renderTable();
+    }
+
     function renderDeltaJiwaOnly(deltaVal) {
       const el = document.getElementById('kpi-jiwa-delta');
       const delta = Number(deltaVal || 0);
@@ -722,6 +760,7 @@
           loadDataFromStorage();
           loadSettingsFromStorage();
           applySettingsToUI();
+          populateWilayahFilter();
           updateAllVisuals();
           showToast('Sinkronisasi otomatis data posko selesai.', 'success');
         }
@@ -759,6 +798,7 @@
         loadDataFromStorage();
         loadSettingsFromStorage();
         applySettingsToUI();
+        populateWilayahFilter();
         icon.classList.remove('fa-spin');
         updateAllVisuals();
         showToast('Data Pusdalops PB berhasil diperbarui.', 'success');
