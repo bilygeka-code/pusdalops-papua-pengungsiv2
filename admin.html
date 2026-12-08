@@ -5,15 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel Admin PUSDALOPS PB – BPBD Provinsi Papua</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
@@ -31,20 +27,10 @@
   </script>
 
   <style>
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #071329;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e4287;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3b82f6;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #071329; }
+    ::-webkit-scrollbar-thumb { background: #1e4287; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
 
     body {
       background: radial-gradient(circle at 50% 0%, #102a5c 0%, #071329 55%, #040b1a 100%);
@@ -62,12 +48,9 @@
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-slate-950 flex flex-col justify-between">
 
-  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-16 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ===================================================================== -->
-  <!-- HALAMAN AUTENTIKASI PIN (TAMPIL PERTAMA KALI JIKA BELUM LOGIN)        -->
-  <!-- ===================================================================== -->
+  <!-- LOGIN PIN -->
   <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
     <div class="glass-panel w-full max-w-md rounded-2xl border border-amber-400/35 shadow-2xl overflow-hidden">
       <div class="px-6 py-5 bg-[#0b224d] border-b border-blue-400/25 flex items-center gap-3.5">
@@ -87,7 +70,7 @@
 
       <form onsubmit="verifyAdminPin(event)" class="p-6 space-y-4">
         <p class="text-xs text-slate-300 leading-relaxed">
-          Masukkan <strong>PIN Otorisasi Petugas Piket</strong> untuk mengelola data pengungsi (8 kategori rincian; <strong>Ibu Hamil tidak dihitung dalam jumlah total pengungsi</strong>). Setiap perubahan tersinkron otomatis ke <strong>Dashboard Utama</strong>.
+          Masukkan <strong>PIN Otorisasi Petugas Piket</strong> untuk mengelola data pengungsi (<strong>Ibu Hamil tidak dihitung dalam jumlah total pengungsi</strong>). Setiap perubahan tersinkron otomatis ke <strong>Dashboard Utama</strong>.
         </p>
 
         <div>
@@ -124,12 +107,9 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- ANTARMUKA UTAMA PANEL ADMIN                                           -->
-  <!-- ===================================================================== -->
+  <!-- ANTARMUKA ADMIN -->
   <div id="admin-app" class="hidden w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-3 pb-5 flex-1 flex-col gap-4">
 
-    <!-- HEADER PANEL ADMIN -->
     <header class="rounded-2xl border border-amber-400/30 bg-[#071530] shadow-2xl px-4 py-3.5 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1 shadow-lg flex-shrink-0 border-2 border-amber-400">
@@ -160,7 +140,6 @@
         </div>
       </div>
 
-      <!-- Tombol Aksi Utama Header -->
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="openPoskoModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition">
           <i class="fa-solid fa-plus"></i> Tambah Posko Baru
@@ -174,36 +153,36 @@
       </div>
     </header>
 
-    <!-- RINGKASAN STATISTIK REAL-TIME -->
+    <!-- STATISTIK -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-blue-500">
         <p class="text-[11px] font-bold uppercase text-slate-400">Total Pengungsi Terdata</p>
         <p class="text-2xl font-extrabold text-white mt-0.5">
-          <span id="admin-stat-jiwa">1.169</span> <span class="text-xs font-semibold text-blue-300">Jiwa</span>
+          <span id="admin-stat-jiwa">0</span> <span class="text-xs font-semibold text-blue-300">Jiwa</span>
         </p>
         <p class="text-[10px] text-slate-400 mt-0.5">Ibu Hamil tidak dihitung</p>
       </div>
       <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-emerald-500">
         <p class="text-[11px] font-bold uppercase text-slate-400">Total Kepala Keluarga</p>
         <p class="text-2xl font-extrabold text-white mt-0.5">
-          <span id="admin-stat-kk">189</span> <span class="text-xs font-semibold text-emerald-300">KK</span>
+          <span id="admin-stat-kk">0</span> <span class="text-xs font-semibold text-emerald-300">KK</span>
         </p>
       </div>
       <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-amber-500">
         <p class="text-[11px] font-bold uppercase text-slate-400">Kelompok Rentan & Khusus</p>
         <p class="text-2xl font-extrabold text-white mt-0.5">
-          <span id="admin-stat-rentan">481</span> <span class="text-xs font-semibold text-amber-300">Jiwa</span>
+          <span id="admin-stat-rentan">0</span> <span class="text-xs font-semibold text-amber-300">Jiwa</span>
         </p>
       </div>
       <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-purple-500">
         <p class="text-[11px] font-bold uppercase text-slate-400">Total Kapasitas Tersisa</p>
         <p class="text-2xl font-extrabold text-white mt-0.5">
-          <span id="admin-stat-kapasitas">430</span> <span class="text-xs font-semibold text-purple-300">Jiwa</span>
+          <span id="admin-stat-kapasitas">0</span> <span class="text-xs font-semibold text-purple-300">Jiwa</span>
         </p>
       </div>
     </section>
 
-    <!-- NAVIGASI TAB ADMIN -->
+    <!-- NAVIGASI TAB -->
     <nav class="flex flex-wrap items-center gap-2 border-b border-blue-400/20 pb-2.5">
       <button id="admin-tab-btn-posko" onclick="switchAdminTab('posko')" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow flex items-center gap-2 transition">
         <i class="fa-solid fa-tent"></i> Manajemen Data Pos Pengungsian
@@ -219,7 +198,7 @@
       </button>
     </nav>
 
-    <!-- SUB-TAB 1: MANAJEMEN DATA POSKO -->
+    <!-- SUB-TAB 1: POSKO -->
     <section id="admin-tab-posko" class="space-y-3.5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300 bg-[#081838]/90 px-4 py-2.5 rounded-xl border border-blue-400/20">
         <span>
@@ -229,12 +208,10 @@
         <button onclick="openPoskoModal()" class="text-emerald-300 hover:text-emerald-200 font-bold whitespace-nowrap">+ Tambah Posko</button>
       </div>
 
-      <div id="admin-posko-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <!-- Kartu Manajemen Posko diisi dinamis oleh JS -->
-      </div>
+      <div id="admin-posko-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- SUB-TAB 2: PENGATURAN OPERASIONAL & PIN -->
+    <!-- SUB-TAB 2: PENGATURAN -->
     <section id="admin-tab-settings" class="hidden">
       <form onsubmit="saveSystemSettings(event)" class="glass-panel rounded-2xl p-5 space-y-4 max-w-4xl">
         <h3 class="text-base font-bold text-white border-b border-blue-400/20 pb-2.5 flex items-center gap-2">
@@ -283,7 +260,7 @@
       </form>
     </section>
 
-    <!-- SUB-TAB 3: LAPORAN CEPAT WHATSAPP & BACKUP DATA -->
+    <!-- SUB-TAB 3: LAPORAN WA & BACKUP -->
     <section id="admin-tab-report" class="hidden grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -339,7 +316,7 @@
       </div>
     </section>
 
-    <!-- SUB-TAB 4: LOG AKTIVITAS PERUBAHAN DATA -->
+    <!-- SUB-TAB 4: LOG -->
     <section id="admin-tab-logs" class="hidden glass-panel rounded-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -349,14 +326,12 @@
           Bersihkan Log
         </button>
       </div>
-      <div id="admin-logs-list" class="divide-y divide-blue-400/15 max-h-80 overflow-y-auto text-xs">
-        <!-- Log diisi dinamis -->
-      </div>
+      <div id="admin-logs-list" class="divide-y divide-blue-400/15 max-h-80 overflow-y-auto text-xs"></div>
     </section>
 
   </div>
 
-  <!-- FOOTER RESMI -->
+  <!-- FOOTER -->
   <footer class="w-full bg-[#040b18] border-t border-blue-400/20 mt-4">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2.5">
@@ -364,14 +339,13 @@
         <span class="inline-block w-1.5 h-4 bg-blue-500 -skew-x-12 rounded-xs"></span>
         <span class="font-bold tracking-wide text-slate-100">Panel Kontrol Internal – BPBD Provinsi Papua</span>
       </div>
-
       <div class="text-slate-400 font-medium">
         Key Sinkronisasi: <code class="font-mono text-sky-300">bpbd_papua_posko_v3</code>
       </div>
     </div>
   </footer>
 
-  <!-- MODAL TAMBAH / EDIT DATA POSKO (8 KATEGORI RINCIAN) -->
+  <!-- MODAL POSKO -->
   <div id="posko-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="glass-panel w-full max-w-3xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
@@ -438,15 +412,14 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-blue-200 mb-1">Tren Jiwa vs Kemarin (+/-)</label>
-            <input type="number" id="form-delta-jiwa" value="5" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
+            <input type="number" id="form-delta-jiwa" value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-blue-200 mb-1">Tren KK vs Kemarin (+/-)</label>
-            <input type="number" id="form-delta-kk" value="1" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
+            <input type="number" id="form-delta-kk" value="0" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
           </div>
         </div>
 
-        <!-- Rincian 8 Kategori Pengungsi -->
         <div class="p-3.5 rounded-xl bg-blue-950/50 border border-blue-400/20 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian 8 Kategori Pengungsi</p>
@@ -492,7 +465,7 @@
 
           <div class="pt-1 border-t border-blue-400/15 space-y-1 text-[11px] text-slate-300">
             <p class="text-amber-300 font-semibold"><i class="fa-solid fa-ban mr-1"></i>IBU HAMIL TIDAK DIHITUNG DALAM JUMLAH TOTAL PENGUNGSI.</p>
-            <p class="text-slate-400">Jika mengisikan <strong>IBU HAMIL & MENYUSUI (Khusus)</strong>, isikan jumlah khusus <strong>Ibu Hamil</strong> di bawah agar dikecualikan dari Total Pengungsi:</p>
+            <p class="text-slate-400">Isikan jumlah khusus <strong>Ibu Hamil</strong> di bawah (otomatis dibatasi maksimal sama dengan Ibu Hamil & Menyusui):</p>
             <div class="max-w-xs pt-1">
               <label class="block text-[11px] text-amber-200 mb-1">Khusus Ibu Hamil (Dikecualikan dari Total)</label>
               <input type="number" id="form-ibu-hamil-only" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
@@ -512,13 +485,15 @@
     </div>
   </div>
 
-  <!-- JAVASCRIPT LOGIC -->
   <script>
     const STORAGE_KEY = 'bpbd_papua_posko_v3';
     const LEGACY_STORAGE_KEY = 'bpbd_papua_posko_v2';
     const SETTINGS_KEY = 'bpbd_papua_settings_v1';
     const LOGS_KEY = 'bpbd_papua_logs_v1';
     const SESSION_KEY = 'bpbd_papua_admin_auth';
+    const SYNC_CHANNEL_NAME = 'bpbd_papua_posko_sync_channel';
+
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
 
     const DEFAULT_SETTINGS = {
       officerName: 'Regu Piket A – Pusdalops BPBD Papua',
@@ -528,7 +503,6 @@
       requirePin: true
     };
 
-    // Total jiwa dihitung tanpa ibu hamil (laki18_59 + perempuan18_59 + bayi0_11 + anak5_12 + remaja13_17 + lansia60Plus)
     const DEFAULT_POSKO_DATA = [
       {
         id: 'POSKO-01',
@@ -544,15 +518,8 @@
         deltaJiwa: 5,
         deltaKk: 1,
         rincian: {
-          laki18_59: 265,
-          perempuan18_59: 278,
-          bayi0_11: 38,
-          anak5_12: 112,
-          remaja13_17: 96,
-          bumilMenyusui: 44,
-          ibuHamilOnly: 14,
-          disabilitas: 8,
-          lansia60Plus: 30
+          laki18_59: 265, perempuan18_59: 278, bayi0_11: 38, anak5_12: 112,
+          remaja13_17: 96, bumilMenyusui: 44, ibuHamilOnly: 14, disabilitas: 8, lansia60Plus: 30
         }
       },
       {
@@ -569,15 +536,8 @@
         deltaJiwa: 12,
         deltaKk: 3,
         rincian: {
-          laki18_59: 48,
-          perempuan18_59: 52,
-          bayi0_11: 7,
-          anak5_12: 18,
-          remaja13_17: 14,
-          bumilMenyusui: 11,
-          ibuHamilOnly: 4,
-          disabilitas: 3,
-          lansia60Plus: 11
+          laki18_59: 48, perempuan18_59: 52, bayi0_11: 7, anak5_12: 18,
+          remaja13_17: 14, bumilMenyusui: 11, ibuHamilOnly: 4, disabilitas: 3, lansia60Plus: 11
         }
       },
       {
@@ -594,15 +554,8 @@
         deltaJiwa: 8,
         deltaKk: 2,
         rincian: {
-          laki18_59: 64,
-          perempuan18_59: 68,
-          bayi0_11: 9,
-          anak5_12: 24,
-          remaja13_17: 18,
-          bumilMenyusui: 15,
-          ibuHamilOnly: 6,
-          disabilitas: 6,
-          lansia60Plus: 17
+          laki18_59: 64, perempuan18_59: 68, bayi0_11: 9, anak5_12: 24,
+          remaja13_17: 18, bumilMenyusui: 15, ibuHamilOnly: 6, disabilitas: 6, lansia60Plus: 17
         }
       }
     ];
@@ -613,33 +566,39 @@
 
     function normalizePoskoRecord(raw) {
       const r = raw.rincian || {};
+      const bumilMenyusui = Number(r.bumilMenyusui ?? ((raw.rentan?.ibuHamil || 0) + (raw.rentan?.menyusui || 0)));
+      const rawIbuHamil = Number(r.ibuHamilOnly ?? raw.rentan?.ibuHamil ?? 0);
+      const ibuHamilOnly = Math.min(Math.max(0, rawIbuHamil), Math.max(0, bumilMenyusui));
+      const totalJiwa = calculatePoskoTotalJiwa({ ...raw, rincian: { ...r, bumilMenyusui, ibuHamilOnly } });
+
       return {
         ...raw,
+        totalJiwa,
         rincian: {
           laki18_59: Number(r.laki18_59 ?? raw.demografi?.laki ?? 0),
           perempuan18_59: Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0),
           bayi0_11: Number(r.bayi0_11 ?? raw.demografi?.balita ?? 0),
           anak5_12: Number(r.anak5_12 ?? raw.demografi?.anak ?? 0),
           remaja13_17: Number(r.remaja13_17 ?? 0),
-          bumilMenyusui: Number(r.bumilMenyusui ?? ((raw.rentan?.ibuHamil || 0) + (raw.rentan?.menyusui || 0))),
-          ibuHamilOnly: Number(r.ibuHamilOnly ?? raw.rentan?.ibuHamil ?? 0),
+          bumilMenyusui,
+          ibuHamilOnly,
           disabilitas: Number(r.disabilitas ?? raw.rentan?.disabilitas ?? 0),
           lansia60Plus: Number(r.lansia60Plus ?? raw.demografi?.lansia ?? 0)
         }
       };
     }
 
-    // IBU HAMIL TIDAK DIHITUNG DALAM JUMLAH TOTAL PENGUNGSI
     function calculatePoskoTotalJiwa(p) {
       const r = p.rincian || {};
-      const baseNonHamil =
+      return Math.max(
+        0,
         Number(r.laki18_59 || 0) +
         Number(r.perempuan18_59 || 0) +
         Number(r.bayi0_11 || 0) +
         Number(r.anak5_12 || 0) +
         Number(r.remaja13_17 || 0) +
-        Number(r.lansia60Plus || 0);
-      return Math.max(0, baseNonHamil);
+        Number(r.lansia60Plus || 0)
+      );
     }
 
     function calculatePoskoRentanTotal(p) {
@@ -649,6 +608,24 @@
         Number(r.disabilitas || 0) +
         Number(r.lansia60Plus || 0)
       );
+    }
+
+    function broadcastSync(reason = 'update') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
+        if (syncChannel) {
+          syncChannel.postMessage({
+            type: 'POSKO_SYNC',
+            reason,
+            updatedAt: getCurrentWitStamp(),
+            poskoList,
+            settings: systemSettings
+          });
+        }
+      } catch (e) {
+        console.warn('Gagal menyiarkan sinkronisasi:', e);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -674,31 +651,31 @@
       }
     });
 
+    if (syncChannel) {
+      syncChannel.onmessage = (event) => {
+        if (event.data && event.data.type === 'DASHBOARD_REQUEST_SYNC') {
+          broadcastSync('dashboard_request');
+        }
+      };
+    }
+
     function loadDataFromStorage() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         const legacy = !saved ? localStorage.getItem(LEGACY_STORAGE_KEY) : null;
         if (saved) {
           const parsed = JSON.parse(saved);
-          poskoList = Array.isArray(parsed) ? parsed.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
+          poskoList = Array.isArray(parsed) ? parsed.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
         } else if (legacy) {
           const parsedLegacy = JSON.parse(legacy);
-          poskoList = Array.isArray(parsedLegacy) ? parsedLegacy.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
-          saveDataToStorage();
+          poskoList = Array.isArray(parsedLegacy) ? parsedLegacy.map(normalizePoskoRecord) : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+          broadcastSync('legacy_migrate');
         } else {
-          poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
-          saveDataToStorage();
+          poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+          broadcastSync('init');
         }
       } catch (e) {
-        poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
-      }
-    }
-
-    function saveDataToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
-      } catch (e) {
-        console.warn('Gagal menyimpan ke localStorage:', e);
+        poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
       }
     }
 
@@ -712,13 +689,11 @@
         if (savedLogs) {
           activityLogs = JSON.parse(savedLogs);
         } else {
-          activityLogs = [
-            {
-              time: getCurrentWitStamp(),
-              officer: systemSettings.officerName,
-              action: 'Inisialisasi Panel Admin Pusdalops PB BPBD Provinsi Papua (8 Kategori Rincian, Ibu Hamil Dikecualikan dari Total)'
-            }
-          ];
+          activityLogs = [{
+            time: getCurrentWitStamp(),
+            officer: systemSettings.officerName,
+            action: 'Inisialisasi Panel Admin Pusdalops PB BPBD Provinsi Papua (Ibu Hamil Dikecualikan dari Total)'
+          }];
           localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
         }
       } catch (e) {
@@ -727,12 +702,11 @@
     }
 
     function addActivityLog(actionText) {
-      const entry = {
+      activityLogs.unshift({
         time: getCurrentWitStamp(),
         officer: systemSettings.officerName,
         action: actionText
-      };
-      activityLogs.unshift(entry);
+      });
       if (activityLogs.length > 50) activityLogs.pop();
       try {
         localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
@@ -770,7 +744,7 @@
       if (inputPin === systemSettings.adminPin) {
         sessionStorage.setItem(SESSION_KEY, 'true');
         unlockAdminUI();
-        addActivityLog('Petugas piket masuk ke Panel Admin terpisah');
+        addActivityLog('Petugas piket masuk ke Panel Admin');
         showToast('Akses Panel Admin Pusdalops diberikan.', 'success');
       } else {
         document.getElementById('admin-pin-error').classList.remove('hidden');
@@ -803,8 +777,7 @@
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['posko', 'settings', 'report', 'logs'];
-      tabs.forEach(t => {
+      ['posko', 'settings', 'report', 'logs'].forEach(t => {
         const panel = document.getElementById(`admin-tab-${t}`);
         const btn = document.getElementById(`admin-tab-btn-${t}`);
         if (t === tabName) {
@@ -917,7 +890,7 @@
         const currentJiwa = calculatePoskoTotalJiwa(p);
         const nextJiwa = Math.max(0, currentJiwa + delta);
         const actualDiff = nextJiwa - currentJiwa;
-        p.deltaJiwa = Math.max(0, (p.deltaJiwa || 0) + actualDiff);
+        p.deltaJiwa = (p.deltaJiwa || 0) + actualDiff;
 
         if (actualDiff > 0) {
           const addLaki = Math.ceil(actualDiff / 2);
@@ -933,30 +906,40 @@
           p.rincian.perempuan18_59 -= subPerempuan;
           remSub -= subPerempuan;
 
-          const order = ['remaja13_17', 'anak5_12', 'bayi0_11', 'lansia60Plus'];
-          for (const key of order) {
+          for (const key of ['remaja13_17', 'anak5_12', 'bayi0_11', 'lansia60Plus']) {
             if (remSub <= 0) break;
             const take = Math.min(p.rincian[key], remSub);
             p.rincian[key] -= take;
             remSub -= take;
           }
         }
+        p.totalJiwa = calculatePoskoTotalJiwa(p);
       } else if (field === 'kk') {
-        const nextKk = Math.max(0, Number(p.kk || 0) + delta);
-        const actualDiff = nextKk - Number(p.kk || 0);
+        const prevKk = Number(p.kk || 0);
+        const nextKk = Math.max(0, prevKk + delta);
         p.kk = nextKk;
-        p.deltaKk = Math.max(0, (p.deltaKk || 0) + actualDiff);
+        p.deltaKk = (p.deltaKk || 0) + (nextKk - prevKk);
       }
 
       p.updatedAt = getCurrentWitStamp();
-      saveDataToStorage();
-      const updatedJiwa = calculatePoskoTotalJiwa(p);
+      poskoList[idx] = normalizePoskoRecord(p);
+      broadcastSync('quick_adjust');
+      const updatedJiwa = calculatePoskoTotalJiwa(poskoList[idx]);
       addActivityLog(`Update cepat ${p.nama}: ${field.toUpperCase()} ${delta > 0 ? '+' + delta : delta} (Total: ${updatedJiwa} Jiwa / ${p.kk} KK)`);
       renderAdminPanel();
       showToast(`Tersinkron ke Dashboard: ${p.nama} (${updatedJiwa} Jiwa, ${p.kk} KK)`, 'success');
     }
 
     function updateModalTotalPreview() {
+      const bumilMenyusuiInput = document.getElementById('form-bumil-menyusui');
+      const ibuHamilInput = document.getElementById('form-ibu-hamil-only');
+      const bumilMenyusui = Math.max(0, parseInt(bumilMenyusuiInput.value, 10) || 0);
+      let ibuHamil = Math.max(0, parseInt(ibuHamilInput.value, 10) || 0);
+      if (ibuHamil > bumilMenyusui) {
+        ibuHamil = bumilMenyusui;
+        ibuHamilInput.value = String(ibuHamil);
+      }
+
       const laki = parseInt(document.getElementById('form-laki-18-59').value, 10) || 0;
       const perempuan = parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0;
       const bayi = parseInt(document.getElementById('form-bayi-0-11').value, 10) || 0;
@@ -964,7 +947,6 @@
       const remaja = parseInt(document.getElementById('form-remaja-13-17').value, 10) || 0;
       const lansia = parseInt(document.getElementById('form-lansia-60').value, 10) || 0;
 
-      // Ibu hamil tidak dihitung dalam jumlah total pengungsi
       const total = Math.max(0, laki + perempuan + bayi + anak + remaja + lansia);
       document.getElementById('form-preview-total').textContent = total.toLocaleString('id-ID');
     }
@@ -1020,20 +1002,12 @@
 
     function savePoskoData(e) {
       e.preventDefault();
-      const id = document.getElementById('form-id').value;
-      const laki18_59 = parseInt(document.getElementById('form-laki-18-59').value, 10) || 0;
-      const perempuan18_59 = parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0;
-      const bayi0_11 = parseInt(document.getElementById('form-bayi-0-11').value, 10) || 0;
-      const anak5_12 = parseInt(document.getElementById('form-anak-5-12').value, 10) || 0;
-      const remaja13_17 = parseInt(document.getElementById('form-remaja-13-17').value, 10) || 0;
-      const bumilMenyusui = parseInt(document.getElementById('form-bumil-menyusui').value, 10) || 0;
-      const ibuHamilOnly = parseInt(document.getElementById('form-ibu-hamil-only').value, 10) || 0;
-      const disabilitas = parseInt(document.getElementById('form-disabilitas').value, 10) || 0;
-      const lansia60Plus = parseInt(document.getElementById('form-lansia-60').value, 10) || 0;
+      updateModalTotalPreview();
 
+      const id = document.getElementById('form-id').value;
       const stamp = getCurrentWitStamp();
 
-      const payload = {
+      const rawPayload = {
         id: id || `POSKO-${Date.now()}`,
         nama: document.getElementById('form-nama').value.trim(),
         status: document.getElementById('form-status').value,
@@ -1047,19 +1021,20 @@
         deltaJiwa: parseInt(document.getElementById('form-delta-jiwa').value, 10) || 0,
         deltaKk: parseInt(document.getElementById('form-delta-kk').value, 10) || 0,
         rincian: {
-          laki18_59,
-          perempuan18_59,
-          bayi0_11,
-          anak5_12,
-          remaja13_17,
-          bumilMenyusui,
-          ibuHamilOnly,
-          disabilitas,
-          lansia60Plus
+          laki18_59: parseInt(document.getElementById('form-laki-18-59').value, 10) || 0,
+          perempuan18_59: parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0,
+          bayi0_11: parseInt(document.getElementById('form-bayi-0-11').value, 10) || 0,
+          anak5_12: parseInt(document.getElementById('form-anak-5-12').value, 10) || 0,
+          remaja13_17: parseInt(document.getElementById('form-remaja-13-17').value, 10) || 0,
+          bumilMenyusui: parseInt(document.getElementById('form-bumil-menyusui').value, 10) || 0,
+          ibuHamilOnly: parseInt(document.getElementById('form-ibu-hamil-only').value, 10) || 0,
+          disabilitas: parseInt(document.getElementById('form-disabilitas').value, 10) || 0,
+          lansia60Plus: parseInt(document.getElementById('form-lansia-60').value, 10) || 0
         }
       };
 
-      const totalJiwa = calculatePoskoTotalJiwa(payload);
+      const payload = normalizePoskoRecord(rawPayload);
+      const totalJiwa = payload.totalJiwa;
 
       if (id) {
         const index = poskoList.findIndex(item => item.id === id);
@@ -1067,7 +1042,7 @@
           payload.isNew = poskoList[index].isNew;
           poskoList[index] = payload;
         }
-        addActivityLog(`Mengubah rincian 8 kategori posko: ${payload.nama} (Total: ${totalJiwa} Jiwa, Ibu Hamil tidak dihitung)`);
+        addActivityLog(`Mengubah rincian 8 kategori posko: ${payload.nama} (Total: ${totalJiwa} Jiwa)`);
         showToast(`Data ${payload.nama} diperbarui & tersinkron ke Dashboard.`, 'success');
       } else {
         poskoList.push(payload);
@@ -1075,7 +1050,7 @@
         showToast(`${payload.nama} ditambahkan & tersinkron ke Dashboard.`, 'success');
       }
 
-      saveDataToStorage();
+      broadcastSync(id ? 'posko_updated' : 'posko_added');
       closePoskoModal();
       renderAdminPanel();
     }
@@ -1087,7 +1062,7 @@
       }
       const target = poskoList.find(p => p.id === poskoId);
       poskoList = poskoList.filter(p => p.id !== poskoId);
-      saveDataToStorage();
+      broadcastSync('posko_deleted');
       addActivityLog(`Menghapus posko pengungsian: ${target ? target.nama : poskoId}`);
       renderAdminPanel();
       showToast(`Posko "${target ? target.nama : ''}" telah dihapus.`, 'info');
@@ -1101,8 +1076,8 @@
       systemSettings.adminPin = document.getElementById('set-admin-pin').value.trim() || '1234';
       systemSettings.requirePin = document.getElementById('set-require-pin').checked;
 
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
       applySettingsToUI();
+      broadcastSync('settings_updated');
       addActivityLog(`Memperbarui pengaturan operasional (${systemSettings.officerName})`);
       showToast('Pengaturan berhasil disimpan & disinkronkan.', 'success');
     }
@@ -1161,47 +1136,24 @@ _Siaga Bencana, Tangguh Bersama_`;
 
     function exportCSV() {
       const headers = [
-        'No',
-        'Nama Posko',
-        'Wilayah',
-        'Total Pengungsi (Tanpa Ibu Hamil)',
-        'Total KK',
-        'LAKI-LAKI (18-59 Thn)',
-        'PEREMPUAN (18-59 Thn)',
-        'BAYI (0-11 Bulan)',
-        'ANAK-ANAK (5-12 Thn)',
-        'REMAJA (13-17 Thn)',
-        'IBU HAMIL & MENYUSUI (Khusus)',
-        'DISABILITAS (Khusus)',
-        'LANSIA (+60 Thn)',
-        'Koordinator',
-        'Update Terakhir'
+        'No', 'Nama Posko', 'Wilayah', 'Total Pengungsi (Tanpa Ibu Hamil)', 'Total KK',
+        'LAKI-LAKI (18-59 Thn)', 'PEREMPUAN (18-59 Thn)', 'BAYI (0-11 Bulan)',
+        'ANAK-ANAK (5-12 Thn)', 'REMAJA (13-17 Thn)', 'IBU HAMIL & MENYUSUI (Khusus)',
+        'DISABILITAS (Khusus)', 'LANSIA (+60 Thn)', 'Koordinator', 'Update Terakhir'
       ];
       const rows = poskoList.map((p, idx) => {
         const r = p.rincian || {};
         return [
-          idx + 1,
-          `"${p.nama}"`,
-          `"${p.wilayah}"`,
-          calculatePoskoTotalJiwa(p),
-          p.kk,
-          r.laki18_59 || 0,
-          r.perempuan18_59 || 0,
-          r.bayi0_11 || 0,
-          r.anak5_12 || 0,
-          r.remaja13_17 || 0,
-          r.bumilMenyusui || 0,
-          r.disabilitas || 0,
-          r.lansia60Plus || 0,
-          `"${p.koordinator}"`,
-          `"${p.updatedAt}"`
+          idx + 1, `"${p.nama}"`, `"${p.wilayah}"`, calculatePoskoTotalJiwa(p), p.kk,
+          r.laki18_59 || 0, r.perempuan18_59 || 0, r.bayi0_11 || 0, r.anak5_12 || 0,
+          r.remaja13_17 || 0, r.bumilMenyusui || 0, r.disabilitas || 0, r.lansia60Plus || 0,
+          `"${p.koordinator}"`, `"${p.updatedAt}"`
         ].join(',');
       });
 
       const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-      const encodedUri = encodeURI(csvContent);
       const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
+      link.setAttribute('href', encodeURI(csvContent));
       link.setAttribute('download', 'Laporan_Pengungsi_BPBD_Papua.csv');
       document.body.appendChild(link);
       link.click();
@@ -1214,7 +1166,7 @@ _Siaga Bencana, Tangguh Bersama_`;
         exportedAt: getCurrentWitStamp(),
         source: 'PUSDALOPS PB BPBD PROVINSI PAPUA',
         settings: systemSettings,
-        poskoList: poskoList
+        poskoList
       };
       const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1238,10 +1190,9 @@ _Siaga Bencana, Tangguh Bersama_`;
             poskoList = parsed.poskoList.map(normalizePoskoRecord);
             if (parsed.settings) {
               systemSettings = { ...DEFAULT_SETTINGS, ...parsed.settings };
-              localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
               applySettingsToUI();
             }
-            saveDataToStorage();
+            broadcastSync('json_restore');
             renderAdminPanel();
             addActivityLog(`Memulihkan database dari file backup (${file.name})`);
             showToast('Data berhasil dipulihkan & disinkronkan ke Dashboard.', 'success');
@@ -1257,8 +1208,8 @@ _Siaga Bencana, Tangguh Bersama_`;
     }
 
     function resetDefaultData() {
-      poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA));
-      saveDataToStorage();
+      poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+      broadcastSync('reset_default');
       addActivityLog('Melakukan reset data posko ke konfigurasi default BPBD Papua');
       renderAdminPanel();
       showToast('Data dikembalikan ke awal & tersinkron ke Dashboard.', 'info');
