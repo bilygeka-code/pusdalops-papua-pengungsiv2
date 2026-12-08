@@ -294,7 +294,7 @@
           </button>
         </div>
         <p class="text-xs text-slate-300">Format laporan otomatis disusun berdasarkan data terkini (ibu hamil tidak dihitung dalam jumlah total pengungsi).</p>
-        <textarea id="wa-report-preview" rows="13" readonly class="w-full bg-[#050e21] border border-emerald-500/30 rounded-xl p-3.5 font-mono text-xs text-emerald-100 leading-relaxed focus:outline-none"></textarea>
+        <textarea id="wa-report-preview" rows="20" readonly class="w-full bg-[#050e21] border border-emerald-500/30 rounded-xl p-3.5 font-mono text-xs text-emerald-100 leading-relaxed focus:outline-none"></textarea>
       </div>
 
       <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
@@ -368,7 +368,7 @@
   </footer>
 
   <!-- MODAL POSKO -->
-  <div id="posko-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+  <div id="posko-modal" onclick="handleBackdropClick(event)" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="glass-panel w-full max-w-3xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -634,15 +634,18 @@
       );
     }
 
-    // KELOMPOK RENTAN (7 KATEGORI): Bayi 0-11 Bln, Balita 12-59 Bln, Anak 5-12 Thn, Remaja 13-17 Thn, Bumil & Menyusui, Disabilitas, Lansia +60 Thn
+    // KELOMPOK RENTAN (7 KATEGORI): Bayi 0-11 Bln, Balita 12-59 Bln, Anak 5-12 Thn, Remaja 13-17 Thn, Menyusui/Non-Bumil, Disabilitas, Lansia +60 Thn
     function calculatePoskoRentanTotal(p) {
       const r = p.rincian || {};
+      const bumilMenyusui = Number(r.bumilMenyusui || 0);
+      const ibuHamilOnly = Math.min(Math.max(0, Number(r.ibuHamilOnly || 0)), bumilMenyusui);
+      const menyusuiOnly = Math.max(0, bumilMenyusui - ibuHamilOnly);
       return (
         Number(r.bayi0_11 || 0) +
         Number(r.balita12_59 || 0) +
         Number(r.anak5_12 || 0) +
         Number(r.remaja13_17 || 0) +
-        Number(r.bumilMenyusui || 0) +
+        menyusuiOnly +
         Number(r.disabilitas || 0) +
         Number(r.lansia60Plus || 0)
       );
@@ -681,6 +684,18 @@
         setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
       }
     });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePoskoModal();
+      }
+    });
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'posko-modal') {
+        closePoskoModal();
+      }
+    }
 
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY || event.key === SETTINGS_KEY || event.key === LOGS_KEY) {
@@ -773,6 +788,30 @@
       const utc = now.getTime() + now.getTimezoneOffset() * 60000;
       const wit = new Date(utc + 3600000 * 9);
       return `${String(wit.getDate()).padStart(2, '0')}/${String(wit.getMonth() + 1).padStart(2, '0')}/${wit.getFullYear()} ${String(wit.getHours()).padStart(2, '0')}:${String(wit.getMinutes()).padStart(2, '0')} WIT`;
+    }
+
+    function getFormattedWitDateTime() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const witDate = new Date(utc + 3600000 * 9);
+
+      const hariArr = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulanArr = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+
+      const tanggal = `${hariArr[witDate.getDay()]}, ${witDate.getDate()} ${bulanArr[witDate.getMonth()]} ${witDate.getFullYear()}`;
+      const waktu = `${String(witDate.getHours()).padStart(2, '0')}.${String(witDate.getMinutes()).padStart(2, '0')} WIT`;
+      return { tanggal, waktu };
+    }
+
+    function findPoskoJiwaByKeywords(keywords) {
+      const matched = poskoList.find(p => {
+        const name = (p.nama || '').toLowerCase();
+        return keywords.some(kw => name.includes(kw));
+      });
+      return matched ? calculatePoskoTotalJiwa(matched) : 0;
     }
 
     function startLiveClock() {
@@ -1179,34 +1218,65 @@
       const el = document.getElementById('wa-report-preview');
       if (!el) return;
 
-      let totalJiwa = 0, totalKk = 0, totalRentan = 0;
-      const lines = poskoList.map((p, i) => {
-        const jiwa = calculatePoskoTotalJiwa(p);
-        const r = calculatePoskoRentanTotal(p);
-        totalJiwa += jiwa;
-        totalKk += Number(p.kk || 0);
-        totalRentan += r;
-        return `${i + 1}. *${p.nama}* (${p.wilayah})\n   • Pengungsi: ${jiwa} Jiwa / ${p.kk} KK\n   • Kelompok Rentan: ${r} Jiwa\n   • Sisa Kapasitas: ${p.kapasitasTersisa} Jiwa\n   • Koordinator: ${p.koordinator}`;
-      }).join('\n\n');
+      const { tanggal, waktu } = getFormattedWitDateTime();
+      const totalJiwa = poskoList.reduce((acc, p) => acc + calculatePoskoTotalJiwa(p), 0);
+
+      const tongkonanJiwa = findPoskoJiwaByKeywords(['tongkonan', 'kotaraja']);
+      const tabitaJiwa = findPoskoJiwaByKeywords(['tabita', 'sentani']);
+      const dinsosJiwa = findPoskoJiwaByKeywords(['dinsos', 'dinas sosial']);
+
+      const extraPosko = poskoList.filter(p => {
+        const name = (p.nama || '').toLowerCase();
+        return !(
+          name.includes('tongkonan') || name.includes('kotaraja') ||
+          name.includes('tabita') || name.includes('sentani') ||
+          name.includes('dinsos') || name.includes('dinas sosial')
+        );
+      });
+
+      const extraLines = extraPosko.map((p, idx) =>
+        `${4 + idx}. ${p.nama}: *${calculatePoskoTotalJiwa(p).toLocaleString('id-ID')}* Jiwa`
+      ).join('\n');
+
+      const lokasiList = [
+        'Gedung Tongkonan Kotaraja',
+        'Gedung Tabita Sentani',
+        'Dinsos Provinsi Papua',
+        ...extraPosko.map(p => p.nama)
+      ].join(', ');
 
       el.value =
-`*LAPORAN SITUASI POS PENGUNGSIAN*
-*PUSDALOPS PB – BPBD PROVINSI PAPUA*
-Status: ${systemSettings.alertStatus}
-Update: ${getCurrentWitStamp()}
-Catatan: Ibu Hamil tidak dihitung dalam jumlah total pengungsi.
+`UPDATE LAPORAN KEJADIAN PENGUNGSIAN AKIBAT KONFLIK SOSIAL
+Pusdalops BPBD Provinsi Papua
 
-*REKAPITULASI TOTAL:*
-• Total Posko Aktif: ${poskoList.length} Titik Posko
-• Total Pengungsi: ${totalJiwa.toLocaleString('id-ID')} Jiwa
-• Total Kepala Keluarga: ${totalKk.toLocaleString('id-ID')} KK
-• Kelompok Rentan (7 Kategori): ${totalRentan.toLocaleString('id-ID')} Jiwa
+Kepada Yth.:
+1. Kepala BNPB 
+2. Gubernur Provinsi Papua 
+3. Sekda Provinsi Papua (Ka. BPBD Ex-Officio) 
+4. Kalaksa BPBD Provinsi Papua 
 
-*RINCIAN PER POSKO:*
-${lines}
+📅 Tanggal: ${tanggal} 
+🕔 Waktu: ${waktu}
+📍 Lokasi: ${lokasiList}
 
-Petugas Piket: ${systemSettings.officerName}
-_Siaga Bencana, Tangguh Bersama_`;
+I. Pengungsi merupakan warga yang berasal dari Provinsi Papua Pegunungan dan saat ini berada di Provinsi Papua.
+
+II. Update Jumlah Pengungsi: *${totalJiwa.toLocaleString('id-ID')}* Jiwa
+1. Gedung Tongkonan Kotaraja: *${tongkonanJiwa.toLocaleString('id-ID')}* Jiwa
+2. Gedung Tabita Sentani: *${tabitaJiwa.toLocaleString('id-ID')}* Jiwa
+3. Dinsos Provinsi Papua: *${dinsosJiwa.toLocaleString('id-ID')}* Jiwa${extraLines ? `\n${extraLines}` : ''}
+
+III. Kebutuhan mendesak:
+1. 
+2. 
+3. 
+
+Mengetahui,
+Manager Pusdalops 
+SUPANTO, S.E., M.Si.
+
+NB:
+Data bersifat sementara dan akan diperbarui sesuai perkembangan informasi serta hasil pendataan di lapangan.`;
     }
 
     function copyWhatsAppReport() {
