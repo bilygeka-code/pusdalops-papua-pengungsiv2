@@ -120,17 +120,19 @@
       </div>
 
       <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Logo BPBD + Judul -->
+        <!-- Logo BPBD Ukuran Penuh + Judul -->
         <div class="flex items-center gap-3.5 sm:gap-4">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white p-1 shadow-lg shadow-blue-950/80 flex-shrink-0 flex items-center justify-center border-2 border-amber-400 overflow-hidden">
+          <div class="h-16 sm:h-20 min-w-[64px] max-w-[140px] rounded-xl bg-white/95 p-1.5 shadow-lg shadow-blue-950/80 flex-shrink-0 flex items-center justify-center border-2 border-amber-400">
             <img
               id="bpbd-logo-img"
               src="logo-bpbd-papua.png"
               alt="Logo BPBD Provinsi Papua"
+              onclick="openFullLogoModal(this.src)"
+              title="Klik untuk melihat logo ukuran penuh"
               onerror="this.classList.add('hidden'); document.getElementById('bpbd-logo-fallback').classList.remove('hidden');"
-              class="w-full h-full object-contain rounded-full"
+              class="max-h-full max-w-full w-auto h-auto object-contain cursor-pointer"
             />
-            <svg id="bpbd-logo-fallback" viewBox="0 0 100 100" class="hidden w-full h-full">
+            <svg id="bpbd-logo-fallback" viewBox="0 0 100 100" class="hidden w-14 h-14">
               <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
               <circle cx="50" cy="50" r="35" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
               <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -169,7 +171,7 @@
             </div>
             <div class="flex items-center gap-2 mt-1 text-xs sm:text-[13px] font-mono font-semibold text-white">
               <i class="fa-regular fa-clock text-blue-300"></i>
-              <span id="live-clock-wit">Selasa, 8 Desember 2026 14:28:00 WIT</span>
+              <span id="live-clock-wit">Selasa, 8 Desember 2026 14:34:00 WIT</span>
             </div>
           </div>
 
@@ -260,7 +262,7 @@
               <span class="text-sm sm:text-base font-bold text-purple-100">Titik Posko</span>
             </div>
             <p class="text-xs font-medium text-purple-100/90 mt-1">
-              Beroperasi di wilayah terdampak.
+              Sisa kapasitas: <strong id="kpi-sisa-kapasitas" class="font-mono font-bold text-white">0</strong> Jiwa
             </p>
           </div>
           <i class="fa-solid fa-campground absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
@@ -422,6 +424,29 @@
       </section>
     </main>
 
+  </div>
+
+  <!-- MODAL LOGO UKURAN PENUH -->
+  <div id="full-logo-modal" onclick="closeFullLogoModal()" class="fixed inset-0 z-[1100] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="glass-panel w-full max-w-lg rounded-2xl border border-amber-400/40 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-expand text-amber-400"></i>
+          <h3 class="text-sm sm:text-base font-bold text-white">Logo Resmi – BPBD Provinsi Papua (Ukuran Penuh)</h3>
+        </div>
+        <button onclick="closeFullLogoModal()" class="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 bg-[#061229] flex items-center justify-center">
+        <img
+          id="full-logo-preview-img"
+          src="logo-bpbd-papua.png"
+          alt="Logo BPBD Provinsi Papua Ukuran Penuh"
+          class="w-full max-h-[65vh] object-contain rounded-xl"
+        />
+      </div>
+    </div>
   </div>
 
   <!-- 5. FOOTER RESMI BPBD PROVINSI PAPUA -->
@@ -671,13 +696,37 @@
     function applyLogoToDashboard(customLogoDataUrl) {
       const img = document.getElementById('bpbd-logo-img');
       const fallback = document.getElementById('bpbd-logo-fallback');
-      if (!img) return;
+      const modalPreview = document.getElementById('full-logo-preview-img');
       const targetSrc = (customLogoDataUrl && customLogoDataUrl.trim())
         ? customLogoDataUrl.trim()
         : 'logo-bpbd-papua.png';
-      img.classList.remove('hidden');
-      if (fallback) fallback.classList.add('hidden');
-      img.src = targetSrc;
+
+      if (img) {
+        img.classList.remove('hidden');
+        if (fallback) fallback.classList.add('hidden');
+        img.src = targetSrc;
+      }
+      if (modalPreview) {
+        modalPreview.src = targetSrc;
+      }
+    }
+
+    function openFullLogoModal(src) {
+      const modal = document.getElementById('full-logo-modal');
+      const preview = document.getElementById('full-logo-preview-img');
+      if (preview && src) preview.src = src;
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeFullLogoModal() {
+      const modal = document.getElementById('full-logo-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
     function applySettingsToUI() {
@@ -853,6 +902,7 @@
       let totalJiwa = 0;
       let totalKk = 0;
       let totalRentan = 0;
+      let totalSisaKapasitas = 0;
       let deltaJiwa = 0;
       let deltaKk = 0;
 
@@ -872,6 +922,7 @@
         totalJiwa += calculatePoskoTotalJiwa(p);
         totalKk += Number(p.kk || 0);
         totalRentan += calculatePoskoRentanTotal(p);
+        totalSisaKapasitas += Number(p.kapasitasTersisa || 0);
         deltaJiwa += Number(p.deltaJiwa || 0);
         deltaKk += Number(p.deltaKk || 0);
 
@@ -897,6 +948,7 @@
 
       const activePoskoCount = dataset.filter(p => (p.status || 'Aktif') !== 'Ditutup').length;
       document.getElementById('kpi-posko-aktif').textContent = activePoskoCount;
+      document.getElementById('kpi-sisa-kapasitas').textContent = totalSisaKapasitas.toLocaleString('id-ID');
 
       renderRincianChart(sumCat);
       renderRentanDonut(sumCat, totalRentan);
@@ -1120,3 +1172,4 @@
   </script>
 </body>
 </html>
+```[cite: 8]
