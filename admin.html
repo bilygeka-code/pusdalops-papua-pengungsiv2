@@ -61,7 +61,7 @@
             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
             class="w-full h-full object-contain"
           />
-          <svg viewBox="0 0 100 100" class="w-full h-full">
+          <svg viewBox="0 0 100 100" class="hidden w-full h-full">
             <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
             <circle cx="50" cy="50" r="35" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
             <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -126,7 +126,7 @@
             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
             class="w-full h-full object-contain"
           />
-          <svg viewBox="0 0 100 100" class="w-full h-full">
+          <svg viewBox="0 0 100 100" class="hidden w-full h-full">
             <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f97316" stroke-width="4"/>
             <circle cx="50" cy="50" r="35" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
             <polygon points="50,20 77,68 23,68" fill="#f97316" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -183,7 +183,7 @@
         </p>
       </div>
       <div class="glass-panel rounded-xl p-3.5 border-l-4 border-l-amber-500">
-        <p class="text-[11px] font-bold uppercase text-slate-400">Kelompok Rentan & Khusus</p>
+        <p class="text-[11px] font-bold uppercase text-slate-400">Kelompok Rentan (7 Kategori)</p>
         <p class="text-2xl font-extrabold text-white mt-0.5">
           <span id="admin-stat-rentan">0</span> <span class="text-xs font-semibold text-amber-300">Jiwa</span>
         </p>
@@ -634,9 +634,14 @@
       );
     }
 
+    // KELOMPOK RENTAN (7 KATEGORI): Bayi 0-11 Bln, Balita 12-59 Bln, Anak 5-12 Thn, Remaja 13-17 Thn, Bumil & Menyusui, Disabilitas, Lansia +60 Thn
     function calculatePoskoRentanTotal(p) {
       const r = p.rincian || {};
       return (
+        Number(r.bayi0_11 || 0) +
+        Number(r.balita12_59 || 0) +
+        Number(r.anak5_12 || 0) +
+        Number(r.remaja13_17 || 0) +
         Number(r.bumilMenyusui || 0) +
         Number(r.disabilitas || 0) +
         Number(r.lansia60Plus || 0)
@@ -686,8 +691,17 @@
 
     if (syncChannel) {
       syncChannel.onmessage = (event) => {
-        if (event.data && event.data.type === 'DASHBOARD_REQUEST_SYNC') {
+        if (!event.data) return;
+        if (event.data.type === 'DASHBOARD_REQUEST_SYNC') {
           broadcastSync('dashboard_request');
+        } else if (event.data.type === 'POSKO_SYNC' && Array.isArray(event.data.poskoList)) {
+          poskoList = event.data.poskoList.map(normalizePoskoRecord);
+          if (event.data.settings) {
+            systemSettings = { ...DEFAULT_SETTINGS, ...event.data.settings };
+          }
+          loadSettingsAndLogs();
+          applySettingsToUI();
+          renderAdminPanel();
         }
       };
     }
@@ -1176,7 +1190,7 @@ Catatan: Ibu Hamil tidak dihitung dalam jumlah total pengungsi.
 • Total Posko Aktif: ${poskoList.length} Titik Posko
 • Total Pengungsi: ${totalJiwa.toLocaleString('id-ID')} Jiwa
 • Total Kepala Keluarga: ${totalKk.toLocaleString('id-ID')} KK
-• Kelompok Rentan & Khusus: ${totalRentan.toLocaleString('id-ID')} Jiwa
+• Kelompok Rentan (7 Kategori): ${totalRentan.toLocaleString('id-ID')} Jiwa
 
 *RINCIAN PER POSKO:*
 ${lines}
