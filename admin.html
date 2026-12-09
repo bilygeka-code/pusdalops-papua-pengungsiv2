@@ -733,20 +733,21 @@
         const legacy = !saved ? localStorage.getItem(LEGACY_STORAGE_KEY) : null;
         if (saved) {
           const parsed = JSON.parse(saved);
-          poskoList = Array.isArray(parsed)
+          poskoList = Array.isArray(parsed) && parsed.length > 0
             ? parsed.map(normalizePoskoRecord)
-            : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+            : DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
         } else if (legacy) {
           const parsedLegacy = JSON.parse(legacy);
-          poskoList = Array.isArray(parsedLegacy)
+          poskoList = Array.isArray(parsedLegacy) && parsedLegacy.length > 0
             ? parsedLegacy.map(normalizePoskoRecord)
-            : JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+            : DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
         } else {
-          poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+          poskoList = DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
         }
       } catch (e) {
-        poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+        poskoList = DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
       }
     }
 
@@ -758,16 +759,19 @@
         }
         const savedLogs = localStorage.getItem(LOGS_KEY);
         if (savedLogs) {
-          activityLogs = JSON.parse(savedLogs);
+          const parsedLogs = JSON.parse(savedLogs);
+          activityLogs = Array.isArray(parsedLogs) ? parsedLogs : [];
         } else {
           activityLogs = [{
             time: getCurrentWitStamp(),
             officer: systemSettings.officerName,
             action: 'Inisialisasi Panel Admin Pusdalops PB BPBD Provinsi Papua (Ibu Hamil Dikecualikan dari Total)'
           }];
+          localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
         }
       } catch (e) {
         systemSettings = { ...DEFAULT_SETTINGS };
+        activityLogs = [];
       }
     }
 
@@ -1375,7 +1379,7 @@ Data bersifat sementara dan akan diperbarui sesuai perkembangan informasi serta 
       if (!window.confirm('Kembalikan seluruh data posko ke konfigurasi awal BPBD Papua?')) {
         return;
       }
-      poskoList = JSON.parse(JSON.stringify(DEFAULT_POSKO_DATA)).map(normalizePoskoRecord);
+      poskoList = DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
       addActivityLog('Melakukan reset data posko ke konfigurasi default BPBD Papua');
       broadcastSync('reset_default');
       renderAdminPanel();
@@ -1438,3 +1442,9 @@ Data bersifat sementara dan akan diperbarui sesuai perkembangan informasi serta 
   </script>
 </body>
 </html>
+```[cite: 12]
+
+### Langkah Verifikasi
+1. Buka `admin_6.html` di browser, login menggunakan PIN `1234` atau tombol **Masuk Demo**, dan periksa kartu statistik atas menampilkan total jiwa, KK, kelompok rentan, dan kapasitas tersisa yang sesuai dengan posko[cite: 12].
+2. Uji tombol `+1` / `-1` pada kartu posko serta buka modal **Edit Data** untuk mengubah rincian kategori, lalu pastikan nilai total pengungsi, selisih jiwa/KK, pratinjau laporan WA, dan log aktivitas ikut terbarui[cite: 12].
+3. Buka tab **Log Aktivitas**, klik **Bersihkan Log**, lalu uji menutup modal posko menggunakan tombol `Escape` maupun klik pada area gelap di luar modal[cite: 12].
