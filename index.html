@@ -237,9 +237,6 @@
               <span id="kpi-total-terdata-posko" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">1.208</span>
               <span class="text-sm sm:text-base font-bold text-cyan-100">Jiwa</span>
             </div>
-            <p class="text-[11px] font-semibold text-cyan-100/90 mt-1">
-              Input manual per posko
-            </p>
           </div>
           <i class="fa-solid fa-clipboard-user absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
         </div>
@@ -255,7 +252,7 @@
               <span id="kpi-total-jiwa" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">1.208</span>
               <span class="text-sm sm:text-base font-bold text-blue-100">Jiwa</span>
             </div>
-            <p class="text-xs font-bold text-blue-100 mt-1 flex items-center gap-1.5">
+            <p id="kpi-jiwa-delta-wrapper" class="text-xs font-bold text-blue-100 mt-1 flex items-center gap-1.5">
               <span id="kpi-jiwa-delta">+25 Jiwa ditambah</span>
               <i id="kpi-jiwa-delta-icon" class="fa-solid fa-caret-up text-white"></i>
             </p>
@@ -274,7 +271,7 @@
               <span id="kpi-total-kk" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">189</span>
               <span class="text-sm sm:text-base font-bold text-emerald-100">Keluarga</span>
             </div>
-            <p class="text-xs font-bold text-emerald-100 mt-1 flex items-center gap-1.5">
+            <p id="kpi-kk-delta-wrapper" class="text-xs font-bold text-emerald-100 mt-1 flex items-center gap-1.5">
               <span id="kpi-kk-delta">+6 KK ditambah</span>
               <i id="kpi-kk-delta-icon" class="fa-solid fa-caret-up text-white"></i>
             </p>
@@ -363,7 +360,7 @@
             </div>
             <div>
               <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Kelompok Rentan</h2>
-              <p class="text-[11px] text-slate-400">Bayi, Balita, Anak, Remaja, Bumil & Menyusui, Disabilitas, Lansia</p>
+              <p class="text-[11px] text-slate-400">Bayi, Balita, Anak, Remaja, Ibu Hamil, Disabilitas, Lansia</p>
             </div>
           </div>
 
@@ -1098,7 +1095,7 @@
       return Math.max(0, baseNonHamil);
     }
 
-    // KELOMPOK RENTAN (pada Pengungsi Menetap): Bayi 0-11 Bln, Balita 12-59 Bln, Anak 5-12 Thn, Remaja 13-17 Thn, Bumil & Menyusui, Disabilitas, Lansia +60 Thn
+    // KELOMPOK RENTAN (pada Pengungsi Menetap): Bayi 0-11 Bln, Balita 12-59 Bln, Anak 5-12 Thn, Remaja 13-17 Thn, Ibu Hamil, Disabilitas, Lansia +60 Thn
     function calculatePoskoRentanTotal(p) {
       const r = p.rincian || {};
       return (
@@ -1781,19 +1778,15 @@ _Siaga Bencana, Tangguh Bersama_`;
       const num = Number(delta || 0);
       if (num > 0) {
         return {
+          visible: true,
           text: `+${num.toLocaleString('id-ID')} ${unitLabel} ditambah`,
           iconClass: 'fa-solid fa-caret-up text-white'
         };
       }
-      if (num < 0) {
-        return {
-          text: `${num.toLocaleString('id-ID')} ${unitLabel} dikurangi`,
-          iconClass: 'fa-solid fa-caret-down text-white'
-        };
-      }
       return {
-        text: 'Tidak ada penambahan / pengurangan',
-        iconClass: 'fa-solid fa-minus text-white/75'
+        visible: false,
+        text: '',
+        iconClass: 'hidden'
       };
     }
 
@@ -1862,11 +1855,15 @@ _Siaga Bencana, Tangguh Bersama_`;
 
       const jiwaInfo = formatOperatorDelta(deltaJiwa, 'Jiwa');
       document.getElementById('kpi-total-jiwa').textContent = totalJiwa.toLocaleString('id-ID');
+      const jiwaWrapper = document.getElementById('kpi-jiwa-delta-wrapper');
+      if (jiwaWrapper) jiwaWrapper.classList.toggle('hidden', !jiwaInfo.visible);
       document.getElementById('kpi-jiwa-delta').textContent = jiwaInfo.text;
       document.getElementById('kpi-jiwa-delta-icon').className = jiwaInfo.iconClass;
 
       const kkInfo = formatOperatorDelta(deltaKk, 'KK');
       document.getElementById('kpi-total-kk').textContent = totalKk.toLocaleString('id-ID');
+      const kkWrapper = document.getElementById('kpi-kk-delta-wrapper');
+      if (kkWrapper) kkWrapper.classList.toggle('hidden', !kkInfo.visible);
       document.getElementById('kpi-kk-delta').textContent = kkInfo.text;
       document.getElementById('kpi-kk-delta-icon').className = kkInfo.iconClass;
 
@@ -1890,7 +1887,7 @@ _Siaga Bencana, Tangguh Bersama_`;
         { label: 'BALITA (12-59 Bulan)', shortLabel: 'Balita 12-59 Bln', value: sumCat.balita12_59, gradient: 'from-cyan-300 to-sky-500' },
         { label: 'ANAK-ANAK (5-12 Thn)', shortLabel: 'Anak 5-12 Thn', value: sumCat.anak5_12, gradient: 'from-amber-400 to-orange-600' },
         { label: 'REMAJA (13-17 Thn)', shortLabel: 'Remaja 13-17 Thn', value: sumCat.remaja13_17, gradient: 'from-indigo-400 to-blue-700' },
-        { label: 'IBU HAMIL & MENYUSUI (Khusus)', shortLabel: 'Bumil & Menyusui', value: sumCat.bumilMenyusui, gradient: 'from-fuchsia-400 to-pink-600' },
+        { label: 'IBU HAMIL & MENYUSUI (Khusus)', shortLabel: 'Ibu Hamil', value: sumCat.bumilMenyusui, gradient: 'from-fuchsia-400 to-pink-600' },
         { label: 'DISABILITAS (Khusus)', shortLabel: 'Disabilitas', value: sumCat.disabilitas, gradient: 'from-teal-400 to-cyan-700' },
         { label: 'LANSIA (+60 Thn)', shortLabel: 'Lansia +60 Thn', value: sumCat.lansia60Plus, gradient: 'from-lime-400 to-emerald-600' }
       ];
@@ -1937,7 +1934,7 @@ _Siaga Bencana, Tangguh Bersama_`;
         { name: 'Balita 12-59 Bln', value: sumCat.balita12_59, color: '#38bdf8', dot: 'bg-sky-400' },
         { name: 'Anak 5-12 Thn', value: sumCat.anak5_12, color: '#fb923c', dot: 'bg-orange-400' },
         { name: 'Remaja 13-17 Thn', value: sumCat.remaja13_17, color: '#818cf8', dot: 'bg-indigo-400' },
-        { name: 'Bumil & Menyusui', value: sumCat.bumilMenyusui, color: '#ec4899', dot: 'bg-pink-500' },
+        { name: 'Ibu Hamil', value: sumCat.bumilMenyusui, color: '#ec4899', dot: 'bg-pink-500' },
         { name: 'Disabilitas', value: sumCat.disabilitas, color: '#14b8a6', dot: 'bg-teal-400' },
         { name: 'Lansia +60 Thn', value: sumCat.lansia60Plus, color: '#f59e0b', dot: 'bg-amber-500' }
       ];
