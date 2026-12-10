@@ -253,8 +253,7 @@
               <span class="text-sm sm:text-base font-bold text-blue-100">Jiwa</span>
             </div>
             <p id="kpi-jiwa-delta-wrapper" class="text-xs font-bold text-blue-100 mt-1 flex items-center gap-1.5">
-              <span id="kpi-jiwa-delta">+25 Jiwa ditambah</span>
-              <i id="kpi-jiwa-delta-icon" class="fa-solid fa-caret-up text-white"></i>
+              <span id="kpi-jiwa-delta">Termasuk kelompok khusus</span>
             </p>
           </div>
           <i class="fa-solid fa-users absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
@@ -271,10 +270,7 @@
               <span id="kpi-total-kk" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">189</span>
               <span class="text-sm sm:text-base font-bold text-emerald-100">Keluarga</span>
             </div>
-            <p id="kpi-kk-delta-wrapper" class="text-xs font-bold text-emerald-100 mt-1 flex items-center gap-1.5">
-              <span id="kpi-kk-delta">+6 KK ditambah</span>
-              <i id="kpi-kk-delta-icon" class="fa-solid fa-caret-up text-white"></i>
-            </p>
+
           </div>
           <i class="fa-solid fa-house-chimney-user absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
         </div>
@@ -360,7 +356,7 @@
             </div>
             <div>
               <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Kelompok Rentan</h2>
-              <p class="text-[11px] text-slate-400">Bayi, Balita, Ibu Hamil, Disabilitas, Lansia</p>
+              <p class="text-[11px] text-slate-400">Bayi, Balita, Ibu Hamil (Khusus), Disabilitas (Khusus), Lansia +60 Thn (Khusus)</p>
             </div>
           </div>
 
@@ -448,6 +444,9 @@
             <tbody id="posko-table-body" class="divide-y divide-blue-400/15 text-xs sm:text-[13px] text-slate-100">
               <!-- Baris diisi dinamis oleh JS -->
             </tbody>
+            <tfoot id="posko-table-foot" class="bg-[#091c40]/95 border-t-2 border-blue-400/35 text-xs sm:text-[13px] font-bold">
+              <!-- Ringkasan total per wilayah diisi dinamis oleh JS -->
+            </tfoot>
           </table>
         </div>
 
@@ -891,7 +890,7 @@
               <input type="number" id="form-disabilitas" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-teal-400/40 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
             <div>
-              <label for="form-lansia-60" class="block text-[11px] text-slate-200 font-semibold mb-1">LANSIA (+60 Thn)</label>
+              <label for="form-lansia-60" class="block text-[11px] text-slate-200 font-semibold mb-1">LANSIA (+60 Thn) (Khusus)</label>
               <input type="number" id="form-lansia-60" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
@@ -1852,19 +1851,11 @@ _Siaga Bencana, Tangguh Bersama_`;
 
       document.getElementById('kpi-total-terdata-posko').textContent = totalTerdataPosko.toLocaleString('id-ID');
 
-      const jiwaInfo = formatOperatorDelta(deltaJiwa, 'Jiwa');
       document.getElementById('kpi-total-jiwa').textContent = totalJiwa.toLocaleString('id-ID');
-      const jiwaWrapper = document.getElementById('kpi-jiwa-delta-wrapper');
-      if (jiwaWrapper) jiwaWrapper.classList.toggle('hidden', !jiwaInfo.visible);
-      document.getElementById('kpi-jiwa-delta').textContent = jiwaInfo.text;
-      document.getElementById('kpi-jiwa-delta-icon').className = jiwaInfo.iconClass;
+      const jiwaDeltaEl = document.getElementById('kpi-jiwa-delta');
+      if (jiwaDeltaEl) jiwaDeltaEl.textContent = 'Termasuk kelompok khusus';
 
-      const kkInfo = formatOperatorDelta(deltaKk, 'KK');
       document.getElementById('kpi-total-kk').textContent = totalKk.toLocaleString('id-ID');
-      const kkWrapper = document.getElementById('kpi-kk-delta-wrapper');
-      if (kkWrapper) kkWrapper.classList.toggle('hidden', !kkInfo.visible);
-      document.getElementById('kpi-kk-delta').textContent = kkInfo.text;
-      document.getElementById('kpi-kk-delta-icon').className = kkInfo.iconClass;
 
       document.getElementById('kpi-total-rentan').textContent = totalRentan.toLocaleString('id-ID');
       const pctRentan = totalJiwa > 0 ? ((totalRentan / totalJiwa) * 100).toFixed(2).replace('.', ',') : '0,00';
@@ -1886,9 +1877,9 @@ _Siaga Bencana, Tangguh Bersama_`;
         { label: 'BALITA (12-59 Bulan)', shortLabel: 'Balita 12-59 Bln', value: sumCat.balita12_59, gradient: 'from-cyan-300 to-sky-500' },
         { label: 'ANAK-ANAK (5-12 Thn)', shortLabel: 'Anak 5-12 Thn', value: sumCat.anak5_12, gradient: 'from-amber-400 to-orange-600' },
         { label: 'REMAJA (13-17 Thn)', shortLabel: 'Remaja 13-17 Thn', value: sumCat.remaja13_17, gradient: 'from-indigo-400 to-blue-700' },
-        { label: 'IBU HAMIL & MENYUSUI (Khusus)', shortLabel: 'Ibu Hamil', value: sumCat.bumilMenyusui, gradient: 'from-fuchsia-400 to-pink-600' },
-        { label: 'DISABILITAS (Khusus)', shortLabel: 'Disabilitas', value: sumCat.disabilitas, gradient: 'from-teal-400 to-cyan-700' },
-        { label: 'LANSIA (+60 Thn)', shortLabel: 'Lansia +60 Thn', value: sumCat.lansia60Plus, gradient: 'from-lime-400 to-emerald-600' }
+        { label: 'IBU HAMIL & MENYUSUI (Khusus)', shortLabel: 'Ibu Hamil (Khusus)', value: sumCat.bumilMenyusui, gradient: 'from-fuchsia-400 to-pink-600' },
+        { label: 'DISABILITAS (Khusus)', shortLabel: 'Disabilitas (Khusus)', value: sumCat.disabilitas, gradient: 'from-teal-400 to-cyan-700' },
+        { label: 'LANSIA (+60 Thn) (Khusus)', shortLabel: 'Lansia +60 Thn (Khusus)', value: sumCat.lansia60Plus, gradient: 'from-lime-400 to-emerald-600' }
       ];
 
       const maxVal = Math.max(...items.map(i => i.value), 100);
@@ -1931,9 +1922,9 @@ _Siaga Bencana, Tangguh Bersama_`;
       const categories = [
         { name: 'Bayi 0-11 Bln', value: sumCat.bayi0_11, color: '#34d399', dot: 'bg-emerald-400' },
         { name: 'Balita 12-59 Bln', value: sumCat.balita12_59, color: '#38bdf8', dot: 'bg-sky-400' },
-        { name: 'Ibu Hamil', value: sumCat.bumilMenyusui, color: '#ec4899', dot: 'bg-pink-500' },
-        { name: 'Disabilitas', value: sumCat.disabilitas, color: '#14b8a6', dot: 'bg-teal-400' },
-        { name: 'Lansia +60 Thn', value: sumCat.lansia60Plus, color: '#f59e0b', dot: 'bg-amber-500' }
+        { name: 'Ibu Hamil (Khusus)', value: sumCat.bumilMenyusui, color: '#ec4899', dot: 'bg-pink-500' },
+        { name: 'Disabilitas (Khusus)', value: sumCat.disabilitas, color: '#14b8a6', dot: 'bg-teal-400' },
+        { name: 'Lansia +60 Thn (Khusus)', value: sumCat.lansia60Plus, color: '#f59e0b', dot: 'bg-amber-500' }
       ];
 
       const radius = 56;
@@ -2061,6 +2052,60 @@ _Siaga Bencana, Tangguh Bersama_`;
       document.getElementById('btn-prev-page').disabled = currentPage <= 1;
       document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
       document.getElementById('btn-last-page').disabled = currentPage >= totalPages;
+
+      renderTableWilayahSummary(filtered, wilayahFilter);
+    }
+
+    function renderTableWilayahSummary(filteredList, wilayahFilter) {
+      const tfoot = document.getElementById('posko-table-foot');
+      if (!tfoot) return;
+
+      const summaryTargets = [
+        { wilayah: 'Kota Jayapura', label: 'Total Pengungsi Posko Kota Jayapura', badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40' },
+        { wilayah: 'Kab. Jayapura', label: 'Total Pengungsi Posko Kab. Jayapura', badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40' }
+      ];
+
+      const rowsToRender = summaryTargets.filter(t => wilayahFilter === 'ALL' || wilayahFilter === t.wilayah);
+
+      if (rowsToRender.length === 0) {
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      tfoot.innerHTML = rowsToRender.map(target => {
+        const subset = filteredList.filter(p => p.wilayah === target.wilayah);
+        let sumTerdata = 0;
+        let sumMenetap = 0;
+        let sumKk = 0;
+        let sumRentan = 0;
+
+        subset.forEach(p => {
+          sumTerdata += calculatePoskoTerdataPosko(p);
+          sumMenetap += calculatePoskoTotalJiwa(p);
+          sumKk += Number(p.kk || 0);
+          sumRentan += calculatePoskoRentanTotal(p);
+        });
+
+        return `
+          <tr class="border-t border-blue-400/25 bg-[#0a214a]/90 hover:bg-[#0d2859] transition-colors">
+            <td colspan="2" class="py-3 px-4 text-left text-white">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-calculator text-amber-400 text-xs"></i>
+                <span>${target.label}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${target.badgeClass}">${subset.length} Posko</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-slate-300 font-semibold">${target.wilayah}</td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-cyan-300">${sumTerdata.toLocaleString('id-ID')}</td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-sky-300">${sumMenetap.toLocaleString('id-ID')}</td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-emerald-300">${sumKk.toLocaleString('id-ID')}</td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-amber-300">${sumRentan.toLocaleString('id-ID')}</td>
+            <td colspan="3" class="py-3 px-4 text-right text-[11px] font-medium text-slate-400">
+              Rekapitulasi Wilayah ${target.wilayah}
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function toggleRowSelection(poskoId) {
@@ -2287,7 +2332,7 @@ _Siaga Bencana, Tangguh Bersama_`;
         'REMAJA (13-17 Thn)',
         'IBU HAMIL & MENYUSUI (Khusus)',
         'DISABILITAS (Khusus)',
-        'LANSIA (+60 Thn)',
+        'LANSIA (+60 Thn) (Khusus)',
         'Koordinator',
         'Update Terakhir'
       ];
