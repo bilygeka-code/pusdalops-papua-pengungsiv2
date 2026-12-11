@@ -312,7 +312,7 @@
               </div>
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Rincian Pengungsi Menetap per Kategori</h2>
-                <p class="text-xs text-slate-300/80 mt-0.5">Rincian kategori hanya dihitung pada Pengungsi Menetap • Ibu Hamil tidak dihitung dalam jumlah Pengungsi Menetap</p>
+                <p class="text-xs text-slate-300/80 mt-0.5">Total di atas otomatis menghitung L + P • Ibu Hamil tidak dihitung dalam jumlah Pengungsi Menetap</p>
               </div>
             </div>
           </div>
@@ -332,7 +332,7 @@
           </div>
 
           <div id="rincian-labels" class="grid grid-cols-3 sm:grid-cols-9 gap-1.5 sm:gap-2 pl-10 pr-1 pt-2 text-center text-[10px] font-semibold text-slate-200 leading-tight">
-            <!-- Label kategori diisi dinamis oleh JS -->
+            <!-- Label kategori & rincian L/P diisi dinamis oleh JS -->
           </div>
         </div>
 
@@ -542,13 +542,25 @@
         rincian: {
           laki18_59: 265,
           perempuan18_59: 278,
+          bayi0_11L: 19,
+          bayi0_11P: 19,
           bayi0_11: 38,
+          balita12_59L: 8,
+          balita12_59P: 8,
           balita12_59: 16,
+          anak5_12L: 56,
+          anak5_12P: 56,
           anak5_12: 112,
+          remaja13_17L: 48,
+          remaja13_17P: 48,
           remaja13_17: 96,
           bumilMenyusui: 44,
           ibuHamilOnly: 14,
+          disabilitasL: 4,
+          disabilitasP: 4,
           disabilitas: 8,
+          lansia60PlusL: 15,
+          lansia60PlusP: 15,
           lansia60Plus: 30
         }
       },
@@ -569,13 +581,25 @@
         rincian: {
           laki18_59: 48,
           perempuan18_59: 52,
+          bayi0_11L: 4,
+          bayi0_11P: 3,
           bayi0_11: 7,
+          balita12_59L: 3,
+          balita12_59P: 2,
           balita12_59: 5,
+          anak5_12L: 9,
+          anak5_12P: 9,
           anak5_12: 18,
+          remaja13_17L: 7,
+          remaja13_17P: 7,
           remaja13_17: 14,
           bumilMenyusui: 11,
           ibuHamilOnly: 4,
+          disabilitasL: 2,
+          disabilitasP: 1,
           disabilitas: 3,
+          lansia60PlusL: 5,
+          lansia60PlusP: 6,
           lansia60Plus: 11
         }
       },
@@ -596,13 +620,25 @@
         rincian: {
           laki18_59: 64,
           perempuan18_59: 68,
+          bayi0_11L: 5,
+          bayi0_11P: 4,
           bayi0_11: 9,
+          balita12_59L: 4,
+          balita12_59P: 4,
           balita12_59: 8,
+          anak5_12L: 12,
+          anak5_12P: 12,
           anak5_12: 24,
+          remaja13_17L: 9,
+          remaja13_17P: 9,
           remaja13_17: 18,
           bumilMenyusui: 15,
           ibuHamilOnly: 6,
+          disabilitasL: 3,
+          disabilitasP: 3,
           disabilitas: 6,
+          lansia60PlusL: 8,
+          lansia60PlusP: 9,
           lansia60Plus: 17
         }
       }
@@ -622,19 +658,43 @@
     const fbDb = fbApp.database();
     const dbRef = fbDb.ref(DB_ROOT_PATH);
 
+    function splitGenderPair(r, baseKey, legacyFallback = 0) {
+      const hasNewKeys = (r[`${baseKey}L`] !== undefined) || (r[`${baseKey}P`] !== undefined);
+      if (hasNewKeys) {
+        return {
+          L: Math.max(0, Number(r[`${baseKey}L`] || 0)),
+          P: Math.max(0, Number(r[`${baseKey}P`] || 0))
+        };
+      }
+      const singleVal = Math.max(0, Number(r[baseKey] ?? legacyFallback ?? 0));
+      const lVal = Math.ceil(singleVal / 2);
+      return { L: lVal, P: singleVal - lVal };
+    }
+
     function normalizePoskoRecord(raw) {
       const r = raw.rincian || {};
       const bumilMenyusui = Number(r.bumilMenyusui ?? ((raw.rentan?.ibuHamil || 0) + (raw.rentan?.menyusui || 0)));
       const rawIbuHamil = Number(r.ibuHamilOnly ?? raw.rentan?.ibuHamil ?? 0);
       const ibuHamilOnly = Math.min(Math.max(0, rawIbuHamil), Math.max(0, bumilMenyusui));
+
+      const bayiPair = splitGenderPair(r, 'bayi0_11', raw.demografi?.bayi ?? 0);
+      const balitaPair = splitGenderPair(r, 'balita12_59', raw.demografi?.balita ?? 0);
+      const anakPair = splitGenderPair(r, 'anak5_12', raw.demografi?.anak ?? 0);
+      const remajaPair = splitGenderPair(r, 'remaja13_17', 0);
+      const disabilitasPair = splitGenderPair(r, 'disabilitas', raw.rentan?.disabilitas ?? 0);
+      const lansiaPair = splitGenderPair(r, 'lansia60Plus', raw.demografi?.lansia ?? 0);
+
+      const laki18_59 = Number(r.laki18_59 ?? raw.demografi?.laki ?? 0);
+      const perempuan18_59 = Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0);
+      const bayi0_11 = bayiPair.L + bayiPair.P;
+      const balita12_59 = balitaPair.L + balitaPair.P;
+      const anak5_12 = anakPair.L + anakPair.P;
+      const remaja13_17 = remajaPair.L + remajaPair.P;
+      const disabilitas = disabilitasPair.L + disabilitasPair.P;
+      const lansia60Plus = lansiaPair.L + lansiaPair.P;
+
       const fallbackMenetap =
-        Number(r.laki18_59 ?? raw.demografi?.laki ?? 0) +
-        Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0) +
-        Number(r.bayi0_11 ?? raw.demografi?.bayi ?? 0) +
-        Number(r.balita12_59 ?? raw.demografi?.balita ?? 0) +
-        Number(r.anak5_12 ?? raw.demografi?.anak ?? 0) +
-        Number(r.remaja13_17 ?? 0) +
-        Number(r.lansia60Plus ?? raw.demografi?.lansia ?? 0);
+        laki18_59 + perempuan18_59 + bayi0_11 + balita12_59 + anak5_12 + remaja13_17 + lansia60Plus;
 
       const rawTerdataPosko = raw.totalTerdataPosko ?? raw.totalPosko ?? raw.jiwa;
       const totalTerdataPosko = rawTerdataPosko !== undefined && rawTerdataPosko !== null && rawTerdataPosko !== ''
@@ -643,20 +703,33 @@
 
       return {
         ...raw,
+        status: raw.status || 'Aktif',
         totalTerdataPosko,
         deltaJiwa: Number(raw.deltaJiwa ?? 0),
         deltaKk: Number(raw.deltaKk ?? 0),
         rincian: {
-          laki18_59: Number(r.laki18_59 ?? raw.demografi?.laki ?? 0),
-          perempuan18_59: Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0),
-          bayi0_11: Number(r.bayi0_11 ?? raw.demografi?.bayi ?? 0),
-          balita12_59: Number(r.balita12_59 ?? raw.demografi?.balita ?? 0),
-          anak5_12: Number(r.anak5_12 ?? raw.demografi?.anak ?? 0),
-          remaja13_17: Number(r.remaja13_17 ?? 0),
+          laki18_59,
+          perempuan18_59,
+          bayi0_11L: bayiPair.L,
+          bayi0_11P: bayiPair.P,
+          bayi0_11,
+          balita12_59L: balitaPair.L,
+          balita12_59P: balitaPair.P,
+          balita12_59,
+          anak5_12L: anakPair.L,
+          anak5_12P: anakPair.P,
+          anak5_12,
+          remaja13_17L: remajaPair.L,
+          remaja13_17P: remajaPair.P,
+          remaja13_17,
           bumilMenyusui,
           ibuHamilOnly,
-          disabilitas: Number(r.disabilitas ?? raw.rentan?.disabilitas ?? 0),
-          lansia60Plus: Number(r.lansia60Plus ?? raw.demografi?.lansia ?? 0)
+          disabilitasL: disabilitasPair.L,
+          disabilitasP: disabilitasPair.P,
+          disabilitas,
+          lansia60PlusL: lansiaPair.L,
+          lansia60PlusP: lansiaPair.P,
+          lansia60Plus
         }
       };
     }
@@ -667,25 +740,37 @@
 
     function calculatePoskoTotalJiwa(p) {
       const r = p.rincian || {};
-      const baseNonHamil =
+      const bayi = Number(r.bayi0_11L || 0) + Number(r.bayi0_11P || 0);
+      const balita = Number(r.balita12_59L || 0) + Number(r.balita12_59P || 0);
+      const anak = Number(r.anak5_12L || 0) + Number(r.anak5_12P || 0);
+      const remaja = Number(r.remaja13_17L || 0) + Number(r.remaja13_17P || 0);
+      const lansia = Number(r.lansia60PlusL || 0) + Number(r.lansia60PlusP || 0);
+
+      return Math.max(
+        0,
         Number(r.laki18_59 || 0) +
         Number(r.perempuan18_59 || 0) +
-        Number(r.bayi0_11 || 0) +
-        Number(r.balita12_59 || 0) +
-        Number(r.anak5_12 || 0) +
-        Number(r.remaja13_17 || 0) +
-        Number(r.lansia60Plus || 0);
-      return Math.max(0, baseNonHamil);
+        bayi +
+        balita +
+        anak +
+        remaja +
+        lansia
+      );
     }
 
     function calculatePoskoRentanTotal(p) {
       const r = p.rincian || {};
+      const bayi = Number(r.bayi0_11L || 0) + Number(r.bayi0_11P || 0);
+      const balita = Number(r.balita12_59L || 0) + Number(r.balita12_59P || 0);
+      const disabilitas = Number(r.disabilitasL || 0) + Number(r.disabilitasP || 0);
+      const lansia = Number(r.lansia60PlusL || 0) + Number(r.lansia60PlusP || 0);
+
       return (
-        Number(r.bayi0_11 || 0) +
-        Number(r.balita12_59 || 0) +
+        bayi +
+        balita +
         Number(r.bumilMenyusui || 0) +
-        Number(r.disabilitas || 0) +
-        Number(r.lansia60Plus || 0)
+        disabilitas +
+        lansia
       );
     }
 
@@ -730,6 +815,10 @@
           latestCloudStamp = String(cloudVal.updatedAt);
         }
 
+        if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
+          activeScope = 'ALL';
+        }
+
         countdownSeconds = systemSettings.refreshInterval || 300;
         updateCountdownDisplay();
         applySettingsToUI();
@@ -763,6 +852,9 @@
       if (event.key === STORAGE_KEY || event.key === SETTINGS_KEY) {
         loadDataFromStorage();
         loadSettingsFromStorage();
+        if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
+          activeScope = 'ALL';
+        }
         applySettingsToUI();
         updateAllVisuals();
       }
@@ -777,6 +869,9 @@
           }
           if (event.data.updatedAt) {
             latestCloudStamp = String(event.data.updatedAt);
+          }
+          if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
+            activeScope = 'ALL';
           }
           applySettingsToUI();
           updateAllVisuals();
@@ -966,12 +1061,24 @@
       const sumCat = {
         laki18_59: 0,
         perempuan18_59: 0,
+        bayi0_11L: 0,
+        bayi0_11P: 0,
         bayi0_11: 0,
+        balita12_59L: 0,
+        balita12_59P: 0,
         balita12_59: 0,
+        anak5_12L: 0,
+        anak5_12P: 0,
         anak5_12: 0,
+        remaja13_17L: 0,
+        remaja13_17P: 0,
         remaja13_17: 0,
         bumilMenyusui: 0,
+        disabilitasL: 0,
+        disabilitasP: 0,
         disabilitas: 0,
+        lansia60PlusL: 0,
+        lansia60PlusP: 0,
         lansia60Plus: 0
       };
 
@@ -982,21 +1089,52 @@
         totalKk += Number(p.kk || 0);
         totalRentan += calculatePoskoRentanTotal(p);
 
+        const bayiL = Number(r.bayi0_11L || 0);
+        const bayiP = Number(r.bayi0_11P || 0);
+        const balitaL = Number(r.balita12_59L || 0);
+        const balitaP = Number(r.balita12_59P || 0);
+        const anakL = Number(r.anak5_12L || 0);
+        const anakP = Number(r.anak5_12P || 0);
+        const remajaL = Number(r.remaja13_17L || 0);
+        const remajaP = Number(r.remaja13_17P || 0);
+        const disL = Number(r.disabilitasL || 0);
+        const disP = Number(r.disabilitasP || 0);
+        const lansiaL = Number(r.lansia60PlusL || 0);
+        const lansiaP = Number(r.lansia60PlusP || 0);
+
         sumCat.laki18_59 += Number(r.laki18_59 || 0);
         sumCat.perempuan18_59 += Number(r.perempuan18_59 || 0);
-        sumCat.bayi0_11 += Number(r.bayi0_11 || 0);
-        sumCat.balita12_59 += Number(r.balita12_59 || 0);
-        sumCat.anak5_12 += Number(r.anak5_12 || 0);
-        sumCat.remaja13_17 += Number(r.remaja13_17 || 0);
+        sumCat.bayi0_11L += bayiL;
+        sumCat.bayi0_11P += bayiP;
+        sumCat.bayi0_11 += bayiL + bayiP;
+
+        sumCat.balita12_59L += balitaL;
+        sumCat.balita12_59P += balitaP;
+        sumCat.balita12_59 += balitaL + balitaP;
+
+        sumCat.anak5_12L += anakL;
+        sumCat.anak5_12P += anakP;
+        sumCat.anak5_12 += anakL + anakP;
+
+        sumCat.remaja13_17L += remajaL;
+        sumCat.remaja13_17P += remajaP;
+        sumCat.remaja13_17 += remajaL + remajaP;
+
         sumCat.bumilMenyusui += Number(r.bumilMenyusui || 0);
-        sumCat.disabilitas += Number(r.disabilitas || 0);
-        sumCat.lansia60Plus += Number(r.lansia60Plus || 0);
+
+        sumCat.disabilitasL += disL;
+        sumCat.disabilitasP += disP;
+        sumCat.disabilitas += disL + disP;
+
+        sumCat.lansia60PlusL += lansiaL;
+        sumCat.lansia60PlusP += lansiaP;
+        sumCat.lansia60Plus += lansiaL + lansiaP;
       });
 
       document.getElementById('kpi-total-terdata-posko').textContent = totalTerdataPosko.toLocaleString('id-ID');
       document.getElementById('kpi-total-jiwa').textContent = totalJiwa.toLocaleString('id-ID');
       const jiwaDeltaEl = document.getElementById('kpi-jiwa-delta');
-      if (jiwaDeltaEl) jiwaDeltaEl.textContent = 'Termasuk kelompok khusus';
+      if (jiwaDeltaEl) jiwaDeltaEl.textContent = 'Termasuk kelompok khusus (L + P)';
 
       document.getElementById('kpi-total-kk').textContent = totalKk.toLocaleString('id-ID');
       document.getElementById('kpi-total-rentan').textContent = totalRentan.toLocaleString('id-ID');
@@ -1013,15 +1151,69 @@
 
     function renderRincianChart(sumCat) {
       const items = [
-        { label: 'LAKI-LAKI (18-59 Thn)', shortLabel: 'Laki 18-59', value: sumCat.laki18_59, gradient: 'from-sky-400 to-blue-600' },
-        { label: 'PEREMPUAN (18-59 Thn)', shortLabel: 'Pr 18-59', value: sumCat.perempuan18_59, gradient: 'from-pink-400 to-rose-600' },
-        { label: 'BAYI (0-11 Bulan)', shortLabel: 'Bayi 0-11 Bln', value: sumCat.bayi0_11, gradient: 'from-teal-300 to-emerald-500' },
-        { label: 'BALITA (12-59 Bulan)', shortLabel: 'Balita 12-59 Bln', value: sumCat.balita12_59, gradient: 'from-cyan-300 to-sky-500' },
-        { label: 'ANAK-ANAK (5-12 Thn)', shortLabel: 'Anak 5-12 Thn', value: sumCat.anak5_12, gradient: 'from-amber-400 to-orange-600' },
-        { label: 'REMAJA (13-17 Thn)', shortLabel: 'Remaja 13-17 Thn', value: sumCat.remaja13_17, gradient: 'from-indigo-400 to-blue-700' },
-        { label: 'IBU HAMIL & MENYUSUI (Khusus)', shortLabel: 'Ibu Hamil (Khusus)', value: sumCat.bumilMenyusui, gradient: 'from-fuchsia-400 to-pink-600' },
-        { label: 'DISABILITAS (Khusus)', shortLabel: 'Disabilitas (Khusus)', value: sumCat.disabilitas, gradient: 'from-teal-400 to-cyan-700' },
-        { label: 'LANSIA (+60 Thn) (Khusus)', shortLabel: 'Lansia +60 Thn (Khusus)', value: sumCat.lansia60Plus, gradient: 'from-lime-400 to-emerald-600' }
+        {
+          label: 'LAKI-LAKI (18-59 Thn)',
+          shortLabel: 'Laki 18-59',
+          value: sumCat.laki18_59,
+          gradient: 'from-sky-400 to-blue-600',
+          genderBreakdown: null
+        },
+        {
+          label: 'PEREMPUAN (18-59 Thn)',
+          shortLabel: 'Pr 18-59',
+          value: sumCat.perempuan18_59,
+          gradient: 'from-pink-400 to-rose-600',
+          genderBreakdown: null
+        },
+        {
+          label: 'BAYI (0-11 Bulan)',
+          shortLabel: 'Bayi 0-11 Bln',
+          value: sumCat.bayi0_11L + sumCat.bayi0_11P,
+          gradient: 'from-teal-300 to-emerald-500',
+          genderBreakdown: { L: sumCat.bayi0_11L, P: sumCat.bayi0_11P }
+        },
+        {
+          label: 'BALITA (12-59 Bulan)',
+          shortLabel: 'Balita 12-59 Bln',
+          value: sumCat.balita12_59L + sumCat.balita12_59P,
+          gradient: 'from-cyan-300 to-sky-500',
+          genderBreakdown: { L: sumCat.balita12_59L, P: sumCat.balita12_59P }
+        },
+        {
+          label: 'ANAK-ANAK (5-12 Thn)',
+          shortLabel: 'Anak 5-12 Thn',
+          value: sumCat.anak5_12L + sumCat.anak5_12P,
+          gradient: 'from-amber-400 to-orange-600',
+          genderBreakdown: { L: sumCat.anak5_12L, P: sumCat.anak5_12P }
+        },
+        {
+          label: 'REMAJA (13-17 Thn)',
+          shortLabel: 'Remaja 13-17 Thn',
+          value: sumCat.remaja13_17L + sumCat.remaja13_17P,
+          gradient: 'from-indigo-400 to-blue-700',
+          genderBreakdown: { L: sumCat.remaja13_17L, P: sumCat.remaja13_17P }
+        },
+        {
+          label: 'IBU HAMIL & MENYUSUI (Khusus)',
+          shortLabel: 'Ibu Hamil (Khusus)',
+          value: sumCat.bumilMenyusui,
+          gradient: 'from-fuchsia-400 to-pink-600',
+          genderBreakdown: null
+        },
+        {
+          label: 'DISABILITAS (Khusus)',
+          shortLabel: 'Disabilitas (Khusus)',
+          value: sumCat.disabilitasL + sumCat.disabilitasP,
+          gradient: 'from-teal-400 to-cyan-700',
+          genderBreakdown: { L: sumCat.disabilitasL, P: sumCat.disabilitasP }
+        },
+        {
+          label: 'LANSIA +60 Thn (Khusus)',
+          shortLabel: 'Lansia +60 Thn (Khusus)',
+          value: sumCat.lansia60PlusL + sumCat.lansia60PlusP,
+          gradient: 'from-lime-400 to-emerald-600',
+          genderBreakdown: { L: sumCat.lansia60PlusL, P: sumCat.lansia60PlusP }
+        }
       ];
 
       const maxVal = Math.max(...items.map(i => i.value), 100);
@@ -1035,16 +1227,19 @@
       const barsEl = document.getElementById('rincian-bars');
       barsEl.innerHTML = items.map(item => {
         const heightPct = Math.max((item.value / yMax) * 100, 3);
+        const extraTitle = item.genderBreakdown
+          ? ` (L : ${item.genderBreakdown.L}, P : ${item.genderBreakdown.P})`
+          : '';
         return `
           <div class="h-full flex flex-col items-center justify-end group">
             <div class="text-center mb-1 transition-transform group-hover:-translate-y-0.5">
-              <span class="block text-xs sm:text-sm font-extrabold text-white leading-none">${item.value}</span>
+              <span class="block text-xs sm:text-sm font-extrabold text-white leading-none">${item.value.toLocaleString('id-ID')}</span>
               <span class="block text-[10px] font-medium text-slate-300">Jiwa</span>
             </div>
             <div
               style="height: ${heightPct}%"
               class="bar-fill w-full max-w-[38px] rounded-t-lg bg-gradient-to-b ${item.gradient} shadow-lg relative overflow-hidden border-t border-white/40"
-              title="${item.label}: ${item.value} Jiwa"
+              title="${item.label}: ${item.value} Jiwa${extraTitle}"
             >
               <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition"></div>
             </div>
@@ -1053,20 +1248,33 @@
       }).join('');
 
       const labelsEl = document.getElementById('rincian-labels');
-      labelsEl.innerHTML = items.map(item => `
-        <span title="${item.label}" class="line-clamp-2">${item.shortLabel}</span>
-      `).join('');
+      labelsEl.innerHTML = items.map(item => {
+        const lpHtml = item.genderBreakdown
+          ? `
+            <div class="mt-1 pt-0.5 border-t border-blue-400/20 font-mono text-[9.5px] leading-snug">
+              <div class="text-sky-300 font-bold">L : ${item.genderBreakdown.L.toLocaleString('id-ID')}</div>
+              <div class="text-pink-300 font-bold">P : ${item.genderBreakdown.P.toLocaleString('id-ID')}</div>
+            </div>
+          `
+          : '';
+        return `
+          <div title="${item.label}" class="flex flex-col items-center justify-start">
+            <span class="line-clamp-2 font-bold text-slate-100">${item.shortLabel}</span>
+            ${lpHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderRentanDonut(sumCat, total) {
       document.getElementById('donut-center-total').textContent = total.toLocaleString('id-ID');
 
       const categories = [
-        { name: 'Bayi 0-11 Bln', value: sumCat.bayi0_11, color: '#34d399', dot: 'bg-emerald-400' },
-        { name: 'Balita 12-59 Bln', value: sumCat.balita12_59, color: '#38bdf8', dot: 'bg-sky-400' },
+        { name: 'Bayi 0-11 Bln', value: sumCat.bayi0_11L + sumCat.bayi0_11P, color: '#34d399', dot: 'bg-emerald-400' },
+        { name: 'Balita 12-59 Bln', value: sumCat.balita12_59L + sumCat.balita12_59P, color: '#38bdf8', dot: 'bg-sky-400' },
         { name: 'Ibu Hamil (Khusus)', value: sumCat.bumilMenyusui, color: '#ec4899', dot: 'bg-pink-500' },
-        { name: 'Disabilitas (Khusus)', value: sumCat.disabilitas, color: '#14b8a6', dot: 'bg-teal-400' },
-        { name: 'Lansia +60 Thn (Khusus)', value: sumCat.lansia60Plus, color: '#f59e0b', dot: 'bg-amber-500' }
+        { name: 'Disabilitas (Khusus)', value: sumCat.disabilitasL + sumCat.disabilitasP, color: '#14b8a6', dot: 'bg-teal-400' },
+        { name: 'Lansia +60 Thn (Khusus)', value: sumCat.lansia60PlusL + sumCat.lansia60PlusP, color: '#f59e0b', dot: 'bg-amber-500' }
       ];
 
       const radius = 56;
@@ -1106,7 +1314,7 @@
             <span class="w-2.5 h-2.5 rounded-full ${cat.dot} mt-1 flex-shrink-0 shadow-sm"></span>
             <div class="leading-tight">
               <p class="font-bold text-slate-100 text-[11px]">${cat.name}</p>
-              <p class="text-[10px] text-slate-300 font-medium">${cat.value} Jiwa <span class="text-slate-400">(${pct}%)</span></p>
+              <p class="text-[10px] text-slate-300 font-medium">${cat.value.toLocaleString('id-ID')} Jiwa <span class="text-slate-400">(${pct}%)</span></p>
             </div>
           </div>
         `;
