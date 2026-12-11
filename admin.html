@@ -644,14 +644,14 @@
     let isRemoteUpdating = false;
     let hasAttachedDbListener = false;
 
-    function escapeHtml(val) {
-      return String(val ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
-    }
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
     function calculatePoskoTerdataPosko(p) {
       return Math.max(0, Number(p.totalTerdataPosko || 0));
