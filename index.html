@@ -242,7 +242,7 @@
               <span class="text-sm sm:text-base font-bold text-blue-100">Jiwa</span>
             </div>
             <p id="kpi-jiwa-delta-wrapper" class="text-xs font-bold text-blue-100 mt-1 flex items-center gap-1.5">
-              <span id="kpi-jiwa-delta">Termasuk kelompok khusus</span>
+              <span id="kpi-jiwa-delta">Termasuk kelompok khusus (L + P)</span>
             </p>
           </div>
           <i class="fa-solid fa-users absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
@@ -421,9 +421,10 @@
                 <th class="py-3 px-4">Posko Pengungsian</th>
                 <th class="py-3 px-4">Wilayah</th>
                 <th class="py-3 px-4 text-right">Total Pengungsi Terdata di Posko</th>
-                <th class="py-3 px-4 text-right">Pengungsi Menetap</th>
+                <th class="py-3 px-4 text-right">Total Pengungsi Menetap</th>
                 <th class="py-3 px-4 text-right">KK</th>
-                <th class="py-3 px-4 text-right">Kelompok Rentan</th>
+                <th class="py-3 px-4 text-right">Total Kelompok Rentan</th>
+                <th class="py-3 px-4 text-right">Total Pengungsi Keluar Posko</th>
                 <th class="py-3 px-4">Koordinator</th>
                 <th class="py-3 px-4 text-center">Status</th>
                 <th class="py-3 px-4">Update Terakhir</th>
@@ -532,6 +533,7 @@
         isNew: false,
         wilayah: 'Kota Jayapura',
         totalTerdataPosko: 865,
+        totalKeluarPosko: 0,
         kk: 114,
         kapasitasTersisa: 150,
         koordinator: 'Bpk. Andi Pratama',
@@ -571,6 +573,7 @@
         isNew: false,
         wilayah: 'Kota Jayapura',
         totalTerdataPosko: 150,
+        totalKeluarPosko: 0,
         kk: 30,
         kapasitasTersisa: 100,
         koordinator: 'Ibu Siti Aminah',
@@ -610,6 +613,7 @@
         isNew: false,
         wilayah: 'Kab. Jayapura',
         totalTerdataPosko: 204,
+        totalKeluarPosko: 0,
         kk: 45,
         kapasitasTersisa: 180,
         koordinator: 'Bpk. Markus W.',
@@ -701,10 +705,14 @@
         ? Math.max(0, Number(rawTerdataPosko) || 0)
         : Math.max(0, fallbackMenetap);
 
+      const rawKeluarPosko = raw.totalKeluarPosko ?? raw.keluarPosko ?? raw.pengungsiKeluar ?? 0;
+      const totalKeluarPosko = Math.max(0, Number(rawKeluarPosko) || 0);
+
       return {
         ...raw,
         status: raw.status || 'Aktif',
         totalTerdataPosko,
+        totalKeluarPosko,
         deltaJiwa: Number(raw.deltaJiwa ?? 0),
         deltaKk: Number(raw.deltaKk ?? 0),
         rincian: {
@@ -736,6 +744,10 @@
 
     function calculatePoskoTerdataPosko(p) {
       return Math.max(0, Number(p.totalTerdataPosko || 0));
+    }
+
+    function calculatePoskoKeluarPosko(p) {
+      return Math.max(0, Number(p.totalKeluarPosko || 0));
     }
 
     function calculatePoskoTotalJiwa(p) {
@@ -970,6 +982,9 @@
           poskoList = val.poskoList.map(normalizePoskoRecord);
           if (val.settings) systemSettings = { ...DEFAULT_SETTINGS, ...val.settings };
           if (val.updatedAt) latestCloudStamp = String(val.updatedAt);
+          if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
+            activeScope = 'ALL';
+          }
           applySettingsToUI();
           updateAllVisuals();
           setCloudPill(true, 'LIVE CLOUD');
@@ -1134,7 +1149,7 @@
       document.getElementById('kpi-total-terdata-posko').textContent = totalTerdataPosko.toLocaleString('id-ID');
       document.getElementById('kpi-total-jiwa').textContent = totalJiwa.toLocaleString('id-ID');
       const jiwaDeltaEl = document.getElementById('kpi-jiwa-delta');
-      if (jiwaDeltaEl) jiwaDeltaEl.textContent = 'Termasuk kelompok khusus';
+      if (jiwaDeltaEl) jiwaDeltaEl.textContent = 'Termasuk kelompok khusus (L + P)';
 
       document.getElementById('kpi-total-kk').textContent = totalKk.toLocaleString('id-ID');
       document.getElementById('kpi-total-rentan').textContent = totalRentan.toLocaleString('id-ID');
@@ -1344,7 +1359,7 @@
       if (paginated.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" class="py-8 text-center text-slate-400">
+            <td colspan="11" class="py-8 text-center text-slate-400">
               <i class="fa-solid fa-folder-open text-2xl mb-2 block text-slate-500"></i>
               Tidak ada data posko pengungsian yang sesuai kriteria pencarian.
             </td>
@@ -1356,6 +1371,7 @@
           const terdataPosko = calculatePoskoTerdataPosko(p);
           const jiwa = calculatePoskoTotalJiwa(p);
           const rTotal = calculatePoskoRentanTotal(p);
+          const keluarPosko = calculatePoskoKeluarPosko(p);
           const isSelected = activeScope === p.id;
           const status = p.status || 'Aktif';
           const statusClass = status === 'Siaga'
@@ -1381,6 +1397,7 @@
               <td class="py-3 px-4 text-right font-mono font-bold text-sky-300">${jiwa.toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-right font-mono font-semibold text-emerald-300">${Number(p.kk || 0).toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-right font-mono font-bold text-amber-300">${rTotal.toLocaleString('id-ID')}</td>
+              <td class="py-3 px-4 text-right font-mono font-bold text-rose-300">${keluarPosko.toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-slate-200">
                 <div>${p.koordinator}</div>
                 ${p.kontak ? `<div class="text-[11px] font-mono text-slate-400">${p.kontak}</div>` : ''}
@@ -1428,12 +1445,14 @@
         let sumMenetap = 0;
         let sumKk = 0;
         let sumRentan = 0;
+        let sumKeluar = 0;
 
         subset.forEach(p => {
           sumTerdata += calculatePoskoTerdataPosko(p);
           sumMenetap += calculatePoskoTotalJiwa(p);
           sumKk += Number(p.kk || 0);
           sumRentan += calculatePoskoRentanTotal(p);
+          sumKeluar += calculatePoskoKeluarPosko(p);
         });
 
         return `
@@ -1450,6 +1469,7 @@
             <td class="py-3 px-4 text-right font-mono font-extrabold text-sky-300">${sumMenetap.toLocaleString('id-ID')}</td>
             <td class="py-3 px-4 text-right font-mono font-extrabold text-emerald-300">${sumKk.toLocaleString('id-ID')}</td>
             <td class="py-3 px-4 text-right font-mono font-extrabold text-amber-300">${sumRentan.toLocaleString('id-ID')}</td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-rose-300">${sumKeluar.toLocaleString('id-ID')}</td>
             <td colspan="3" class="py-3 px-4 text-right text-[11px] font-medium text-slate-400">
               Rekapitulasi Wilayah ${target.wilayah}
             </td>
@@ -1499,3 +1519,9 @@
   </script>
 </body>
 </html>
+```[cite: 4, 5]
+
+<ElicitationsGroup message="Jika ada hal lanjutan yang ingin disesuaikan pada dashboard atau admin panel:">
+  <Elicitation label="Update admin panel juga" query="Tambahkan juga field input manual Total Pengungsi Keluar Posko dan rincian L/P di halaman admin agar sinkron dengan index_3.html."/>
+  <Elicitation label="Cek badge LIVE CLOUD" query="Status di pojok kanan atas masih CACHE LOKAL atau MENUNGGU DATA. Bagaimana cara memastikan koneksi Firebase Realtime Database aktif?"/>
+</ElicitationsGroup>
