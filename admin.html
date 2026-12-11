@@ -60,7 +60,7 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-16 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- LOGIN PIN -->
+  <!-- LOGIN ADMIN FIREBASE AUTH -->
   <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
     <div class="glass-panel w-full max-w-md rounded-2xl border border-amber-400/35 shadow-2xl overflow-hidden">
       <div class="px-6 py-5 bg-[#0b224d] border-b border-blue-400/25 flex items-center gap-3.5">
@@ -81,29 +81,43 @@
         </div>
         <div>
           <p class="text-[11px] font-bold tracking-wider uppercase text-amber-400">PUSDALOPS PB BPBD PAPUA</p>
-          <h1 class="text-lg font-extrabold text-white leading-tight">Login Panel Admin</h1>
+          <h1 class="text-lg font-extrabold text-white leading-tight">Login Panel Admin Cloud</h1>
         </div>
       </div>
 
-      <form onsubmit="verifyAdminPin(event)" class="p-6 space-y-4">
+      <form onsubmit="verifyAdminLogin(event)" class="p-6 space-y-4">
         <p class="text-xs text-slate-300 leading-relaxed">
-          Masukkan <strong>PIN Otorisasi Petugas Piket</strong> untuk mengelola data pos pengungsian. Rincian kategori hanya dihitung pada <strong>Pengungsi Menetap</strong> (<strong>Ibu Hamil</strong> tidak dihitung dalam Pengungsi Menetap), sedangkan <strong>Total Pengungsi Terdata di Posko</strong> diisi manual.
+          Masuk menggunakan akun <strong>Email & Password Admin</strong> yang terdaftar di Firebase Authentication agar pembaruan data posko tersinkronisasi real-time ke publik.
         </p>
 
         <div>
-          <label for="admin-pin-input" class="block text-xs font-semibold text-blue-200 mb-1.5">
-            PIN Akses Admin (Default: <span class="font-mono text-amber-300">1234</span>)
+          <label for="admin-email-input" class="block text-xs font-semibold text-blue-200 mb-1.5">
+            Email Admin
+          </label>
+          <input
+            type="email"
+            id="admin-email-input"
+            autocomplete="username"
+            placeholder="admin@bpbdpapua.go.id"
+            required
+            class="w-full bg-[#061229] border border-blue-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="admin-password-input" class="block text-xs font-semibold text-blue-200 mb-1.5">
+            Password Admin
           </label>
           <input
             type="password"
-            id="admin-pin-input"
-            maxlength="6"
-            placeholder="••••"
+            id="admin-password-input"
+            autocomplete="current-password"
+            placeholder="••••••••"
             required
-            class="w-full bg-[#061229] border border-blue-400/40 rounded-xl px-4 py-3 text-center text-xl font-mono tracking-[0.45em] text-white focus:border-amber-400 focus:outline-none"
+            class="w-full bg-[#061229] border border-blue-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
           />
-          <p id="admin-pin-error" class="hidden text-xs text-rose-400 font-semibold mt-1.5">
-            <i class="fa-solid fa-circle-exclamation mr-1"></i>PIN tidak valid. Silakan coba lagi (Default: 1234).
+          <p id="admin-login-error" class="hidden text-xs text-rose-400 font-semibold mt-1.5">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i><span id="admin-login-error-text">Email atau password tidak valid.</span>
           </p>
         </div>
 
@@ -111,14 +125,9 @@
           <a href="index.html" target="_blank" rel="noopener" class="w-full sm:w-auto text-center px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-blue-300 border border-blue-400/25 transition">
             <i class="fa-solid fa-display mr-1.5"></i>Buka Dashboard
           </a>
-          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <button type="button" onclick="quickDemoLogin()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-amber-400/30 transition">
-              Masuk Demo
-            </button>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg transition">
-              Masuk Admin
-            </button>
-          </div>
+          <button type="submit" id="admin-login-submit-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Masuk Admin
+          </button>
         </div>
       </form>
     </div>
@@ -150,16 +159,16 @@
             <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[10px] font-extrabold tracking-wider uppercase text-amber-300">
               <i class="fa-solid fa-user-shield mr-1"></i>PANEL ADMINISTRATOR
             </span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 flex items-center gap-1.5">
+            <span id="cloud-sync-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              Tersinkron Real-Time ke Dashboard
+              Firebase Cloud Aktif
             </span>
           </div>
           <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight mt-0.5">
             PUSDALOPS PB – MANAJEMEN DATA PENGUNGSI
           </h1>
           <p class="text-xs text-slate-300">
-            Petugas Piket: <strong id="admin-active-officer" class="text-amber-300">Regu Piket A – Pusdalops BPBD Papua</strong> • <span id="live-clock-wit" class="font-mono text-blue-200"></span>
+            Petugas Piket: <strong id="admin-active-officer" class="text-amber-300">Regu Piket A – Pusdalops BPBD Papua</strong> • Akun: <strong id="admin-auth-email" class="text-sky-300">-</strong> • <span id="live-clock-wit" class="font-mono text-blue-200"></span>
           </p>
         </div>
       </div>
@@ -171,8 +180,8 @@
         <a href="index.html" target="_blank" rel="noopener" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition">
           <i class="fa-solid fa-up-right-from-square"></i> Buka Dashboard Utama
         </a>
-        <button type="button" onclick="lockAdminSession()" title="Kunci Panel Admin" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-900/70 border border-slate-600/60 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-lock text-rose-400"></i> Kunci
+        <button type="button" onclick="signOutAdmin()" title="Keluar Sesi Admin" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-900/70 border border-slate-600/60 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket text-rose-400"></i> Keluar
         </button>
       </div>
     </header>
@@ -222,7 +231,7 @@
         <i class="fa-solid fa-tent"></i> Manajemen Data Pos Pengungsian
       </button>
       <button type="button" id="admin-tab-btn-settings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600/50 flex items-center gap-2 transition">
-        <i class="fa-solid fa-sliders"></i> Pengaturan Operasional & PIN
+        <i class="fa-solid fa-sliders"></i> Pengaturan Operasional
       </button>
       <button type="button" id="admin-tab-btn-report" onclick="switchAdminTab('report')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600/50 flex items-center gap-2 transition">
         <i class="fa-brands fa-whatsapp text-emerald-400"></i> Laporan Cepat WA & Backup Data
@@ -273,7 +282,7 @@
           <input type="text" id="set-footer-ticker" required class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="set-refresh-interval" class="block text-xs font-semibold text-blue-200 mb-1">Interval Auto-Refresh Dashboard</label>
             <select id="set-refresh-interval" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-blue-400 focus:outline-none">
@@ -282,15 +291,10 @@
               <option value="600">Setiap 10 Menit</option>
             </select>
           </div>
-          <div>
-            <label for="set-admin-pin" class="block text-xs font-semibold text-blue-200 mb-1">PIN Akses Panel Admin (4-6 Digit)</label>
-            <input type="text" id="set-admin-pin" maxlength="6" pattern="[0-9]{4,6}" required class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-white focus:border-blue-400 focus:outline-none" />
-          </div>
           <div class="flex items-end">
-            <label for="set-require-pin" class="flex items-center gap-2.5 cursor-pointer bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 w-full">
-              <input type="checkbox" id="set-require-pin" class="w-4 h-4 rounded text-blue-600 focus:ring-0" />
-              <span class="text-xs font-semibold text-slate-200">Wajibkan PIN saat membuka Panel Admin</span>
-            </label>
+            <div class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-slate-300">
+              Keamanan penulisan database dikontrol oleh <strong class="text-amber-300">Firebase Authentication</strong>.
+            </div>
           </div>
         </div>
 
@@ -333,7 +337,7 @@
 
           <div class="p-3.5 rounded-xl bg-[#071530] border border-blue-400/20 space-y-2">
             <p class="text-xs font-bold text-white">2. Backup & Restore Database JSON</p>
-            <p class="text-[11px] text-slate-400">Simpan cadangan database ke perangkat atau muat ulang dari file backup JSON.</p>
+            <p class="text-[11px] text-slate-400">Simpan cadangan database ke perangkat atau muat ulang dari file backup JSON ke Firebase Cloud.</p>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white flex items-center gap-1.5">
                 <i class="fa-solid fa-download text-sky-400"></i> Backup JSON
@@ -384,7 +388,7 @@
       <div class="flex items-center gap-2 text-slate-300 font-semibold">
         <span>BPBD Provinsi Papua</span>
         <span class="text-slate-500">•</span>
-        <span class="font-mono text-sky-300">bpbd_papua_posko_v3</span>
+        <span class="font-mono text-sky-300">pusdalops_papua (asia-southeast1)</span>
       </div>
     </div>
   </footer>
@@ -537,22 +541,40 @@
     </div>
   </div>
 
+  <!-- FIREBASE SDK (COMPAT) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBPL3PY7lke5bIbMnMX3JOZPXW1Gqjm40s",
+      authDomain: "pusdalops-papua.firebaseapp.com",
+      databaseURL: "https://pusdalops-papua-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pusdalops-papua",
+      storageBucket: "pusdalops-papua.firebasestorage.app",
+      messagingSenderId: "1071737342037",
+      appId: "1:1071737342037:web:183814fb65d6b62841acdc"
+    };
+
+    const DB_ROOT_PATH = 'pusdalops_papua';
     const STORAGE_KEY = 'bpbd_papua_posko_v3';
     const SETTINGS_KEY = 'bpbd_papua_settings_v1';
     const LOGS_KEY = 'bpbd_papua_logs_v1';
-    const SESSION_KEY = 'bpbd_papua_admin_auth';
     const SYNC_CHANNEL_NAME = 'bpbd_papua_posko_sync_channel';
 
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+
+    const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    const fbAuth = fbApp.auth();
+    const fbDb = fbApp.database();
+    const dbRef = fbDb.ref(DB_ROOT_PATH);
 
     const DEFAULT_SETTINGS = {
       officerName: 'Regu Piket A – Pusdalops BPBD Papua',
       alertStatus: 'SIAGA DARURAT BENCANA',
       footerTicker: 'Informasi Resmi Penanggulangan Bencana di Provinsi Papua',
-      refreshInterval: 300,
-      adminPin: '1234',
-      requirePin: true
+      refreshInterval: 300
     };
 
     const DEFAULT_POSKO_DATA = [
@@ -618,13 +640,14 @@
     let poskoList = [];
     let systemSettings = { ...DEFAULT_SETTINGS };
     let activityLogs = [];
+    let currentUser = null;
+    let isRemoteUpdating = false;
+    let hasAttachedDbListener = false;
 
-    // Total Pengungsi Terdata di Posko (hanya input manual)
     function calculatePoskoTerdataPosko(p) {
       return Math.max(0, Number(p.totalTerdataPosko || 0));
     }
 
-    // Pengungsi Menetap: dihitung dari rincian kategori tanpa Ibu Hamil
     function calculatePoskoTotalJiwa(p) {
       const r = p.rincian || {};
       return Math.max(
@@ -639,7 +662,6 @@
       );
     }
 
-    // KELOMPOK RENTAN (5 KATEGORI): Bayi 0-11 Bln, Balita 12-59 Bln, Bumil & Menyusui, Disabilitas, Lansia +60 Thn
     function calculatePoskoRentanTotal(p) {
       const r = p.rincian || {};
       return (
@@ -685,12 +707,20 @@
       };
     }
 
-    function broadcastSync(reason = 'update') {
+    function saveLocalCache() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
         localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
-        if (syncChannel) {
+      } catch (e) {
+        console.warn('Gagal menyimpan cache lokal:', e);
+      }
+    }
+
+    async function persistCloudAndSync(reason = 'update') {
+      saveLocalCache();
+      if (syncChannel) {
+        try {
           syncChannel.postMessage({
             type: 'POSKO_SYNC',
             reason,
@@ -699,10 +729,75 @@
             settings: systemSettings,
             logs: activityLogs
           });
-        }
-      } catch (e) {
-        console.warn('Gagal menyiarkan sinkronisasi:', e);
+        } catch (e) {}
       }
+
+      if (!currentUser) {
+        showToast('Perubahan disimpan lokal. Login admin untuk sinkron ke Firebase Cloud.', 'warning');
+        return;
+      }
+
+      try {
+        const payload = {
+          poskoList,
+          settings: systemSettings,
+          logs: activityLogs,
+          updatedAt: getCurrentWitStamp(),
+          updatedBy: currentUser.email || 'admin'
+        };
+        await dbRef.set(payload);
+        setCloudBadge(true, 'Tersinkron ke Firebase');
+      } catch (err) {
+        console.error('Gagal menulis ke Firebase Realtime Database:', err);
+        setCloudBadge(false, 'Gagal Sinkron Cloud');
+        showToast(`Gagal sinkron ke Firebase: ${err.message || err}`, 'warning');
+      }
+    }
+
+    function setCloudBadge(connected, labelText) {
+      const badge = document.getElementById('cloud-sync-badge');
+      if (!badge) return;
+      if (connected) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 flex items-center gap-1.5';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>${labelText}`;
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold text-amber-300 flex items-center gap-1.5';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>${labelText}`;
+      }
+    }
+
+    function attachFirebaseRealtimeListener() {
+      if (hasAttachedDbListener) return;
+      hasAttachedDbListener = true;
+
+      dbRef.on('value', (snapshot) => {
+        const cloudVal = snapshot.val();
+        if (!cloudVal) return;
+
+        isRemoteUpdating = true;
+        try {
+          if (Array.isArray(cloudVal.poskoList) && cloudVal.poskoList.length > 0) {
+            poskoList = cloudVal.poskoList.map(normalizePoskoRecord);
+          }
+          if (cloudVal.settings && typeof cloudVal.settings === 'object') {
+            systemSettings = { ...DEFAULT_SETTINGS, ...cloudVal.settings };
+          }
+          if (Array.isArray(cloudVal.logs)) {
+            activityLogs = cloudVal.logs;
+          }
+          saveLocalCache();
+          applySettingsToUI();
+          if (currentUser) {
+            renderAdminPanel();
+          }
+          setCloudBadge(true, 'Firebase Cloud Aktif');
+        } finally {
+          isRemoteUpdating = false;
+        }
+      }, (error) => {
+        console.warn('Listener Firebase Realtime Database error:', error);
+        setCloudBadge(false, 'Koneksi Cloud Terbatas');
+      });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -710,14 +805,81 @@
       loadSettingsAndLogs();
       applySettingsToUI();
       startLiveClock();
+      attachFirebaseRealtimeListener();
 
-      const isAlreadyAuth = sessionStorage.getItem(SESSION_KEY) === 'true';
-      if (!systemSettings.requirePin || isAlreadyAuth) {
-        unlockAdminUI();
-      } else {
-        setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
-      }
+      fbAuth.onAuthStateChanged((user) => {
+        currentUser = user || null;
+        if (currentUser) {
+          document.getElementById('admin-auth-email').textContent = currentUser.email || 'Admin';
+          unlockAdminUI();
+          renderAdminPanel();
+        } else {
+          document.getElementById('admin-auth-email').textContent = '-';
+          lockAdminViewOnly();
+        }
+      });
     });
+
+    async function verifyAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email-input').value.trim();
+      const password = document.getElementById('admin-password-input').value;
+      const errorEl = document.getElementById('admin-login-error');
+      const errorTextEl = document.getElementById('admin-login-error-text');
+      const submitBtn = document.getElementById('admin-login-submit-btn');
+
+      errorEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
+
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, password);
+        addActivityLog(`Login admin berhasil (${email})`);
+        await persistCloudAndSync('admin_login');
+        showToast('Login admin berhasil & terhubung ke Firebase.', 'success');
+      } catch (err) {
+        let msg = 'Email atau password admin tidak valid.';
+        if (err && err.code === 'auth/too-many-requests') {
+          msg = 'Terlalu banyak percobaan login. Tunggu beberapa saat lalu coba lagi.';
+        } else if (err && err.code === 'auth/network-request-failed') {
+          msg = 'Gangguan jaringan internet saat menghubungi Firebase Authentication.';
+        } else if (err && err.message) {
+          msg = err.message;
+        }
+        errorTextEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk Admin';
+      }
+    }
+
+    async function signOutAdmin() {
+      try {
+        await fbAuth.signOut();
+        showToast('Anda telah keluar dari sesi Panel Admin.', 'info');
+      } catch (err) {
+        showToast('Gagal keluar dari sesi admin.', 'warning');
+      }
+    }
+
+    function lockAdminViewOnly() {
+      document.getElementById('admin-app').classList.add('hidden');
+      document.getElementById('admin-app').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('admin-password-input').value = '';
+      setTimeout(() => {
+        const emailInput = document.getElementById('admin-email-input');
+        if (emailInput) emailInput.focus();
+      }, 100);
+    }
+
+    function unlockAdminUI() {
+      document.getElementById('login-screen').classList.add('hidden');
+      const app = document.getElementById('admin-app');
+      app.classList.remove('hidden');
+      app.classList.add('flex');
+    }
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -731,32 +893,11 @@
       }
     }
 
-    window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY || event.key === SETTINGS_KEY || event.key === LOGS_KEY) {
-        loadDataFromStorage();
-        loadSettingsAndLogs();
-        applySettingsToUI();
-        renderAdminPanel();
-      }
-    });
-
     if (syncChannel) {
       syncChannel.onmessage = (event) => {
-        if (!event.data) return;
+        if (!event.data || isRemoteUpdating) return;
         if (event.data.type === 'DASHBOARD_REQUEST_SYNC') {
-          broadcastSync('dashboard_request');
-        } else if (event.data.type === 'POSKO_SYNC' && Array.isArray(event.data.poskoList)) {
-          poskoList = event.data.poskoList.map(normalizePoskoRecord);
-          if (event.data.settings) {
-            systemSettings = { ...DEFAULT_SETTINGS, ...event.data.settings };
-          }
-          if (Array.isArray(event.data.logs)) {
-            activityLogs = event.data.logs;
-          } else {
-            loadSettingsAndLogs();
-          }
-          applySettingsToUI();
-          renderAdminPanel();
+          persistCloudAndSync('dashboard_request');
         }
       };
     }
@@ -771,7 +912,6 @@
             : DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
         } else {
           poskoList = DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
         }
       } catch (e) {
         poskoList = DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
@@ -794,7 +934,6 @@
             officer: systemSettings.officerName,
             action: 'Inisialisasi Panel Admin Pusdalops PB BPBD Provinsi Papua'
           }];
-          localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
         }
       } catch (e) {
         systemSettings = { ...DEFAULT_SETTINGS };
@@ -809,9 +948,7 @@
         action: actionText
       });
       if (activityLogs.length > 50) activityLogs.pop();
-      try {
-        localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
-      } catch (e) {}
+      saveLocalCache();
     }
 
     function getCurrentWitStamp() {
@@ -854,48 +991,6 @@
       if (document.getElementById('set-refresh-interval')) {
         document.getElementById('set-refresh-interval').value = String(systemSettings.refreshInterval || 300);
       }
-      document.getElementById('set-admin-pin').value = systemSettings.adminPin;
-      document.getElementById('set-require-pin').checked = systemSettings.requirePin;
-    }
-
-    function verifyAdminPin(e) {
-      e.preventDefault();
-      const inputPin = document.getElementById('admin-pin-input').value.trim();
-      if (inputPin === systemSettings.adminPin) {
-        sessionStorage.setItem(SESSION_KEY, 'true');
-        unlockAdminUI();
-        addActivityLog('Petugas piket masuk ke Panel Admin');
-        broadcastSync('admin_login');
-        showToast('Akses Panel Admin Pusdalops diberikan.', 'success');
-      } else {
-        document.getElementById('admin-pin-error').classList.remove('hidden');
-      }
-    }
-
-    function quickDemoLogin() {
-      sessionStorage.setItem(SESSION_KEY, 'true');
-      unlockAdminUI();
-      addActivityLog('Masuk Mode Demo Panel Admin');
-      broadcastSync('admin_demo_login');
-      showToast('Masuk ke Panel Admin (Mode Demo).', 'info');
-    }
-
-    function unlockAdminUI() {
-      document.getElementById('login-screen').classList.add('hidden');
-      const app = document.getElementById('admin-app');
-      app.classList.remove('hidden');
-      app.classList.add('flex');
-      renderAdminPanel();
-    }
-
-    function lockAdminSession() {
-      sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById('admin-app').classList.add('hidden');
-      document.getElementById('admin-app').classList.remove('flex');
-      document.getElementById('login-screen').classList.remove('hidden');
-      document.getElementById('admin-pin-input').value = '';
-      document.getElementById('admin-pin-error').classList.add('hidden');
-      showToast('Sesi Panel Admin dikunci.', 'info');
     }
 
     function switchAdminTab(tabName) {
@@ -1037,7 +1132,7 @@
       renderActivityLogs();
     }
 
-    function quickAdjustPosko(poskoId, field, delta) {
+    async function quickAdjustPosko(poskoId, field, delta) {
       const idx = poskoList.findIndex(p => p.id === poskoId);
       if (idx === -1) return;
       const p = poskoList[idx];
@@ -1082,9 +1177,9 @@
       poskoList[idx] = normalizePoskoRecord(p);
       const updatedJiwa = calculatePoskoTotalJiwa(poskoList[idx]);
       addActivityLog(`Update cepat ${p.nama}: ${field.toUpperCase()} ${delta > 0 ? '+' + delta : delta} (Pengungsi Menetap: ${updatedJiwa} Jiwa / ${p.kk} KK)`);
-      broadcastSync('quick_adjust');
       renderAdminPanel();
-      showToast(`Tersinkron ke Dashboard: ${p.nama} (Menetap: ${updatedJiwa} Jiwa, ${p.kk} KK)`, 'success');
+      await persistCloudAndSync('quick_adjust');
+      showToast(`Tersinkron ke Firebase: ${p.nama} (Menetap: ${updatedJiwa} Jiwa, ${p.kk} KK)`, 'success');
     }
 
     function updateModalTotalPreview() {
@@ -1173,7 +1268,7 @@
       modal.classList.remove('flex');
     }
 
-    function savePoskoData(e) {
+    async function savePoskoData(e) {
       e.preventDefault();
       updateModalTotalPreview();
 
@@ -1233,7 +1328,10 @@
         const index = poskoList.findIndex(item => item.id === id);
         poskoList[index] = payload;
         addActivityLog(`Mengubah data posko: ${payload.nama} (Terdata Posko: ${totalTerdataPosko} Jiwa | Pengungsi Menetap: ${totalJiwa} Jiwa)`);
-        showToast(`Data ${payload.nama} diperbarui & tersinkron ke Dashboard.`, 'success');
+        closePoskoModal();
+        renderAdminPanel();
+        await persistCloudAndSync('posko_updated');
+        showToast(`Data ${payload.nama} diperbarui & tersinkron ke Firebase.`, 'success');
       } else {
         if (inputDeltaJiwa === 0 && totalJiwa > 0) {
           payload.deltaJiwa = totalJiwa;
@@ -1243,15 +1341,14 @@
         }
         poskoList.push(payload);
         addActivityLog(`Menambahkan posko baru: ${payload.nama} (${payload.wilayah}, Terdata Posko: ${totalTerdataPosko} Jiwa | Menetap: ${totalJiwa} Jiwa)`);
-        showToast(`${payload.nama} ditambahkan & tersinkron ke Dashboard.`, 'success');
+        closePoskoModal();
+        renderAdminPanel();
+        await persistCloudAndSync('posko_added');
+        showToast(`${payload.nama} ditambahkan & tersinkron ke Firebase.`, 'success');
       }
-
-      broadcastSync(existing ? 'posko_updated' : 'posko_added');
-      closePoskoModal();
-      renderAdminPanel();
     }
 
-    function deletePosko(poskoId) {
+    async function deletePosko(poskoId) {
       if (poskoList.length <= 1) {
         showToast('Minimal harus terdapat 1 posko aktif di dalam sistem.', 'warning');
         return;
@@ -1263,12 +1360,12 @@
       }
       poskoList = poskoList.filter(p => p.id !== poskoId);
       addActivityLog(`Menghapus posko pengungsian: ${target.nama}`);
-      broadcastSync('posko_deleted');
       renderAdminPanel();
+      await persistCloudAndSync('posko_deleted');
       showToast(`Posko "${target.nama}" telah dihapus.`, 'info');
     }
 
-    function saveSystemSettings(e) {
+    async function saveSystemSettings(e) {
       e.preventDefault();
       systemSettings.officerName = document.getElementById('set-officer-name').value.trim();
       systemSettings.alertStatus = document.getElementById('set-alert-status').value;
@@ -1276,13 +1373,11 @@
       if (document.getElementById('set-refresh-interval')) {
         systemSettings.refreshInterval = parseInt(document.getElementById('set-refresh-interval').value, 10) || 300;
       }
-      systemSettings.adminPin = document.getElementById('set-admin-pin').value.trim() || '1234';
-      systemSettings.requirePin = document.getElementById('set-require-pin').checked;
 
       applySettingsToUI();
       addActivityLog(`Memperbarui pengaturan operasional (${systemSettings.officerName})`);
-      broadcastSync('settings_updated');
-      showToast('Pengaturan berhasil disimpan & disinkronkan.', 'success');
+      await persistCloudAndSync('settings_updated');
+      showToast('Pengaturan berhasil disimpan & disinkronkan ke Firebase.', 'success');
     }
 
     function generateWhatsAppReport() {
@@ -1387,7 +1482,7 @@
       showToast('File CSV berhasil diunduh.', 'success');
     }
 
-    function exportJSONBackup() {
+    async function exportJSONBackup() {
       const backupObj = {
         exportedAt: getCurrentWitStamp(),
         source: 'PUSDALOPS PB BPBD PROVINSI PAPUA',
@@ -1402,7 +1497,7 @@
       a.click();
       URL.revokeObjectURL(url);
       addActivityLog('Mengunduh file cadangan database JSON');
-      broadcastSync('json_backup');
+      await persistCloudAndSync('json_backup');
       showToast('Backup JSON berhasil diunduh.', 'success');
     }
 
@@ -1410,7 +1505,7 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.poskoList) && parsed.poskoList.length > 0) {
@@ -1420,9 +1515,9 @@
               applySettingsToUI();
             }
             addActivityLog(`Memulihkan database dari file backup (${file.name})`);
-            broadcastSync('json_restore');
             renderAdminPanel();
-            showToast('Data berhasil dipulihkan & disinkronkan ke Dashboard.', 'success');
+            await persistCloudAndSync('json_restore');
+            showToast('Data berhasil dipulihkan & disinkronkan ke Firebase.', 'success');
           } else {
             showToast('Format file backup JSON tidak valid.', 'warning');
           }
@@ -1434,15 +1529,15 @@
       event.target.value = '';
     }
 
-    function resetDefaultData() {
+    async function resetDefaultData() {
       if (!window.confirm('Kembalikan seluruh data posko ke konfigurasi awal BPBD Papua?')) {
         return;
       }
       poskoList = DEFAULT_POSKO_DATA.map(normalizePoskoRecord);
       addActivityLog('Melakukan reset data posko ke konfigurasi default BPBD Papua');
-      broadcastSync('reset_default');
       renderAdminPanel();
-      showToast('Data dikembalikan ke awal & tersinkron ke Dashboard.', 'info');
+      await persistCloudAndSync('reset_default');
+      showToast('Data dikembalikan ke awal & tersinkron ke Firebase.', 'info');
     }
 
     function renderActivityLogs() {
@@ -1465,12 +1560,11 @@
       `).join('');
     }
 
-    function clearActivityLogs() {
+    async function clearActivityLogs() {
       activityLogs = [];
-      localStorage.setItem(LOGS_KEY, JSON.stringify(activityLogs));
       renderActivityLogs();
       document.getElementById('admin-log-count').textContent = '0';
-      broadcastSync('logs_cleared');
+      await persistCloudAndSync('logs_cleared');
       showToast('Log aktivitas dibersihkan.', 'info');
     }
 
