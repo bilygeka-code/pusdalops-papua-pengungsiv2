@@ -312,7 +312,7 @@
               </div>
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Rincian Pengungsi Menetap per Kategori</h2>
-                <p class="text-xs text-slate-300/80 mt-0.5">Total di atas otomatis menghitung L + P • Ibu Hamil tidak dihitung dalam jumlah Pengungsi Menetap</p>
+                <p class="text-xs text-slate-300/80 mt-0.5">Total di atas otomatis menghitung L + P • Kelompok khusus dihitung dalam Pengungsi Menetap</p>
               </div>
             </div>
           </div>
@@ -662,6 +662,15 @@
     const fbDb = fbApp.database();
     const dbRef = fbDb.ref(DB_ROOT_PATH);
 
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+    }
+
     function splitGenderPair(r, baseKey, legacyFallback = 0) {
       const hasNewKeys = (r[`${baseKey}L`] !== undefined) || (r[`${baseKey}P`] !== undefined);
       if (hasNewKeys) {
@@ -676,20 +685,21 @@
     }
 
     function normalizePoskoRecord(raw) {
-      const r = raw.rincian || {};
-      const bumilMenyusui = Number(r.bumilMenyusui ?? ((raw.rentan?.ibuHamil || 0) + (raw.rentan?.menyusui || 0)));
-      const rawIbuHamil = Number(r.ibuHamilOnly ?? raw.rentan?.ibuHamil ?? 0);
+      const safeRaw = (raw && typeof raw === 'object') ? raw : {};
+      const r = safeRaw.rincian || {};
+      const bumilMenyusui = Number(r.bumilMenyusui ?? ((safeRaw.rentan?.ibuHamil || 0) + (safeRaw.rentan?.menyusui || 0)));
+      const rawIbuHamil = Number(r.ibuHamilOnly ?? safeRaw.rentan?.ibuHamil ?? 0);
       const ibuHamilOnly = Math.min(Math.max(0, rawIbuHamil), Math.max(0, bumilMenyusui));
 
-      const bayiPair = splitGenderPair(r, 'bayi0_11', raw.demografi?.bayi ?? 0);
-      const balitaPair = splitGenderPair(r, 'balita12_59', raw.demografi?.balita ?? 0);
-      const anakPair = splitGenderPair(r, 'anak5_12', raw.demografi?.anak ?? 0);
+      const bayiPair = splitGenderPair(r, 'bayi0_11', safeRaw.demografi?.bayi ?? 0);
+      const balitaPair = splitGenderPair(r, 'balita12_59', safeRaw.demografi?.balita ?? 0);
+      const anakPair = splitGenderPair(r, 'anak5_12', safeRaw.demografi?.anak ?? 0);
       const remajaPair = splitGenderPair(r, 'remaja13_17', 0);
-      const disabilitasPair = splitGenderPair(r, 'disabilitas', raw.rentan?.disabilitas ?? 0);
-      const lansiaPair = splitGenderPair(r, 'lansia60Plus', raw.demografi?.lansia ?? 0);
+      const disabilitasPair = splitGenderPair(r, 'disabilitas', safeRaw.rentan?.disabilitas ?? 0);
+      const lansiaPair = splitGenderPair(r, 'lansia60Plus', safeRaw.demografi?.lansia ?? 0);
 
-      const laki18_59 = Number(r.laki18_59 ?? raw.demografi?.laki ?? 0);
-      const perempuan18_59 = Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0);
+      const laki18_59 = Number(r.laki18_59 ?? safeRaw.demografi?.laki ?? 0);
+      const perempuan18_59 = Number(r.perempuan18_59 ?? safeRaw.demografi?.perempuan ?? 0);
       const bayi0_11 = bayiPair.L + bayiPair.P;
       const balita12_59 = balitaPair.L + balitaPair.P;
       const anak5_12 = anakPair.L + anakPair.P;
@@ -700,21 +710,27 @@
       const fallbackMenetap =
         laki18_59 + perempuan18_59 + bayi0_11 + balita12_59 + anak5_12 + remaja13_17 + lansia60Plus;
 
-      const rawTerdataPosko = raw.totalTerdataPosko ?? raw.totalPosko ?? raw.jiwa;
+      const rawTerdataPosko = safeRaw.totalTerdataPosko ?? safeRaw.totalPosko ?? safeRaw.jiwa;
       const totalTerdataPosko = rawTerdataPosko !== undefined && rawTerdataPosko !== null && rawTerdataPosko !== ''
         ? Math.max(0, Number(rawTerdataPosko) || 0)
         : Math.max(0, fallbackMenetap);
 
-      const rawKeluarPosko = raw.totalKeluarPosko ?? raw.keluarPosko ?? raw.pengungsiKeluar ?? 0;
+      const rawKeluarPosko = safeRaw.totalKeluarPosko ?? safeRaw.keluarPosko ?? safeRaw.pengungsiKeluar ?? 0;
       const totalKeluarPosko = Math.max(0, Number(rawKeluarPosko) || 0);
 
       return {
-        ...raw,
-        status: raw.status || 'Aktif',
+        ...safeRaw,
+        id: String(safeRaw.id || `POSKO-${Math.random().toString(36).slice(2, 8)}`),
+        nama: String(safeRaw.nama || 'Posko Tanpa Nama'),
+        wilayah: String(safeRaw.wilayah || 'Kota Jayapura'),
+        koordinator: String(safeRaw.koordinator || '-'),
+        kontak: String(safeRaw.kontak || ''),
+        updatedAt: String(safeRaw.updatedAt || '-'),
+        status: safeRaw.status || 'Aktif',
         totalTerdataPosko,
         totalKeluarPosko,
-        deltaJiwa: Number(raw.deltaJiwa ?? 0),
-        deltaKk: Number(raw.deltaKk ?? 0),
+        deltaJiwa: Number(safeRaw.deltaJiwa ?? 0),
+        deltaKk: Number(safeRaw.deltaKk ?? 0),
         rincian: {
           laki18_59,
           perempuan18_59,
@@ -786,6 +802,13 @@
       );
     }
 
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
+      } catch (e) {}
+    }
+
     function setCloudPill(live, text) {
       const pill = document.getElementById('cloud-status-pill');
       if (!pill) return;
@@ -796,6 +819,40 @@
         pill.className = 'px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
         pill.textContent = text || 'CACHE LOKAL';
       }
+    }
+
+    function applyCloudPayload(cloudVal, notifyIfUpdated = false) {
+      if (!cloudVal || typeof cloudVal !== 'object') return false;
+      let changed = false;
+
+      if (Array.isArray(cloudVal.poskoList) && cloudVal.poskoList.length > 0) {
+        poskoList = cloudVal.poskoList.map(normalizePoskoRecord);
+        changed = true;
+      }
+
+      if (cloudVal.settings && typeof cloudVal.settings === 'object') {
+        systemSettings = { ...DEFAULT_SETTINGS, ...cloudVal.settings };
+        changed = true;
+      }
+
+      if (cloudVal.updatedAt) {
+        latestCloudStamp = String(cloudVal.updatedAt);
+      }
+
+      if (changed) {
+        saveLocalCache();
+        if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
+          activeScope = 'ALL';
+        }
+        countdownSeconds = systemSettings.refreshInterval || 300;
+        updateCountdownDisplay();
+        applySettingsToUI();
+        updateAllVisuals();
+        if (notifyIfUpdated) {
+          showToast('Data dashboard diperbarui real-time dari Firebase.', 'success');
+        }
+      }
+      return changed;
     }
 
     function attachFirebaseListener() {
@@ -809,37 +866,8 @@
         const isInitial = !hasReceivedCloudSnapshot;
         hasReceivedCloudSnapshot = true;
 
-        if (Array.isArray(cloudVal.poskoList) && cloudVal.poskoList.length > 0) {
-          poskoList = cloudVal.poskoList.map(normalizePoskoRecord);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
-          } catch (e) {}
-        }
-
-        if (cloudVal.settings && typeof cloudVal.settings === 'object') {
-          systemSettings = { ...DEFAULT_SETTINGS, ...cloudVal.settings };
-          try {
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
-          } catch (e) {}
-        }
-
-        if (cloudVal.updatedAt) {
-          latestCloudStamp = String(cloudVal.updatedAt);
-        }
-
-        if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
-          activeScope = 'ALL';
-        }
-
-        countdownSeconds = systemSettings.refreshInterval || 300;
-        updateCountdownDisplay();
-        applySettingsToUI();
-        updateAllVisuals();
+        applyCloudPayload(cloudVal, !isInitial);
         setCloudPill(true, 'LIVE CLOUD');
-
-        if (!isInitial) {
-          showToast('Data dashboard diperbarui real-time dari Firebase.', 'success');
-        }
       }, (error) => {
         console.warn('Listener Firebase gagal aktif:', error);
         setCloudPill(false, 'CACHE LOKAL');
@@ -856,7 +884,9 @@
       attachFirebaseListener();
 
       if (syncChannel) {
-        syncChannel.postMessage({ type: 'DASHBOARD_REQUEST_SYNC' });
+        try {
+          syncChannel.postMessage({ type: 'DASHBOARD_REQUEST_SYNC' });
+        } catch (e) {}
       }
     });
 
@@ -882,6 +912,7 @@
           if (event.data.updatedAt) {
             latestCloudStamp = String(event.data.updatedAt);
           }
+          saveLocalCache();
           if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
             activeScope = 'ALL';
           }
@@ -978,15 +1009,8 @@
 
       dbRef.once('value').then((snapshot) => {
         const val = snapshot.val();
-        if (val && Array.isArray(val.poskoList) && val.poskoList.length > 0) {
-          poskoList = val.poskoList.map(normalizePoskoRecord);
-          if (val.settings) systemSettings = { ...DEFAULT_SETTINGS, ...val.settings };
-          if (val.updatedAt) latestCloudStamp = String(val.updatedAt);
-          if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
-            activeScope = 'ALL';
-          }
-          applySettingsToUI();
-          updateAllVisuals();
+        if (val && applyCloudPayload(val, false)) {
+          hasReceivedCloudSnapshot = true;
           setCloudPill(true, 'LIVE CLOUD');
           showToast('Data Pusdalops PB berhasil disinkronkan dari Firebase.', 'success');
         } else {
@@ -1007,7 +1031,7 @@
       const currentVal = activeScope;
       const optionsHtml = [
         `<option value="ALL" class="bg-[#061229] text-white">Semua Posko (${poskoList.length})</option>`,
-        ...poskoList.map(p => `<option value="${p.id}" class="bg-[#061229] text-white">${p.nama}</option>`)
+        ...poskoList.map(p => `<option value="${escapeHtml(p.id)}" class="bg-[#061229] text-white">${escapeHtml(p.nama)}</option>`)
       ].join('');
       select.innerHTML = optionsHtml;
       select.value = poskoList.some(p => p.id === currentVal) ? currentVal : 'ALL';
@@ -1023,7 +1047,7 @@
 
       select.innerHTML = [
         '<option value="ALL">Semua Wilayah</option>',
-        ...uniqueWilayah.map(w => `<option value="${w}">${w}</option>`)
+        ...uniqueWilayah.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`)
       ].join('');
       select.value = uniqueWilayah.includes(currentVal) ? currentVal : 'ALL';
     }
@@ -1061,7 +1085,7 @@
         btnResetScope.classList.remove('inline-flex');
       } else {
         const selected = poskoList.find(p => p.id === activeScope);
-        badge.innerHTML = `<i class="fa-solid fa-filter"></i> Filter Aktif: ${selected ? selected.nama : ''}`;
+        badge.innerHTML = `<i class="fa-solid fa-filter"></i> Filter Aktif: ${escapeHtml(selected ? selected.nama : '')}`;
         badge.classList.remove('hidden');
         badge.classList.add('inline-flex');
         btnResetScope.classList.remove('hidden');
@@ -1254,7 +1278,7 @@
             <div
               style="height: ${heightPct}%"
               class="bar-fill w-full max-w-[38px] rounded-t-lg bg-gradient-to-b ${item.gradient} shadow-lg relative overflow-hidden border-t border-white/40"
-              title="${item.label}: ${item.value} Jiwa${extraTitle}"
+              title="${escapeHtml(item.label)}: ${item.value} Jiwa${escapeHtml(extraTitle)}"
             >
               <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition"></div>
             </div>
@@ -1273,8 +1297,8 @@
           `
           : '';
         return `
-          <div title="${item.label}" class="flex flex-col items-center justify-start">
-            <span class="line-clamp-2 font-bold text-slate-100">${item.shortLabel}</span>
+          <div title="${escapeHtml(item.label)}" class="flex flex-col items-center justify-start">
+            <span class="line-clamp-2 font-bold text-slate-100">${escapeHtml(item.shortLabel)}</span>
             ${lpHtml}
           </div>
         `;
@@ -1328,7 +1352,7 @@
           <div class="flex items-start gap-2">
             <span class="w-2.5 h-2.5 rounded-full ${cat.dot} mt-1 flex-shrink-0 shadow-sm"></span>
             <div class="leading-tight">
-              <p class="font-bold text-slate-100 text-[11px]">${cat.name}</p>
+              <p class="font-bold text-slate-100 text-[11px]">${escapeHtml(cat.name)}</p>
               <p class="text-[10px] text-slate-300 font-medium">${cat.value.toLocaleString('id-ID')} Jiwa <span class="text-slate-400">(${pct}%)</span></p>
             </div>
           </div>
@@ -1382,30 +1406,30 @@
 
           return `
             <tr
-              onclick="toggleRowSelection('${p.id}')"
+              onclick="toggleRowSelection('${escapeHtml(p.id)}')"
               class="cursor-pointer transition-colors ${isSelected ? 'bg-blue-600/30 border-l-4 border-l-amber-400' : 'hover:bg-blue-900/35'}"
             >
               <td class="py-3 px-4 text-center font-mono font-bold text-slate-300">${rowNum}</td>
               <td class="py-3 px-4 font-bold text-white">
                 <div class="flex items-center gap-2">
-                  <span>${p.nama}</span>
+                  <span>${escapeHtml(p.nama)}</span>
                   ${p.isNew ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">New</span>' : ''}
                 </div>
               </td>
-              <td class="py-3 px-4 text-slate-200">${p.wilayah}</td>
+              <td class="py-3 px-4 text-slate-200">${escapeHtml(p.wilayah)}</td>
               <td class="py-3 px-4 text-right font-mono font-bold text-cyan-300">${terdataPosko.toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-right font-mono font-bold text-sky-300">${jiwa.toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-right font-mono font-semibold text-emerald-300">${Number(p.kk || 0).toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-right font-mono font-bold text-amber-300">${rTotal.toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-right font-mono font-bold text-rose-300">${keluarPosko.toLocaleString('id-ID')}</td>
               <td class="py-3 px-4 text-slate-200">
-                <div>${p.koordinator}</div>
-                ${p.kontak ? `<div class="text-[11px] font-mono text-slate-400">${p.kontak}</div>` : ''}
+                <div>${escapeHtml(p.koordinator)}</div>
+                ${p.kontak ? `<div class="text-[11px] font-mono text-slate-400">${escapeHtml(p.kontak)}</div>` : ''}
               </td>
               <td class="py-3 px-4 text-center">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusClass}">${status}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusClass}">${escapeHtml(status)}</span>
               </td>
-              <td class="py-3 px-4 font-mono text-xs text-slate-300">${p.updatedAt}</td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-300">${escapeHtml(p.updatedAt)}</td>
             </tr>
           `;
         }).join('');
@@ -1460,18 +1484,18 @@
             <td colspan="2" class="py-3 px-4 text-left text-white">
               <div class="flex items-center gap-2">
                 <i class="fa-solid fa-calculator text-amber-400 text-xs"></i>
-                <span>${target.label}</span>
+                <span>${escapeHtml(target.label)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${target.badgeClass}">${subset.length} Posko</span>
               </div>
             </td>
-            <td class="py-3 px-4 text-slate-300 font-semibold">${target.wilayah}</td>
+            <td class="py-3 px-4 text-slate-300 font-semibold">${escapeHtml(target.wilayah)}</td>
             <td class="py-3 px-4 text-right font-mono font-extrabold text-cyan-300">${sumTerdata.toLocaleString('id-ID')}</td>
             <td class="py-3 px-4 text-right font-mono font-extrabold text-sky-300">${sumMenetap.toLocaleString('id-ID')}</td>
             <td class="py-3 px-4 text-right font-mono font-extrabold text-emerald-300">${sumKk.toLocaleString('id-ID')}</td>
             <td class="py-3 px-4 text-right font-mono font-extrabold text-amber-300">${sumRentan.toLocaleString('id-ID')}</td>
             <td class="py-3 px-4 text-right font-mono font-extrabold text-rose-300">${sumKeluar.toLocaleString('id-ID')}</td>
             <td colspan="3" class="py-3 px-4 text-right text-[11px] font-medium text-slate-400">
-              Rekapitulasi Wilayah ${target.wilayah}
+              Rekapitulasi Wilayah ${escapeHtml(target.wilayah)}
             </td>
           </tr>
         `;
@@ -1507,7 +1531,7 @@
 
       const toast = document.createElement('div');
       toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold backdrop-filter backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${escapeHtml(message)}</span>`;
 
       container.appendChild(toast);
       setTimeout(() => {
@@ -1519,9 +1543,3 @@
   </script>
 </body>
 </html>
-```[cite: 4, 5]
-
-<ElicitationsGroup message="Jika ada hal lanjutan yang ingin disesuaikan pada dashboard atau admin panel:">
-  <Elicitation label="Update admin panel juga" query="Tambahkan juga field input manual Total Pengungsi Keluar Posko dan rincian L/P di halaman admin agar sinkron dengan index_3.html."/>
-  <Elicitation label="Cek badge LIVE CLOUD" query="Status di pojok kanan atas masih CACHE LOKAL atau MENUNGGU DATA. Bagaimana cara memastikan koneksi Firebase Realtime Database aktif?"/>
-</ElicitationsGroup>
