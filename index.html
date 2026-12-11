@@ -687,9 +687,9 @@
     function normalizePoskoRecord(raw) {
       const safeRaw = (raw && typeof raw === 'object') ? raw : {};
       const r = safeRaw.rincian || {};
-      const bumilMenyusui = Number(r.bumilMenyusui ?? ((safeRaw.rentan?.ibuHamil || 0) + (safeRaw.rentan?.menyusui || 0)));
+      const bumilMenyusui = Math.max(0, Number(r.bumilMenyusui ?? ((safeRaw.rentan?.ibuHamil || 0) + (safeRaw.rentan?.menyusui || 0))));
       const rawIbuHamil = Number(r.ibuHamilOnly ?? safeRaw.rentan?.ibuHamil ?? 0);
-      const ibuHamilOnly = Math.min(Math.max(0, rawIbuHamil), Math.max(0, bumilMenyusui));
+      const ibuHamilOnly = Math.min(Math.max(0, rawIbuHamil), bumilMenyusui);
 
       const bayiPair = splitGenderPair(r, 'bayi0_11', safeRaw.demografi?.bayi ?? 0);
       const balitaPair = splitGenderPair(r, 'balita12_59', safeRaw.demografi?.balita ?? 0);
@@ -698,8 +698,8 @@
       const disabilitasPair = splitGenderPair(r, 'disabilitas', safeRaw.rentan?.disabilitas ?? 0);
       const lansiaPair = splitGenderPair(r, 'lansia60Plus', safeRaw.demografi?.lansia ?? 0);
 
-      const laki18_59 = Number(r.laki18_59 ?? safeRaw.demografi?.laki ?? 0);
-      const perempuan18_59 = Number(r.perempuan18_59 ?? safeRaw.demografi?.perempuan ?? 0);
+      const laki18_59 = Math.max(0, Number(r.laki18_59 ?? safeRaw.demografi?.laki ?? 0));
+      const perempuan18_59 = Math.max(0, Number(r.perempuan18_59 ?? safeRaw.demografi?.perempuan ?? 0));
       const bayi0_11 = bayiPair.L + bayiPair.P;
       const balita12_59 = balitaPair.L + balitaPair.P;
       const anak5_12 = anakPair.L + anakPair.P;
@@ -727,6 +727,8 @@
         kontak: String(safeRaw.kontak || ''),
         updatedAt: String(safeRaw.updatedAt || '-'),
         status: safeRaw.status || 'Aktif',
+        kk: Math.max(0, Number(safeRaw.kk || 0)),
+        kapasitasTersisa: Math.max(0, Number(safeRaw.kapasitasTersisa || 0)),
         totalTerdataPosko,
         totalKeluarPosko,
         deltaJiwa: Number(safeRaw.deltaJiwa ?? 0),
@@ -768,16 +770,16 @@
 
     function calculatePoskoTotalJiwa(p) {
       const r = p.rincian || {};
-      const bayi = Number(r.bayi0_11L || 0) + Number(r.bayi0_11P || 0);
-      const balita = Number(r.balita12_59L || 0) + Number(r.balita12_59P || 0);
-      const anak = Number(r.anak5_12L || 0) + Number(r.anak5_12P || 0);
-      const remaja = Number(r.remaja13_17L || 0) + Number(r.remaja13_17P || 0);
-      const lansia = Number(r.lansia60PlusL || 0) + Number(r.lansia60PlusP || 0);
+      const bayi = Math.max(0, Number(r.bayi0_11L || 0)) + Math.max(0, Number(r.bayi0_11P || 0));
+      const balita = Math.max(0, Number(r.balita12_59L || 0)) + Math.max(0, Number(r.balita12_59P || 0));
+      const anak = Math.max(0, Number(r.anak5_12L || 0)) + Math.max(0, Number(r.anak5_12P || 0));
+      const remaja = Math.max(0, Number(r.remaja13_17L || 0)) + Math.max(0, Number(r.remaja13_17P || 0));
+      const lansia = Math.max(0, Number(r.lansia60PlusL || 0)) + Math.max(0, Number(r.lansia60PlusP || 0));
 
       return Math.max(
         0,
-        Number(r.laki18_59 || 0) +
-        Number(r.perempuan18_59 || 0) +
+        Math.max(0, Number(r.laki18_59 || 0)) +
+        Math.max(0, Number(r.perempuan18_59 || 0)) +
         bayi +
         balita +
         anak +
@@ -788,15 +790,15 @@
 
     function calculatePoskoRentanTotal(p) {
       const r = p.rincian || {};
-      const bayi = Number(r.bayi0_11L || 0) + Number(r.bayi0_11P || 0);
-      const balita = Number(r.balita12_59L || 0) + Number(r.balita12_59P || 0);
-      const disabilitas = Number(r.disabilitasL || 0) + Number(r.disabilitasP || 0);
-      const lansia = Number(r.lansia60PlusL || 0) + Number(r.lansia60PlusP || 0);
+      const bayi = Math.max(0, Number(r.bayi0_11L || 0)) + Math.max(0, Number(r.bayi0_11P || 0));
+      const balita = Math.max(0, Number(r.balita12_59L || 0)) + Math.max(0, Number(r.balita12_59P || 0));
+      const disabilitas = Math.max(0, Number(r.disabilitasL || 0)) + Math.max(0, Number(r.disabilitasP || 0));
+      const lansia = Math.max(0, Number(r.lansia60PlusL || 0)) + Math.max(0, Number(r.lansia60PlusP || 0));
 
       return (
         bayi +
         balita +
-        Number(r.bumilMenyusui || 0) +
+        Math.max(0, Number(r.bumilMenyusui || 0)) +
         disabilitas +
         lansia
       );
@@ -806,6 +808,13 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(poskoList));
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
+      } catch (e) {}
+    }
+
+    function requestSyncFromAdmin() {
+      if (!syncChannel) return;
+      try {
+        syncChannel.postMessage({ type: 'DASHBOARD_REQUEST_SYNC' });
       } catch (e) {}
     }
 
@@ -844,7 +853,7 @@
         if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
           activeScope = 'ALL';
         }
-        countdownSeconds = systemSettings.refreshInterval || 300;
+        countdownSeconds = Math.max(30, Number(systemSettings.refreshInterval) || 300);
         updateCountdownDisplay();
         applySettingsToUI();
         updateAllVisuals();
@@ -877,17 +886,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadDataFromStorage();
       loadSettingsFromStorage();
-      countdownSeconds = systemSettings.refreshInterval || 300;
+      countdownSeconds = Math.max(30, Number(systemSettings.refreshInterval) || 300);
       applySettingsToUI();
       updateAllVisuals();
       startLiveClockAndCountdown();
       attachFirebaseListener();
-
-      if (syncChannel) {
-        try {
-          syncChannel.postMessage({ type: 'DASHBOARD_REQUEST_SYNC' });
-        } catch (e) {}
-      }
+      requestSyncFromAdmin();
     });
 
     window.addEventListener('storage', (event) => {
@@ -904,9 +908,9 @@
 
     if (syncChannel) {
       syncChannel.onmessage = (event) => {
-        if (event.data && event.data.type === 'POSKO_SYNC' && Array.isArray(event.data.poskoList)) {
+        if (event.data && event.data.type === 'POSKO_SYNC' && Array.isArray(event.data.poskoList) && event.data.poskoList.length > 0) {
           poskoList = event.data.poskoList.map(normalizePoskoRecord);
-          if (event.data.settings) {
+          if (event.data.settings && typeof event.data.settings === 'object') {
             systemSettings = { ...DEFAULT_SETTINGS, ...event.data.settings };
           }
           if (event.data.updatedAt) {
@@ -963,7 +967,8 @@
         updateClockDisplay();
         countdownSeconds--;
         if (countdownSeconds < 0) {
-          countdownSeconds = systemSettings.refreshInterval || 300;
+          countdownSeconds = Math.max(30, Number(systemSettings.refreshInterval) || 300);
+          requestSyncFromAdmin();
           updateAllVisuals();
         }
         updateCountdownDisplay();
@@ -971,8 +976,8 @@
     }
 
     function updateCountdownDisplay() {
-      const mins = String(Math.floor(countdownSeconds / 60)).padStart(2, '0');
-      const secs = String(countdownSeconds % 60).padStart(2, '0');
+      const mins = String(Math.floor(Math.max(0, countdownSeconds) / 60)).padStart(2, '0');
+      const secs = String(Math.max(0, countdownSeconds) % 60).padStart(2, '0');
       document.getElementById('countdown-timer').textContent = `${mins}:${secs}`;
     }
 
@@ -1004,8 +1009,9 @@
     function manualRefresh() {
       const icon = document.getElementById('refresh-icon');
       icon.classList.add('fa-spin');
-      countdownSeconds = systemSettings.refreshInterval || 300;
+      countdownSeconds = Math.max(30, Number(systemSettings.refreshInterval) || 300);
       updateCountdownDisplay();
+      requestSyncFromAdmin();
 
       dbRef.once('value').then((snapshot) => {
         const val = snapshot.val();
@@ -1125,24 +1131,24 @@
         const r = p.rincian || {};
         totalTerdataPosko += calculatePoskoTerdataPosko(p);
         totalJiwa += calculatePoskoTotalJiwa(p);
-        totalKk += Number(p.kk || 0);
+        totalKk += Math.max(0, Number(p.kk || 0));
         totalRentan += calculatePoskoRentanTotal(p);
 
-        const bayiL = Number(r.bayi0_11L || 0);
-        const bayiP = Number(r.bayi0_11P || 0);
-        const balitaL = Number(r.balita12_59L || 0);
-        const balitaP = Number(r.balita12_59P || 0);
-        const anakL = Number(r.anak5_12L || 0);
-        const anakP = Number(r.anak5_12P || 0);
-        const remajaL = Number(r.remaja13_17L || 0);
-        const remajaP = Number(r.remaja13_17P || 0);
-        const disL = Number(r.disabilitasL || 0);
-        const disP = Number(r.disabilitasP || 0);
-        const lansiaL = Number(r.lansia60PlusL || 0);
-        const lansiaP = Number(r.lansia60PlusP || 0);
+        const bayiL = Math.max(0, Number(r.bayi0_11L || 0));
+        const bayiP = Math.max(0, Number(r.bayi0_11P || 0));
+        const balitaL = Math.max(0, Number(r.balita12_59L || 0));
+        const balitaP = Math.max(0, Number(r.balita12_59P || 0));
+        const anakL = Math.max(0, Number(r.anak5_12L || 0));
+        const anakP = Math.max(0, Number(r.anak5_12P || 0));
+        const remajaL = Math.max(0, Number(r.remaja13_17L || 0));
+        const remajaP = Math.max(0, Number(r.remaja13_17P || 0));
+        const disL = Math.max(0, Number(r.disabilitasL || 0));
+        const disP = Math.max(0, Number(r.disabilitasP || 0));
+        const lansiaL = Math.max(0, Number(r.lansia60PlusL || 0));
+        const lansiaP = Math.max(0, Number(r.lansia60PlusP || 0));
 
-        sumCat.laki18_59 += Number(r.laki18_59 || 0);
-        sumCat.perempuan18_59 += Number(r.perempuan18_59 || 0);
+        sumCat.laki18_59 += Math.max(0, Number(r.laki18_59 || 0));
+        sumCat.perempuan18_59 += Math.max(0, Number(r.perempuan18_59 || 0));
         sumCat.bayi0_11L += bayiL;
         sumCat.bayi0_11P += bayiP;
         sumCat.bayi0_11 += bayiL + bayiP;
@@ -1159,7 +1165,7 @@
         sumCat.remaja13_17P += remajaP;
         sumCat.remaja13_17 += remajaL + remajaP;
 
-        sumCat.bumilMenyusui += Number(r.bumilMenyusui || 0);
+        sumCat.bumilMenyusui += Math.max(0, Number(r.bumilMenyusui || 0));
 
         sumCat.disabilitasL += disL;
         sumCat.disabilitasP += disP;
@@ -1181,7 +1187,7 @@
       document.getElementById('kpi-rentan-pct').textContent = `${pctRentan}% Jiwa`;
 
       const activePoskoCount = dataset.filter(p => (p.status || 'Aktif') !== 'Ditutup').length;
-      document.getElementById('kpi-posko-aktif').textContent = activePoskoCount;
+      document.getElementById('kpi-posko-aktif').textContent = activePoskoCount.toLocaleString('id-ID');
 
       renderRincianChart(sumCat);
       renderRentanDonut(sumCat, totalRentan);
@@ -1258,14 +1264,15 @@
       const maxVal = Math.max(...items.map(i => i.value), 100);
       const yMax = Math.ceil(maxVal / 100) * 100;
 
-      document.getElementById('y-max').textContent = yMax;
-      document.getElementById('y-75').textContent = Math.round(yMax * 0.75);
-      document.getElementById('y-50').textContent = Math.round(yMax * 0.5);
-      document.getElementById('y-25').textContent = Math.round(yMax * 0.25);
+      document.getElementById('y-max').textContent = yMax.toLocaleString('id-ID');
+      document.getElementById('y-75').textContent = Math.round(yMax * 0.75).toLocaleString('id-ID');
+      document.getElementById('y-50').textContent = Math.round(yMax * 0.5).toLocaleString('id-ID');
+      document.getElementById('y-25').textContent = Math.round(yMax * 0.25).toLocaleString('id-ID');
+      document.getElementById('y-0').textContent = '0';
 
       const barsEl = document.getElementById('rincian-bars');
       barsEl.innerHTML = items.map(item => {
-        const heightPct = Math.max((item.value / yMax) * 100, 3);
+        const heightPct = item.value > 0 ? Math.max((item.value / yMax) * 100, 3) : 0;
         const extraTitle = item.genderBreakdown
           ? ` (L : ${item.genderBreakdown.L}, P : ${item.genderBreakdown.P})`
           : '';
@@ -1277,8 +1284,8 @@
             </div>
             <div
               style="height: ${heightPct}%"
-              class="bar-fill w-full max-w-[38px] rounded-t-lg bg-gradient-to-b ${item.gradient} shadow-lg relative overflow-hidden border-t border-white/40"
-              title="${escapeHtml(item.label)}: ${item.value} Jiwa${escapeHtml(extraTitle)}"
+              class="bar-fill w-full max-w-[38px] rounded-t-lg bg-gradient-to-b ${item.gradient} shadow-lg relative overflow-hidden ${item.value > 0 ? 'border-t border-white/40' : ''}"
+              title="${escapeHtml(item.label)}: ${item.value.toLocaleString('id-ID')} Jiwa${escapeHtml(extraTitle)}"
             >
               <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition"></div>
             </div>
@@ -1325,7 +1332,8 @@
 
       if (total > 0) {
         categories.forEach(cat => {
-          const pct = cat.value / total;
+          const pct = Math.max(0, cat.value) / total;
+          if (pct <= 0) return;
           const dashArray = `${pct * circumference} ${circumference}`;
           const dashOffset = -cumulativePercent * circumference;
           cumulativePercent += pct;
