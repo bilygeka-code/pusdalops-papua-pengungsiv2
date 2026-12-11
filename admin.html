@@ -246,7 +246,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300 bg-[#081838]/90 px-4 py-2.5 rounded-xl border border-blue-400/20">
         <span>
           <i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>
-          <strong>Update Cepat Lapangan:</strong> Gunakan tombol <strong>+1 / -1</strong> atau <strong>+5 / -5</strong> untuk Pengungsi Menetap & KK, atau klik ikon <i class="fa-solid fa-pen-to-square text-amber-300"></i> untuk edit manual <strong>Total Pengungsi Terdata di Posko</strong> & rincian kategori Pengungsi Menetap.
+          <strong>Update Cepat Lapangan:</strong> Gunakan tombol <strong>+1 / -1</strong> atau <strong>+5 / -5</strong> untuk Pengungsi Menetap & KK, atau klik ikon <i class="fa-solid fa-pen-to-square text-amber-300"></i> untuk edit manual <strong>Total Pengungsi Terdata di Posko</strong> & rincian kategori (L & P) Pengungsi Menetap.
         </span>
         <button type="button" onclick="openPoskoModal()" class="text-emerald-300 hover:text-emerald-200 font-bold whitespace-nowrap">+ Tambah Posko</button>
       </div>
@@ -317,7 +317,7 @@
             <i class="fa-regular fa-copy"></i> Salin Teks WA
           </button>
         </div>
-        <p class="text-xs text-slate-300">Format laporan otomatis disusun berdasarkan data terkini (rincian kategori hanya pada Pengungsi Menetap; Ibu Hamil tidak dihitung dalam Pengungsi Menetap; Total Pengungsi Terdata di Posko sesuai input manual).</p>
+        <p class="text-xs text-slate-300">Format laporan otomatis disusun berdasarkan data terkini (rincian kategori L/P hanya pada Pengungsi Menetap; Ibu Hamil tidak dihitung dalam Pengungsi Menetap; Total Pengungsi Terdata di Posko sesuai input manual).</p>
         <textarea id="wa-report-preview" rows="20" readonly aria-label="Pratinjau Laporan WhatsApp" class="w-full bg-[#050e21] border border-emerald-500/30 rounded-xl p-3.5 font-mono text-xs text-emerald-100 leading-relaxed focus:outline-none"></textarea>
       </div>
 
@@ -329,7 +329,7 @@
 
           <div class="p-3.5 rounded-xl bg-[#071530] border border-blue-400/20 space-y-2">
             <p class="text-xs font-bold text-white">1. Unduh Laporan Spreadsheet (CSV / Excel)</p>
-            <p class="text-[11px] text-slate-400">Mengekspor Total Pengungsi Terdata di Posko, Pengungsi Menetap, dan rincian kategori ke format CSV untuk Microsoft Excel.</p>
+            <p class="text-[11px] text-slate-400">Mengekspor Total Pengungsi Terdata di Posko, Pengungsi Menetap, dan rincian kategori (L & P) ke format CSV untuk Microsoft Excel.</p>
             <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-file-csv"></i> Download File CSV
             </button>
@@ -395,7 +395,7 @@
 
   <!-- MODAL POSKO -->
   <div id="posko-modal" onclick="handleBackdropClick(event)" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="glass-panel w-full max-w-3xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden">
+    <div class="glass-panel w-full max-w-4xl rounded-2xl border border-blue-400/40 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <i class="fa-solid fa-tent text-amber-400 text-lg"></i>
@@ -406,7 +406,7 @@
         </button>
       </div>
 
-      <form id="posko-form" onsubmit="savePoskoData(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="posko-form" onsubmit="savePoskoData(event)" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="form-id" />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -472,50 +472,122 @@
           </div>
         </div>
 
+        <!-- RINCIAN KATEGORI PENGUNGSI MENETAP (DENGAN L & P) -->
         <div class="p-3.5 rounded-xl bg-blue-950/50 border border-blue-400/20 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian Kategori Pengungsi Menetap</p>
+            <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Rincian Kategori Pengungsi Menetap (Laki-laki & Perempuan)</p>
             <span class="text-[11px] text-sky-300 font-mono">
               Pratinjau Pengungsi Menetap: <strong id="form-preview-total">0</strong> Jiwa
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            <div>
-              <label for="form-laki-18-59" class="block text-[11px] text-slate-200 font-semibold mb-1">LAKI-LAKI (18-59 Thn)</label>
-              <input type="number" id="form-laki-18-59" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Dewasa Laki-laki -->
+            <div class="bg-[#061229]/75 border border-blue-400/25 rounded-xl p-2.5">
+              <label for="form-laki-18-59" class="block text-[11px] text-sky-200 font-bold mb-1.5">LAKI-LAKI (18-59 Thn)</label>
+              <input type="number" id="form-laki-18-59" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-blue-400/35 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
             </div>
-            <div>
-              <label for="form-perempuan-18-59" class="block text-[11px] text-slate-200 font-semibold mb-1">PEREMPUAN (18-59 Thn)</label>
-              <input type="number" id="form-perempuan-18-59" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Dewasa Perempuan -->
+            <div class="bg-[#061229]/75 border border-pink-400/25 rounded-xl p-2.5">
+              <label for="form-perempuan-18-59" class="block text-[11px] text-pink-200 font-bold mb-1.5">PEREMPUAN (18-59 Thn)</label>
+              <input type="number" id="form-perempuan-18-59" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-pink-400/35 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-pink-400 focus:outline-none" />
             </div>
-            <div>
-              <label for="form-bayi-0-11" class="block text-[11px] text-slate-200 font-semibold mb-1">BAYI (0-11 Bulan)</label>
-              <input type="number" id="form-bayi-0-11" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Bayi 0-11 Bulan (L & P) -->
+            <div class="bg-[#061229]/75 border border-blue-400/25 rounded-xl p-2.5">
+              <p class="text-[11px] text-slate-200 font-bold mb-1.5">BAYI (0-11 Bulan)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="form-bayi-0-11-l" class="block text-[10px] font-bold text-sky-300 mb-0.5">L (Laki-laki)</label>
+                  <input type="number" id="form-bayi-0-11-l" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-sky-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="form-bayi-0-11-p" class="block text-[10px] font-bold text-pink-300 mb-0.5">P (Perempuan)</label>
+                  <input type="number" id="form-bayi-0-11-p" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-pink-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-pink-400 focus:outline-none" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="form-balita-12-59" class="block text-[11px] text-emerald-300 font-semibold mb-1">BALITA (12-59 Bulan)</label>
-              <input type="number" id="form-balita-12-59" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-emerald-400/40 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Balita 12-59 Bulan (L & P) -->
+            <div class="bg-[#061229]/75 border border-emerald-400/30 rounded-xl p-2.5">
+              <p class="text-[11px] text-emerald-300 font-bold mb-1.5">BALITA (12-59 Bulan)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="form-balita-12-59-l" class="block text-[10px] font-bold text-sky-300 mb-0.5">L (Laki-laki)</label>
+                  <input type="number" id="form-balita-12-59-l" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-sky-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="form-balita-12-59-p" class="block text-[10px] font-bold text-pink-300 mb-0.5">P (Perempuan)</label>
+                  <input type="number" id="form-balita-12-59-p" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-pink-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-pink-400 focus:outline-none" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="form-anak-5-12" class="block text-[11px] text-slate-200 font-semibold mb-1">ANAK-ANAK (5-12 Thn)</label>
-              <input type="number" id="form-anak-5-12" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Anak-anak 5-12 Thn (L & P) -->
+            <div class="bg-[#061229]/75 border border-blue-400/25 rounded-xl p-2.5">
+              <p class="text-[11px] text-slate-200 font-bold mb-1.5">ANAK-ANAK (5-12 Thn)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="form-anak-5-12-l" class="block text-[10px] font-bold text-sky-300 mb-0.5">L (Laki-laki)</label>
+                  <input type="number" id="form-anak-5-12-l" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-sky-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="form-anak-5-12-p" class="block text-[10px] font-bold text-pink-300 mb-0.5">P (Perempuan)</label>
+                  <input type="number" id="form-anak-5-12-p" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-pink-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-pink-400 focus:outline-none" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="form-remaja-13-17" class="block text-[11px] text-slate-200 font-semibold mb-1">REMAJA (13-17 Thn)</label>
-              <input type="number" id="form-remaja-13-17" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Remaja 13-17 Thn (L & P) -->
+            <div class="bg-[#061229]/75 border border-blue-400/25 rounded-xl p-2.5">
+              <p class="text-[11px] text-slate-200 font-bold mb-1.5">REMAJA (13-17 Thn)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="form-remaja-13-17-l" class="block text-[10px] font-bold text-sky-300 mb-0.5">L (Laki-laki)</label>
+                  <input type="number" id="form-remaja-13-17-l" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-sky-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="form-remaja-13-17-p" class="block text-[10px] font-bold text-pink-300 mb-0.5">P (Perempuan)</label>
+                  <input type="number" id="form-remaja-13-17-p" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-pink-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-pink-400 focus:outline-none" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="form-bumil-menyusui" class="block text-[11px] text-amber-300 font-semibold mb-1">IBU HAMIL & MENYUSUI (Khusus)</label>
-              <input type="number" id="form-bumil-menyusui" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-amber-400/40 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Ibu Hamil & Menyusui (Khusus) -->
+            <div class="bg-[#061229]/75 border border-amber-400/30 rounded-xl p-2.5">
+              <label for="form-bumil-menyusui" class="block text-[11px] text-amber-300 font-bold mb-1.5">IBU HAMIL & MENYUSUI (Khusus)</label>
+              <input type="number" id="form-bumil-menyusui" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-amber-400/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:border-amber-400 focus:outline-none" />
             </div>
-            <div>
-              <label for="form-disabilitas" class="block text-[11px] text-teal-300 font-semibold mb-1">DISABILITAS (Khusus)</label>
-              <input type="number" id="form-disabilitas" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-teal-400/40 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Disabilitas (Khusus) (L & P) -->
+            <div class="bg-[#061229]/75 border border-teal-400/30 rounded-xl p-2.5">
+              <p class="text-[11px] text-teal-300 font-bold mb-1.5">DISABILITAS (Khusus)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="form-disabilitas-l" class="block text-[10px] font-bold text-sky-300 mb-0.5">L (Laki-laki)</label>
+                  <input type="number" id="form-disabilitas-l" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-sky-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="form-disabilitas-p" class="block text-[10px] font-bold text-pink-300 mb-0.5">P (Perempuan)</label>
+                  <input type="number" id="form-disabilitas-p" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-pink-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-pink-400 focus:outline-none" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="form-lansia-60" class="block text-[11px] text-slate-200 font-semibold mb-1">LANSIA (+60 Thn)</label>
-              <input type="number" id="form-lansia-60" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Lansia +60 Thn (L & P) -->
+            <div class="bg-[#061229]/75 border border-blue-400/25 rounded-xl p-2.5">
+              <p class="text-[11px] text-slate-200 font-bold mb-1.5">LANSIA (+60 Thn)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="form-lansia-60-l" class="block text-[10px] font-bold text-sky-300 mb-0.5">L (Laki-laki)</label>
+                  <input type="number" id="form-lansia-60-l" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-sky-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="form-lansia-60-p" class="block text-[10px] font-bold text-pink-300 mb-0.5">P (Perempuan)</label>
+                  <input type="number" id="form-lansia-60-p" min="0" required value="0" oninput="updateModalTotalPreview()" class="w-full bg-[#040c1d] border border-pink-400/35 rounded-lg px-2 py-1 text-xs font-mono text-white focus:border-pink-400 focus:outline-none" />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -593,8 +665,22 @@
         deltaJiwa: 5,
         deltaKk: 1,
         rincian: {
-          laki18_59: 265, perempuan18_59: 278, bayi0_11: 38, balita12_59: 16, anak5_12: 112,
-          remaja13_17: 96, bumilMenyusui: 44, ibuHamilOnly: 14, disabilitas: 8, lansia60Plus: 30
+          laki18_59: 265,
+          perempuan18_59: 278,
+          bayi0_11L: 19,
+          bayi0_11P: 19,
+          balita12_59L: 8,
+          balita12_59P: 8,
+          anak5_12L: 56,
+          anak5_12P: 56,
+          remaja13_17L: 48,
+          remaja13_17P: 48,
+          bumilMenyusui: 44,
+          ibuHamilOnly: 14,
+          disabilitasL: 4,
+          disabilitasP: 4,
+          lansia60PlusL: 15,
+          lansia60PlusP: 15
         }
       },
       {
@@ -612,8 +698,22 @@
         deltaJiwa: 12,
         deltaKk: 3,
         rincian: {
-          laki18_59: 48, perempuan18_59: 52, bayi0_11: 7, balita12_59: 5, anak5_12: 18,
-          remaja13_17: 14, bumilMenyusui: 11, ibuHamilOnly: 4, disabilitas: 3, lansia60Plus: 11
+          laki18_59: 48,
+          perempuan18_59: 52,
+          bayi0_11L: 4,
+          bayi0_11P: 3,
+          balita12_59L: 3,
+          balita12_59P: 2,
+          anak5_12L: 9,
+          anak5_12P: 9,
+          remaja13_17L: 7,
+          remaja13_17P: 7,
+          bumilMenyusui: 11,
+          ibuHamilOnly: 4,
+          disabilitasL: 2,
+          disabilitasP: 1,
+          lansia60PlusL: 5,
+          lansia60PlusP: 6
         }
       },
       {
@@ -631,8 +731,22 @@
         deltaJiwa: 8,
         deltaKk: 2,
         rincian: {
-          laki18_59: 64, perempuan18_59: 68, bayi0_11: 9, balita12_59: 8, anak5_12: 24,
-          remaja13_17: 18, bumilMenyusui: 15, ibuHamilOnly: 6, disabilitas: 6, lansia60Plus: 17
+          laki18_59: 64,
+          perempuan18_59: 68,
+          bayi0_11L: 5,
+          bayi0_11P: 4,
+          balita12_59L: 4,
+          balita12_59P: 4,
+          anak5_12L: 12,
+          anak5_12P: 12,
+          remaja13_17L: 9,
+          remaja13_17P: 9,
+          bumilMenyusui: 15,
+          ibuHamilOnly: 6,
+          disabilitasL: 3,
+          disabilitasP: 3,
+          lansia60PlusL: 8,
+          lansia60PlusP: 9
         }
       }
     ];
@@ -644,32 +758,56 @@
     let isRemoteUpdating = false;
     let hasAttachedDbListener = false;
 
+    function splitGenderPair(r, baseKey, legacyFallback = 0) {
+      const hasNewKeys = (r[`${baseKey}L`] !== undefined) || (r[`${baseKey}P`] !== undefined);
+      if (hasNewKeys) {
+        return {
+          L: Math.max(0, Number(r[`${baseKey}L`] || 0)),
+          P: Math.max(0, Number(r[`${baseKey}P`] || 0))
+        };
+      }
+      const singleVal = Math.max(0, Number(r[baseKey] ?? legacyFallback ?? 0));
+      const lVal = Math.ceil(singleVal / 2);
+      return { L: lVal, P: singleVal - lVal };
+    }
+
     function calculatePoskoTerdataPosko(p) {
       return Math.max(0, Number(p.totalTerdataPosko || 0));
     }
 
     function calculatePoskoTotalJiwa(p) {
       const r = p.rincian || {};
+      const bayi = Number(r.bayi0_11L || 0) + Number(r.bayi0_11P || 0);
+      const balita = Number(r.balita12_59L || 0) + Number(r.balita12_59P || 0);
+      const anak = Number(r.anak5_12L || 0) + Number(r.anak5_12P || 0);
+      const remaja = Number(r.remaja13_17L || 0) + Number(r.remaja13_17P || 0);
+      const lansia = Number(r.lansia60PlusL || 0) + Number(r.lansia60PlusP || 0);
+
       return Math.max(
         0,
         Number(r.laki18_59 || 0) +
         Number(r.perempuan18_59 || 0) +
-        Number(r.bayi0_11 || 0) +
-        Number(r.balita12_59 || 0) +
-        Number(r.anak5_12 || 0) +
-        Number(r.remaja13_17 || 0) +
-        Number(r.lansia60Plus || 0)
+        bayi +
+        balita +
+        anak +
+        remaja +
+        lansia
       );
     }
 
     function calculatePoskoRentanTotal(p) {
       const r = p.rincian || {};
+      const bayi = Number(r.bayi0_11L || 0) + Number(r.bayi0_11P || 0);
+      const balita = Number(r.balita12_59L || 0) + Number(r.balita12_59P || 0);
+      const disabilitas = Number(r.disabilitasL || 0) + Number(r.disabilitasP || 0);
+      const lansia = Number(r.lansia60PlusL || 0) + Number(r.lansia60PlusP || 0);
+
       return (
-        Number(r.bayi0_11 || 0) +
-        Number(r.balita12_59 || 0) +
+        bayi +
+        balita +
         Number(r.bumilMenyusui || 0) +
-        Number(r.disabilitas || 0) +
-        Number(r.lansia60Plus || 0)
+        disabilitas +
+        lansia
       );
     }
 
@@ -678,18 +816,39 @@
       const bumilMenyusui = Number(r.bumilMenyusui ?? ((raw.rentan?.ibuHamil || 0) + (raw.rentan?.menyusui || 0)));
       const rawIbuHamil = Number(r.ibuHamilOnly ?? raw.rentan?.ibuHamil ?? 0);
       const ibuHamilOnly = Math.min(Math.max(0, rawIbuHamil), Math.max(0, bumilMenyusui));
+
+      const bayiPair = splitGenderPair(r, 'bayi0_11', raw.demografi?.bayi ?? 0);
+      const balitaPair = splitGenderPair(r, 'balita12_59', raw.demografi?.balita ?? 0);
+      const anakPair = splitGenderPair(r, 'anak5_12', raw.demografi?.anak ?? 0);
+      const remajaPair = splitGenderPair(r, 'remaja13_17', 0);
+      const disabilitasPair = splitGenderPair(r, 'disabilitas', raw.rentan?.disabilitas ?? 0);
+      const lansiaPair = splitGenderPair(r, 'lansia60Plus', raw.demografi?.lansia ?? 0);
+
       const normalizedRincian = {
         laki18_59: Number(r.laki18_59 ?? raw.demografi?.laki ?? 0),
         perempuan18_59: Number(r.perempuan18_59 ?? raw.demografi?.perempuan ?? 0),
-        bayi0_11: Number(r.bayi0_11 ?? raw.demografi?.bayi ?? 0),
-        balita12_59: Number(r.balita12_59 ?? raw.demografi?.balita ?? 0),
-        anak5_12: Number(r.anak5_12 ?? raw.demografi?.anak ?? 0),
-        remaja13_17: Number(r.remaja13_17 ?? 0),
+        bayi0_11L: bayiPair.L,
+        bayi0_11P: bayiPair.P,
+        bayi0_11: bayiPair.L + bayiPair.P,
+        balita12_59L: balitaPair.L,
+        balita12_59P: balitaPair.P,
+        balita12_59: balitaPair.L + balitaPair.P,
+        anak5_12L: anakPair.L,
+        anak5_12P: anakPair.P,
+        anak5_12: anakPair.L + anakPair.P,
+        remaja13_17L: remajaPair.L,
+        remaja13_17P: remajaPair.P,
+        remaja13_17: remajaPair.L + remajaPair.P,
         bumilMenyusui,
         ibuHamilOnly,
-        disabilitas: Number(r.disabilitas ?? raw.rentan?.disabilitas ?? 0),
-        lansia60Plus: Number(r.lansia60Plus ?? raw.demografi?.lansia ?? 0)
+        disabilitasL: disabilitasPair.L,
+        disabilitasP: disabilitasPair.P,
+        disabilitas: disabilitasPair.L + disabilitasPair.P,
+        lansia60PlusL: lansiaPair.L,
+        lansia60PlusP: lansiaPair.P,
+        lansia60Plus: lansiaPair.L + lansiaPair.P
       };
+
       const totalJiwa = calculatePoskoTotalJiwa({ rincian: normalizedRincian });
       const rawTerdataPosko = raw.totalTerdataPosko ?? raw.totalPosko ?? raw.jiwa;
       const totalTerdataPosko = rawTerdataPosko !== undefined && rawTerdataPosko !== null && rawTerdataPosko !== ''
@@ -1076,7 +1235,7 @@
                   </p>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="openPoskoModal('${p.id}')" title="Edit Total Terdata Posko & Rincian Pengungsi Menetap" class="p-2 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white transition">
+                  <button type="button" onclick="openPoskoModal('${p.id}')" title="Edit Total Terdata Posko & Rincian Pengungsi Menetap (L/P)" class="p-2 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white transition">
                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                   </button>
                   <button type="button" onclick="deletePosko('${p.id}')" title="Hapus Posko" class="p-2 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white transition">
@@ -1157,10 +1316,17 @@
           p.rincian.perempuan18_59 -= subPerempuan;
           remSub -= subPerempuan;
 
-          for (const key of ['remaja13_17', 'anak5_12', 'balita12_59', 'bayi0_11', 'lansia60Plus']) {
+          const fallbackOrder = [
+            'remaja13_17L', 'remaja13_17P',
+            'anak5_12L', 'anak5_12P',
+            'balita12_59L', 'balita12_59P',
+            'bayi0_11L', 'bayi0_11P',
+            'lansia60PlusL', 'lansia60PlusP'
+          ];
+          for (const key of fallbackOrder) {
             if (remSub <= 0) break;
-            const take = Math.min(p.rincian[key], remSub);
-            p.rincian[key] -= take;
+            const take = Math.min(p.rincian[key] || 0, remSub);
+            p.rincian[key] = (p.rincian[key] || 0) - take;
             remSub -= take;
           }
         }
@@ -1194,13 +1360,27 @@
 
       const laki = parseInt(document.getElementById('form-laki-18-59').value, 10) || 0;
       const perempuan = parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0;
-      const bayi = parseInt(document.getElementById('form-bayi-0-11').value, 10) || 0;
-      const balita = parseInt(document.getElementById('form-balita-12-59').value, 10) || 0;
-      const anak = parseInt(document.getElementById('form-anak-5-12').value, 10) || 0;
-      const remaja = parseInt(document.getElementById('form-remaja-13-17').value, 10) || 0;
-      const lansia = parseInt(document.getElementById('form-lansia-60').value, 10) || 0;
 
-      const total = Math.max(0, laki + perempuan + bayi + balita + anak + remaja + lansia);
+      const bayiL = parseInt(document.getElementById('form-bayi-0-11-l').value, 10) || 0;
+      const bayiP = parseInt(document.getElementById('form-bayi-0-11-p').value, 10) || 0;
+      const balitaL = parseInt(document.getElementById('form-balita-12-59-l').value, 10) || 0;
+      const balitaP = parseInt(document.getElementById('form-balita-12-59-p').value, 10) || 0;
+      const anakL = parseInt(document.getElementById('form-anak-5-12-l').value, 10) || 0;
+      const anakP = parseInt(document.getElementById('form-anak-5-12-p').value, 10) || 0;
+      const remajaL = parseInt(document.getElementById('form-remaja-13-17-l').value, 10) || 0;
+      const remajaP = parseInt(document.getElementById('form-remaja-13-17-p').value, 10) || 0;
+      const lansiaL = parseInt(document.getElementById('form-lansia-60-l').value, 10) || 0;
+      const lansiaP = parseInt(document.getElementById('form-lansia-60-p').value, 10) || 0;
+
+      const total = Math.max(
+        0,
+        laki + perempuan +
+        bayiL + bayiP +
+        balitaL + balitaP +
+        anakL + anakP +
+        remajaL + remajaP +
+        lansiaL + lansiaP
+      );
       document.getElementById('form-preview-total').textContent = total.toLocaleString('id-ID');
     }
 
@@ -1227,14 +1407,20 @@
 
         document.getElementById('form-laki-18-59').value = r.laki18_59 ?? 0;
         document.getElementById('form-perempuan-18-59').value = r.perempuan18_59 ?? 0;
-        document.getElementById('form-bayi-0-11').value = r.bayi0_11 ?? 0;
-        document.getElementById('form-balita-12-59').value = r.balita12_59 ?? 0;
-        document.getElementById('form-anak-5-12').value = r.anak5_12 ?? 0;
-        document.getElementById('form-remaja-13-17').value = r.remaja13_17 ?? 0;
+        document.getElementById('form-bayi-0-11-l').value = r.bayi0_11L ?? 0;
+        document.getElementById('form-bayi-0-11-p').value = r.bayi0_11P ?? 0;
+        document.getElementById('form-balita-12-59-l').value = r.balita12_59L ?? 0;
+        document.getElementById('form-balita-12-59-p').value = r.balita12_59P ?? 0;
+        document.getElementById('form-anak-5-12-l').value = r.anak5_12L ?? 0;
+        document.getElementById('form-anak-5-12-p').value = r.anak5_12P ?? 0;
+        document.getElementById('form-remaja-13-17-l').value = r.remaja13_17L ?? 0;
+        document.getElementById('form-remaja-13-17-p').value = r.remaja13_17P ?? 0;
         document.getElementById('form-bumil-menyusui').value = r.bumilMenyusui ?? 0;
         document.getElementById('form-ibu-hamil-only').value = r.ibuHamilOnly ?? 0;
-        document.getElementById('form-disabilitas').value = r.disabilitas ?? 0;
-        document.getElementById('form-lansia-60').value = r.lansia60Plus ?? 0;
+        document.getElementById('form-disabilitas-l').value = r.disabilitasL ?? 0;
+        document.getElementById('form-disabilitas-p').value = r.disabilitasP ?? 0;
+        document.getElementById('form-lansia-60-l').value = r.lansia60PlusL ?? 0;
+        document.getElementById('form-lansia-60-p').value = r.lansia60PlusP ?? 0;
       } else {
         title.textContent = 'Tambah Posko Pengungsian Baru';
         document.getElementById('posko-form').reset();
@@ -1247,14 +1433,20 @@
         document.getElementById('form-delta-kk').value = '0';
         document.getElementById('form-laki-18-59').value = '0';
         document.getElementById('form-perempuan-18-59').value = '0';
-        document.getElementById('form-bayi-0-11').value = '0';
-        document.getElementById('form-balita-12-59').value = '0';
-        document.getElementById('form-anak-5-12').value = '0';
-        document.getElementById('form-remaja-13-17').value = '0';
+        document.getElementById('form-bayi-0-11-l').value = '0';
+        document.getElementById('form-bayi-0-11-p').value = '0';
+        document.getElementById('form-balita-12-59-l').value = '0';
+        document.getElementById('form-balita-12-59-p').value = '0';
+        document.getElementById('form-anak-5-12-l').value = '0';
+        document.getElementById('form-anak-5-12-p').value = '0';
+        document.getElementById('form-remaja-13-17-l').value = '0';
+        document.getElementById('form-remaja-13-17-p').value = '0';
         document.getElementById('form-bumil-menyusui').value = '0';
         document.getElementById('form-ibu-hamil-only').value = '0';
-        document.getElementById('form-disabilitas').value = '0';
-        document.getElementById('form-lansia-60').value = '0';
+        document.getElementById('form-disabilitas-l').value = '0';
+        document.getElementById('form-disabilitas-p').value = '0';
+        document.getElementById('form-lansia-60-l').value = '0';
+        document.getElementById('form-lansia-60-p').value = '0';
       }
 
       updateModalTotalPreview();
@@ -1283,6 +1475,19 @@
       const inputDeltaJiwa = parseInt(document.getElementById('form-delta-jiwa').value, 10) || 0;
       const inputDeltaKk = parseInt(document.getElementById('form-delta-kk').value, 10) || 0;
 
+      const bayiL = parseInt(document.getElementById('form-bayi-0-11-l').value, 10) || 0;
+      const bayiP = parseInt(document.getElementById('form-bayi-0-11-p').value, 10) || 0;
+      const balitaL = parseInt(document.getElementById('form-balita-12-59-l').value, 10) || 0;
+      const balitaP = parseInt(document.getElementById('form-balita-12-59-p').value, 10) || 0;
+      const anakL = parseInt(document.getElementById('form-anak-5-12-l').value, 10) || 0;
+      const anakP = parseInt(document.getElementById('form-anak-5-12-p').value, 10) || 0;
+      const remajaL = parseInt(document.getElementById('form-remaja-13-17-l').value, 10) || 0;
+      const remajaP = parseInt(document.getElementById('form-remaja-13-17-p').value, 10) || 0;
+      const disabilitasL = parseInt(document.getElementById('form-disabilitas-l').value, 10) || 0;
+      const disabilitasP = parseInt(document.getElementById('form-disabilitas-p').value, 10) || 0;
+      const lansiaL = parseInt(document.getElementById('form-lansia-60-l').value, 10) || 0;
+      const lansiaP = parseInt(document.getElementById('form-lansia-60-p').value, 10) || 0;
+
       const rawPayload = {
         id: id || `POSKO-${Date.now()}`,
         nama: document.getElementById('form-nama').value.trim(),
@@ -1300,14 +1505,26 @@
         rincian: {
           laki18_59: parseInt(document.getElementById('form-laki-18-59').value, 10) || 0,
           perempuan18_59: parseInt(document.getElementById('form-perempuan-18-59').value, 10) || 0,
-          bayi0_11: parseInt(document.getElementById('form-bayi-0-11').value, 10) || 0,
-          balita12_59: parseInt(document.getElementById('form-balita-12-59').value, 10) || 0,
-          anak5_12: parseInt(document.getElementById('form-anak-5-12').value, 10) || 0,
-          remaja13_17: parseInt(document.getElementById('form-remaja-13-17').value, 10) || 0,
+          bayi0_11L: bayiL,
+          bayi0_11P: bayiP,
+          bayi0_11: bayiL + bayiP,
+          balita12_59L: balitaL,
+          balita12_59P: balitaP,
+          balita12_59: balitaL + balitaP,
+          anak5_12L: anakL,
+          anak5_12P: anakP,
+          anak5_12: anakL + anakP,
+          remaja13_17L: remajaL,
+          remaja13_17P: remajaP,
+          remaja13_17: remajaL + remajaP,
           bumilMenyusui: parseInt(document.getElementById('form-bumil-menyusui').value, 10) || 0,
           ibuHamilOnly: parseInt(document.getElementById('form-ibu-hamil-only').value, 10) || 0,
-          disabilitas: parseInt(document.getElementById('form-disabilitas').value, 10) || 0,
-          lansia60Plus: parseInt(document.getElementById('form-lansia-60').value, 10) || 0
+          disabilitasL: disabilitasL,
+          disabilitasP: disabilitasP,
+          disabilitas: disabilitasL + disabilitasP,
+          lansia60PlusL: lansiaL,
+          lansia60PlusP: lansiaP,
+          lansia60Plus: lansiaL + lansiaP
         }
       };
 
@@ -1430,7 +1647,7 @@
         '_Siaga Bencana, Tangguh Bersama_',
         '',
         'NB:',
-        'Rincian kategori hanya dihitung pada Pengungsi Menetap; Ibu Hamil tidak dihitung dalam Pengungsi Menetap; Total Pengungsi Terdata di Posko diisi manual.'
+        'Rincian kategori (L & P) hanya dihitung pada Pengungsi Menetap; Ibu Hamil tidak dihitung dalam Pengungsi Menetap; Total Pengungsi Terdata di Posko diisi manual.'
       ].join('\n');
     }
 
@@ -1454,17 +1671,31 @@
 
     function exportCSV() {
       const headers = [
-        'No', 'Nama Posko', 'Wilayah', 'Status', 'Total Pengungsi Terdata di Posko (Manual)', 'Pengungsi Menetap (Tanpa Ibu Hamil)', 'Total KK',
-        'LAKI-LAKI (18-59 Thn)', 'PEREMPUAN (18-59 Thn)', 'BAYI (0-11 Bulan)', 'BALITA (12-59 Bulan)',
-        'ANAK-ANAK (5-12 Thn)', 'REMAJA (13-17 Thn)', 'IBU HAMIL & MENYUSUI (Khusus)', 'KHUSUS IBU HAMIL',
-        'DISABILITAS (Khusus)', 'LANSIA (+60 Thn)', 'Kapasitas Tersisa', 'Koordinator', 'Update Terakhir'
+        'No', 'Nama Posko', 'Wilayah', 'Status',
+        'Total Pengungsi Terdata di Posko (Manual)', 'Pengungsi Menetap (Tanpa Ibu Hamil)', 'Total KK',
+        'LAKI-LAKI (18-59 Thn)', 'PEREMPUAN (18-59 Thn)',
+        'BAYI (0-11 Bln) L', 'BAYI (0-11 Bln) P',
+        'BALITA (12-59 Bln) L', 'BALITA (12-59 Bln) P',
+        'ANAK-ANAK (5-12 Thn) L', 'ANAK-ANAK (5-12 Thn) P',
+        'REMAJA (13-17 Thn) L', 'REMAJA (13-17 Thn) P',
+        'IBU HAMIL & MENYUSUI (Khusus)', 'KHUSUS IBU HAMIL',
+        'DISABILITAS (Khusus) L', 'DISABILITAS (Khusus) P',
+        'LANSIA (+60 Thn) L', 'LANSIA (+60 Thn) P',
+        'Kapasitas Tersisa', 'Koordinator', 'Update Terakhir'
       ];
       const rows = poskoList.map((p, idx) => {
         const r = p.rincian || {};
         return [
-          idx + 1, `"${p.nama}"`, `"${p.wilayah}"`, `"${p.status || 'Aktif'}"`, calculatePoskoTerdataPosko(p), calculatePoskoTotalJiwa(p), p.kk,
-          r.laki18_59 || 0, r.perempuan18_59 || 0, r.bayi0_11 || 0, r.balita12_59 || 0, r.anak5_12 || 0,
-          r.remaja13_17 || 0, r.bumilMenyusui || 0, r.ibuHamilOnly || 0, r.disabilitas || 0, r.lansia60Plus || 0,
+          idx + 1, `"${p.nama}"`, `"${p.wilayah}"`, `"${p.status || 'Aktif'}"`,
+          calculatePoskoTerdataPosko(p), calculatePoskoTotalJiwa(p), p.kk,
+          r.laki18_59 || 0, r.perempuan18_59 || 0,
+          r.bayi0_11L || 0, r.bayi0_11P || 0,
+          r.balita12_59L || 0, r.balita12_59P || 0,
+          r.anak5_12L || 0, r.anak5_12P || 0,
+          r.remaja13_17L || 0, r.remaja13_17P || 0,
+          r.bumilMenyusui || 0, r.ibuHamilOnly || 0,
+          r.disabilitasL || 0, r.disabilitasP || 0,
+          r.lansia60PlusL || 0, r.lansia60PlusP || 0,
           p.kapasitasTersisa || 0, `"${p.koordinator}"`, `"${p.updatedAt}"`
         ].join(',');
       });
