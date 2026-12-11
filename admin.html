@@ -646,11 +646,11 @@
 
     function escapeHtml(val) {
       return String(val ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function calculatePoskoTerdataPosko(p) {
@@ -1409,8 +1409,10 @@
       const totalRentan = poskoList.reduce((acc, p) => acc + calculatePoskoRentanTotal(p), 0);
 
       const poskoLines = poskoList.map((p, idx) =>
-        `${idx + 1}. *${p.nama}* (${p.wilayah}) [${p.status || 'Aktif'}]\n   • Terdata Posko: *${calculatePoskoTerdataPosko(p).toLocaleString('id-ID')}* Jiwa | Menetap: *${calculatePoskoTotalJiwa(p).toLocaleString('id-ID')}* Jiwa / ${Number(p.kk || 0).toLocaleString('id-ID')} Keluarga | Rentan: *${calculatePoskoRentanTotal(p).toLocaleString('id-ID')}* Jiwa`
-      ).join('\n');
+        `${idx + 1}. *${p.nama}* (${p.wilayah}) [${p.status || 'Aktif'}]
+   • Terdata Posko: *${calculatePoskoTerdataPosko(p).toLocaleString('id-ID')}* Jiwa | Menetap: *${calculatePoskoTotalJiwa(p).toLocaleString('id-ID')}* Jiwa / ${Number(p.kk || 0).toLocaleString('id-ID')} Keluarga | Rentan: *${calculatePoskoRentanTotal(p).toLocaleString('id-ID')}* Jiwa`
+      ).join('
+');
 
       const lokasiList = poskoList.map(p => p.nama).join(', ');
 
@@ -1449,7 +1451,8 @@
         '',
         'NB:',
         'Kelompok khusus dihitung dalam Pengungsi Menetap; Total Pengungsi Terdata di Posko diisi manual.'
-      ].join('\n');
+      ].join('
+');
     }
 
     function copyWhatsAppReport() {
@@ -1487,7 +1490,8 @@
         ].join(',');
       });
 
-      const csvBody = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const csvBody = '﻿' + [headers.join(','), ...rows].join('
+');
       const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
