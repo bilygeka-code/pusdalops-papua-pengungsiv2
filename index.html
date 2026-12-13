@@ -97,6 +97,113 @@
     .bar-fill {
       transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* Mode Terang (Light Mode) */
+    html:not(.dark) body {
+      background: radial-gradient(circle at 50% 0%, #dbeafe 0%, #eff6ff 55%, #e2e8f0 100%);
+      color: #0f172a;
+    }
+
+    html:not(.dark) .glass-panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.96) 100%);
+      border: 1px solid rgba(30, 64, 175, 0.18);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+    }
+
+    html:not(.dark) header {
+      background-color: #ffffff !important;
+      border-color: rgba(30, 64, 175, 0.2) !important;
+    }
+
+    html:not(.dark) header .bg-gradient-to-r,
+    html:not(.dark) header svg {
+      opacity: 0.12 !important;
+    }
+
+    html:not(.dark) footer {
+      background-color: #ffffff !important;
+      border-color: rgba(30, 64, 175, 0.2) !important;
+    }
+
+    html:not(.dark) .text-white {
+      color: #0f172a !important;
+    }
+
+    html:not(.dark) .text-slate-100,
+    html:not(.dark) .text-slate-200 {
+      color: #1e293b !important;
+    }
+
+    html:not(.dark) .text-slate-300,
+    html:not(.dark) .text-slate-400,
+    html:not(.dark) .text-blue-200 {
+      color: #334155 !important;
+    }
+
+    html:not(.dark) .text-sky-300,
+    html:not(.dark) .text-blue-300 {
+      color: #1d4ed8 !important;
+    }
+
+    html:not(.dark) .text-cyan-300 {
+      color: #0e7490 !important;
+    }
+
+    html:not(.dark) .text-emerald-300 {
+      color: #047857 !important;
+    }
+
+    html:not(.dark) .text-amber-300,
+    html:not(.dark) .text-amber-400 {
+      color: #b45309 !important;
+    }
+
+    html:not(.dark) .text-pink-300 {
+      color: #be185d !important;
+    }
+
+    html:not(.dark) .kpi-cyan,
+    html:not(.dark) .kpi-cyan *,
+    html:not(.dark) .kpi-blue,
+    html:not(.dark) .kpi-blue *,
+    html:not(.dark) .kpi-green,
+    html:not(.dark) .kpi-green *,
+    html:not(.dark) .kpi-purple,
+    html:not(.dark) .kpi-purple *,
+    html:not(.dark) .kpi-orange,
+    html:not(.dark) .kpi-orange * {
+      color: #ffffff !important;
+    }
+
+    html:not(.dark) .kpi-orange .text-amber-950,
+    html:not(.dark) .kpi-orange .text-amber-950\/90 {
+      color: #451a03 !important;
+    }
+
+    html:not(.dark) .bar-fill span {
+      color: #ffffff !important;
+    }
+
+    html:not(.dark) select,
+    html:not(.dark) input[type="text"],
+    html:not(.dark) .bg-\[\#061229\] {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: rgba(30, 64, 175, 0.25) !important;
+    }
+
+    html:not(.dark) .bg-\[\#091b3d\]\/80,
+    html:not(.dark) .bg-\[\#071530\]\/95,
+    html:not(.dark) .bg-\[\#091c40\]\/95,
+    html:not(.dark) .bg-\[\#0a214a\]\/90,
+    html:not(.dark) .bg-\[\#0d2552\]\/90 {
+      background-color: rgba(241, 245, 249, 0.92) !important;
+    }
+
+    html:not(.dark) tbody tr:hover {
+      background-color: rgba(219, 234, 254, 0.7) !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-500 selection:text-white flex flex-col justify-between">
@@ -194,11 +301,11 @@
             </div>
             <div class="flex items-start sm:items-center gap-2 mt-1 text-[11px] sm:text-[13px] font-mono font-semibold text-white">
               <i class="fa-regular fa-clock text-blue-300 mt-0.5 sm:mt-0 flex-shrink-0"></i>
-              <span id="live-clock-wit" class="break-words leading-snug">Rabu, 9 Desember 2026 10:04:00 WIT</span>
+              <span id="live-clock-wit" class="break-words leading-snug">Minggu, 13 Desember 2026 10:59:00 WIT</span>
             </div>
           </div>
 
-          <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center justify-between sm:justify-start gap-3 border border-blue-400/30">
+          <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2.5 border border-blue-400/30">
             <div class="text-left sm:text-center">
               <p class="text-[11px] font-medium text-blue-200 leading-none">Pembaruan otomatis dalam</p>
               <div id="countdown-timer" class="text-lg sm:text-2xl font-mono font-extrabold text-white tracking-wider mt-1">
@@ -207,6 +314,10 @@
             </div>
             <button type="button" onclick="manualRefresh()" title="Perbarui Data Sekarang" class="p-2.5 rounded-lg bg-blue-600/40 hover:bg-blue-500 text-white border border-blue-400/40 transition active:scale-95 flex-shrink-0">
               <i id="refresh-icon" class="fa-solid fa-rotate text-sm"></i>
+            </button>
+            <button type="button" onclick="toggleThemeMode()" aria-label="Ganti mode terang atau gelap" title="Ganti Mode Terang / Gelap" class="px-3 py-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-white border border-blue-400/35 transition active:scale-95 flex items-center gap-1.5 text-xs font-bold flex-shrink-0">
+              <i data-theme-icon class="fa-solid fa-sun text-amber-300 text-sm"></i>
+              <span data-theme-label class="hidden sm:inline">Mode Gelap</span>
             </button>
           </div>
         </div>
@@ -336,13 +447,11 @@
                   <div class="flex items-center gap-2 border-b border-slate-600 pb-0.5"><span id="y-0" class="w-8 text-right">0</span></div>
 
                   <div id="rincian-bars" class="absolute inset-0 left-10 right-1 bottom-1 grid grid-cols-9 gap-1.5 sm:gap-2 items-end pt-2">
-                    <!-- Diisi dinamis oleh JS -->
                   </div>
                 </div>
               </div>
 
               <div id="rincian-labels" class="grid grid-cols-9 gap-1.5 sm:gap-2 pl-10 pr-1 pt-2 text-center text-[10px] font-semibold text-slate-200 leading-tight">
-                <!-- Label kategori & rincian L/P diisi dinamis oleh JS -->
               </div>
             </div>
           </div>
@@ -363,7 +472,6 @@
           <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-center gap-4 my-auto py-2">
             <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex-shrink-0">
               <svg id="rentan-donut-svg" viewBox="0 0 160 160" class="w-full h-full -rotate-90 transform">
-                <!-- Segmen diisi dinamis via JS -->
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span id="donut-center-total" class="text-2xl sm:text-[26px] font-extrabold text-white leading-none">0</span>
@@ -372,7 +480,6 @@
             </div>
 
             <div id="rentan-legend" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs w-full">
-              <!-- Diisi dinamis via JS -->
             </div>
           </div>
         </div>
@@ -442,10 +549,8 @@
               </tr>
             </thead>
             <tbody id="posko-table-body" class="divide-y divide-blue-400/15 text-xs sm:text-[13px] text-slate-100">
-              <!-- Baris diisi dinamis oleh JS -->
             </tbody>
             <tfoot id="posko-table-foot" class="bg-[#091c40]/95 border-t-2 border-blue-400/35 text-xs sm:text-[13px] font-bold">
-              <!-- Ringkasan total per wilayah diisi dinamis oleh JS -->
             </tfoot>
           </table>
         </div>
@@ -526,6 +631,7 @@
     const DB_ROOT_PATH = 'pusdalops_papua';
     const STORAGE_KEY = 'bpbd_papua_posko_v3';
     const SETTINGS_KEY = 'bpbd_papua_settings_v1';
+    const THEME_STORAGE_KEY = 'bpbd_papua_theme_v1';
     const SYNC_CHANNEL_NAME = 'bpbd_papua_posko_sync_channel';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
 
@@ -533,7 +639,8 @@
       officerName: 'Regu Piket A – Pusdalops BPBD Papua',
       alertStatus: 'SIAGA DARURAT BENCANA',
       footerTicker: 'Informasi Resmi Penanggulangan Bencana di Provinsi Papua',
-      refreshInterval: 300
+      refreshInterval: 300,
+      theme: 'dark'
     };
 
     const DEFAULT_POSKO_DATA = [
@@ -669,6 +776,60 @@
     const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     const fbDb = fbApp.database();
     const dbRef = fbDb.ref(DB_ROOT_PATH);
+
+    function getActiveTheme() {
+      if (systemSettings && (systemSettings.theme === 'light' || systemSettings.theme === 'dark')) {
+        return systemSettings.theme;
+      }
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark') return saved;
+      } catch (e) {}
+      return 'dark';
+    }
+
+    function applyThemeMode(theme) {
+      const mode = theme === 'light' ? 'light' : 'dark';
+      const htmlEl = document.documentElement;
+      if (mode === 'dark') {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, mode);
+      } catch (e) {}
+
+      document.querySelectorAll('[data-theme-label]').forEach((el) => {
+        el.textContent = mode === 'dark' ? 'Mode Gelap' : 'Mode Terang';
+      });
+      document.querySelectorAll('[data-theme-icon]').forEach((el) => {
+        el.className = mode === 'dark'
+          ? 'fa-solid fa-sun text-amber-300 text-sm'
+          : 'fa-solid fa-moon text-slate-700 text-sm';
+      });
+    }
+
+    function toggleThemeMode() {
+      const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+      systemSettings.theme = nextTheme;
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
+      } catch (e) {}
+      applyThemeMode(nextTheme);
+      if (syncChannel) {
+        try {
+          syncChannel.postMessage({
+            type: 'POSKO_SYNC',
+            reason: 'theme_updated',
+            updatedAt: latestCloudStamp,
+            poskoList,
+            settings: systemSettings
+          });
+        } catch (e) {}
+      }
+      showToast(`Tampilan beralih ke ${nextTheme === 'dark' ? 'Mode Gelap' : 'Mode Terang'}.`, 'info');
+    }
 
     function splitGenderPair(r, baseKey, legacyFallback = 0) {
       const hasNewKeys = (r[`${baseKey}L`] !== undefined) || (r[`${baseKey}P`] !== undefined);
@@ -861,7 +1022,7 @@
     });
 
     window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY || event.key === SETTINGS_KEY) {
+      if (event.key === STORAGE_KEY || event.key === SETTINGS_KEY || event.key === THEME_STORAGE_KEY) {
         loadDataFromStorage();
         loadSettingsFromStorage();
         if (activeScope !== 'ALL' && !poskoList.some(p => p.id === activeScope)) {
@@ -919,6 +1080,7 @@
     }
 
     function applySettingsToUI() {
+      applyThemeMode(getActiveTheme());
       document.getElementById('footer-officer-badge').textContent = systemSettings.officerName || DEFAULT_SETTINGS.officerName;
       const alertText = systemSettings.alertStatus || DEFAULT_SETTINGS.alertStatus;
       const tickerText = systemSettings.footerTicker || DEFAULT_SETTINGS.footerTicker;
