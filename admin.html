@@ -1769,8 +1769,7 @@
       const poskoLines = poskoList.map((p, idx) =>
         `${idx + 1}. *${p.nama}* (${p.wilayah}) [${p.status || 'Aktif'}]
    • Terdata Posko: *${calculatePoskoTerdataPosko(p).toLocaleString('id-ID')}* Jiwa | Menetap: *${calculatePoskoTotalJiwa(p).toLocaleString('id-ID')}* Jiwa / ${Number(p.kk || 0).toLocaleString('id-ID')} KK | Rentan: *${calculatePoskoRentanTotal(p).toLocaleString('id-ID')}* Jiwa`
-      ).join('
-');
+      ).join('\n');
 
       const lokasiList = poskoList.map(p => p.nama).join(', ');
 
@@ -1809,8 +1808,7 @@
         '',
         'NB:',
         'Rincian kategori hanya dihitung pada Pengungsi Menetap; Ibu Hamil tidak dihitung dalam Pengungsi Menetap; Total Pengungsi Terdata di Posko diisi manual.'
-      ].join('
-');
+      ].join('\n');
     }
 
     function copyWhatsAppReport() {
@@ -1861,8 +1859,7 @@
         ].join(',');
       });
 
-      const csvBody = '﻿' + [headers.join(','), ...rows].join('
-');
+      const csvBody = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
