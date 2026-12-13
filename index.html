@@ -55,6 +55,11 @@
       background: #3b82f6;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background: radial-gradient(circle at 50% 0%, #102a5c 0%, #071329 55%, #040b1a 100%);
       color: #f8fafc;
@@ -97,7 +102,7 @@
 <body class="antialiased selection:bg-blue-500 selection:text-white flex flex-col justify-between">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-16 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-16 right-3 sm:right-4 left-3 sm:left-auto z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- MAIN CONTAINER -->
   <div class="w-full max-w-[1600px] mx-auto px-3 sm:px-5 pt-3 pb-4 flex-1 flex flex-col gap-3.5">
@@ -141,8 +146,8 @@
 
       <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <!-- Kiri: Logo BPBD + Judul Instansi -->
-        <div class="flex items-center gap-3.5 sm:gap-4">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center">
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div class="w-14 h-14 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center">
             <img
               id="bpbd-logo-img"
               src="logo-bpbd-papua.png"
@@ -159,48 +164,48 @@
             </svg>
           </div>
 
-          <div class="border-l-2 border-blue-400/40 pl-3.5 sm:pl-4">
-            <p class="text-[11px] sm:text-xs font-bold tracking-[0.16em] text-blue-200 uppercase">
+          <div class="border-l-2 border-blue-400/40 pl-3 sm:pl-4 min-w-0">
+            <p class="text-[10px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.16em] text-blue-200 uppercase">
               PEMERINTAH PROVINSI PAPUA
             </p>
-            <h1 class="text-xl sm:text-2xl md:text-[28px] font-extrabold tracking-tight text-white leading-tight drop-shadow">
+            <h1 class="text-lg sm:text-2xl md:text-[28px] font-extrabold tracking-tight text-white leading-tight drop-shadow">
               BPBD PROVINSI PAPUA
             </h1>
-            <p class="text-xs sm:text-sm md:text-[15px] font-extrabold tracking-wide text-amber-400 uppercase mt-0.5">
+            <p class="text-[11px] sm:text-sm md:text-[15px] font-extrabold tracking-wide text-amber-400 uppercase mt-0.5 leading-snug">
               PUSDALOPS PB – DASHBOARD DATA PENGUNGSI
             </p>
           </div>
         </div>
 
         <!-- Kanan: Status Live Data, Waktu WIT & Timer Hitung Mundur -->
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 self-start lg:self-center">
-          <div class="glass-panel rounded-xl px-3.5 py-2 flex flex-col justify-center border border-emerald-400/30">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2">
-                <span class="relative flex h-2.5 w-2.5">
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+          <div class="glass-panel rounded-xl px-3.5 py-2 flex flex-col justify-center border border-emerald-400/30 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
                 </span>
-                <span class="text-xs font-semibold text-slate-200">Data Terakhir Diperbarui</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Data Terakhir Diperbarui</span>
               </div>
-              <span id="cloud-status-pill" class="px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <span id="cloud-status-pill" class="px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 flex-shrink-0">
                 LIVE CLOUD
               </span>
             </div>
-            <div class="flex items-center gap-2 mt-1 text-xs sm:text-[13px] font-mono font-semibold text-white">
-              <i class="fa-regular fa-clock text-blue-300"></i>
-              <span id="live-clock-wit">Rabu, 9 Desember 2026 10:04:00 WIT</span>
+            <div class="flex items-start sm:items-center gap-2 mt-1 text-[11px] sm:text-[13px] font-mono font-semibold text-white">
+              <i class="fa-regular fa-clock text-blue-300 mt-0.5 sm:mt-0 flex-shrink-0"></i>
+              <span id="live-clock-wit" class="break-words leading-snug">Rabu, 9 Desember 2026 10:04:00 WIT</span>
             </div>
           </div>
 
-          <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center gap-3 border border-blue-400/30">
-            <div class="text-center">
+          <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center justify-between sm:justify-start gap-3 border border-blue-400/30">
+            <div class="text-left sm:text-center">
               <p class="text-[11px] font-medium text-blue-200 leading-none">Pembaruan otomatis dalam</p>
-              <div id="countdown-timer" class="text-xl sm:text-2xl font-mono font-extrabold text-white tracking-wider mt-1">
+              <div id="countdown-timer" class="text-lg sm:text-2xl font-mono font-extrabold text-white tracking-wider mt-1">
                 05:00
               </div>
             </div>
-            <button type="button" onclick="manualRefresh()" title="Perbarui Data Sekarang" class="p-2.5 rounded-lg bg-blue-600/40 hover:bg-blue-500 text-white border border-blue-400/40 transition active:scale-95">
+            <button type="button" onclick="manualRefresh()" title="Perbarui Data Sekarang" class="p-2.5 rounded-lg bg-blue-600/40 hover:bg-blue-500 text-white border border-blue-400/40 transition active:scale-95 flex-shrink-0">
               <i id="refresh-icon" class="fa-solid fa-rotate text-sm"></i>
             </button>
           </div>
@@ -214,13 +219,13 @@
     <main id="view-dashboard" class="flex flex-col gap-3.5">
 
       <!-- 2. BARIS KPI UTAMA (5 KARTU BERWARNA CERAH) -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-3.5">
         <!-- Kartu 1: Total Pengungsi Terdata di Posko (Input Manual) -->
-        <div class="kpi-cyan rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
+        <div class="kpi-cyan rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-3.5 sm:gap-4 transition-transform duration-200 hover:-translate-y-0.5">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 p-3 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
             <i class="fa-solid fa-clipboard-user text-2xl sm:text-3xl text-white"></i>
           </div>
-          <div class="relative z-10">
+          <div class="relative z-10 min-w-0">
             <p class="text-[11px] sm:text-xs font-extrabold tracking-wider uppercase text-cyan-100 leading-snug">TOTAL PENGUNGSI TERDATA DI POSKO</p>
             <div class="flex items-baseline gap-2 mt-0.5">
               <span id="kpi-total-terdata-posko" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0</span>
@@ -231,11 +236,11 @@
         </div>
 
         <!-- Kartu 2: Pengungsi Menetap (Rincian Kategori) -->
-        <div class="kpi-blue rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
+        <div class="kpi-blue rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-3.5 sm:gap-4 transition-transform duration-200 hover:-translate-y-0.5">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 p-3 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
             <i class="fa-solid fa-users text-2xl sm:text-3xl text-white"></i>
           </div>
-          <div class="relative z-10">
+          <div class="relative z-10 min-w-0">
             <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-blue-100">PENGUNGSI MENETAP</p>
             <div class="flex items-baseline gap-2 mt-0.5">
               <span id="kpi-total-jiwa" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0</span>
@@ -249,11 +254,11 @@
         </div>
 
         <!-- Kartu 3: Total KK -->
-        <div class="kpi-green rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
+        <div class="kpi-green rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-3.5 sm:gap-4 transition-transform duration-200 hover:-translate-y-0.5">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 p-3 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
             <i class="fa-solid fa-house-chimney-user text-2xl sm:text-3xl text-white"></i>
           </div>
-          <div class="relative z-10">
+          <div class="relative z-10 min-w-0">
             <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-emerald-100">TOTAL KK</p>
             <div class="flex items-baseline gap-2 mt-0.5">
               <span id="kpi-total-kk" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0</span>
@@ -264,11 +269,11 @@
         </div>
 
         <!-- Kartu 4: Kelompok Rentan (5 Kategori) -->
-        <div class="kpi-orange rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/30">
+        <div class="kpi-orange rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-3.5 sm:gap-4 transition-transform duration-200 hover:-translate-y-0.5">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 p-3 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/30">
             <i class="fa-solid fa-people-roof text-2xl sm:text-3xl text-white"></i>
           </div>
-          <div class="relative z-10 flex-1">
+          <div class="relative z-10 flex-1 min-w-0">
             <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-amber-950/90">KELOMPOK RENTAN</p>
             <div class="flex items-baseline gap-2 mt-0.5">
               <span id="kpi-total-rentan" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight drop-shadow-sm">0</span>
@@ -282,11 +287,11 @@
         </div>
 
         <!-- Kartu 5: Posko Aktif -->
-        <div class="kpi-purple rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-4 transition-transform duration-200 hover:-translate-y-0.5">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
+        <div class="kpi-purple rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-3.5 sm:gap-4 transition-transform duration-200 hover:-translate-y-0.5">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 p-3 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/25">
             <i class="fa-solid fa-tent text-2xl sm:text-3xl text-white"></i>
           </div>
-          <div class="relative z-10">
+          <div class="relative z-10 min-w-0">
             <p class="text-xs sm:text-[13px] font-extrabold tracking-wider uppercase text-purple-100">POSKO AKTIF</p>
             <div class="flex items-baseline gap-2 mt-0.5">
               <span id="kpi-posko-aktif" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0</span>
@@ -304,7 +309,7 @@
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
 
         <!-- Kolom 1: Rincian Pengungsi Menetap -->
-        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div class="flex items-start gap-3">
               <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 flex-shrink-0 mt-0.5">
@@ -315,29 +320,36 @@
                 <p class="text-xs text-slate-300/80 mt-0.5">Total di atas otomatis menghitung L + P • Ibu Hamil tidak dihitung dalam jumlah Pengungsi Menetap</p>
               </div>
             </div>
+            <span class="sm:hidden inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-md bg-blue-500/15 border border-blue-400/30 text-[10px] font-semibold text-blue-200">
+              <i class="fa-solid fa-arrows-left-right"></i> Geser ke samping untuk melihat semua kategori
+            </span>
           </div>
 
-          <div class="relative pt-6 pb-1 px-1 flex-1 flex items-end">
-            <div class="w-full h-56 flex flex-col justify-between text-[11px] font-mono text-slate-400 relative">
-              <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-max" class="w-8 text-right">500</span></div>
-              <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-75" class="w-8 text-right">375</span></div>
-              <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-50" class="w-8 text-right">250</span></div>
-              <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-25" class="w-8 text-right">125</span></div>
-              <div class="flex items-center gap-2 border-b border-slate-600 pb-0.5"><span id="y-0" class="w-8 text-right">0</span></div>
+          <div class="overflow-x-auto pb-1 -mx-1 px-1">
+            <div class="min-w-[680px] sm:min-w-0">
+              <div class="relative pt-7 pb-1 px-1 flex-1 flex items-end">
+                <div class="w-full h-56 flex flex-col justify-between text-[11px] font-mono text-slate-400 relative">
+                  <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-max" class="w-8 text-right">300</span></div>
+                  <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-75" class="w-8 text-right">225</span></div>
+                  <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-50" class="w-8 text-right">150</span></div>
+                  <div class="flex items-center gap-2 border-b border-slate-700/60 pb-1"><span id="y-25" class="w-8 text-right">75</span></div>
+                  <div class="flex items-center gap-2 border-b border-slate-600 pb-0.5"><span id="y-0" class="w-8 text-right">0</span></div>
 
-              <div id="rincian-bars" class="absolute inset-0 left-10 right-1 bottom-1 grid grid-cols-3 sm:grid-cols-9 gap-1.5 sm:gap-2 items-end pt-2">
-                <!-- Diisi dinamis oleh JS -->
+                  <div id="rincian-bars" class="absolute inset-0 left-10 right-1 bottom-1 grid grid-cols-9 gap-1.5 sm:gap-2 items-end pt-2">
+                    <!-- Diisi dinamis oleh JS -->
+                  </div>
+                </div>
+              </div>
+
+              <div id="rincian-labels" class="grid grid-cols-9 gap-1.5 sm:gap-2 pl-10 pr-1 pt-2 text-center text-[10px] font-semibold text-slate-200 leading-tight">
+                <!-- Label kategori & rincian L/P diisi dinamis oleh JS -->
               </div>
             </div>
-          </div>
-
-          <div id="rincian-labels" class="grid grid-cols-3 sm:grid-cols-9 gap-1.5 sm:gap-2 pl-10 pr-1 pt-2 text-center text-[10px] font-semibold text-slate-200 leading-tight">
-            <!-- Label kategori & rincian L/P diisi dinamis oleh JS -->
           </div>
         </div>
 
         <!-- Kolom 2: Ringkasan Kelompok Rentan Donut Chart -->
-        <div class="lg:col-span-4 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div class="flex items-center gap-2.5 mb-2">
             <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 flex-shrink-0">
               <i class="fa-solid fa-people-roof text-sm"></i>
@@ -359,7 +371,7 @@
               </div>
             </div>
 
-            <div id="rentan-legend" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs w-full">
+            <div id="rentan-legend" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs w-full">
               <!-- Diisi dinamis via JS -->
             </div>
           </div>
@@ -368,9 +380,9 @@
 
       <!-- 4. BARIS BAWAH: TABEL RINCIAN DATA PENGUNGSI PER POSKO (READ-ONLY) -->
       <section class="glass-panel rounded-2xl overflow-hidden flex flex-col">
-        <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-blue-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#091b3d]/80">
+        <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-blue-400/20 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#091b3d]/80">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 flex-shrink-0">
               <i class="fa-solid fa-list-ul text-sm"></i>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -379,28 +391,28 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-[#061229] border border-blue-400/35 rounded-lg px-2.5 py-1.5">
-              <i class="fa-solid fa-tent text-amber-400 text-xs"></i>
+          <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div class="flex items-center gap-1.5 bg-[#061229] border border-blue-400/35 rounded-lg px-2.5 py-2 sm:py-1.5">
+              <i class="fa-solid fa-tent text-amber-400 text-xs flex-shrink-0"></i>
               <label for="quick-scope-select" class="sr-only">Pilih Posko</label>
-              <select id="quick-scope-select" onchange="setScope(this.value)" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer pr-1">
+              <select id="quick-scope-select" onchange="setScope(this.value)" class="w-full bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer pr-1">
                 <option value="ALL" class="bg-[#061229] text-white">Semua Posko</option>
               </select>
             </div>
 
-            <button type="button" id="btn-reset-scope" onclick="setScope('ALL')" class="hidden px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition items-center gap-1.5 shadow">
+            <button type="button" id="btn-reset-scope" onclick="setScope('ALL')" class="hidden px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition items-center justify-center gap-1.5 shadow">
               <i class="fa-solid fa-layer-group"></i> Semua Posko
             </button>
 
             <label for="filter-wilayah" class="sr-only">Filter Wilayah</label>
-            <select id="filter-wilayah" onchange="currentPage = 1; renderTable();" class="bg-[#061229] border border-blue-400/30 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400">
+            <select id="filter-wilayah" onchange="currentPage = 1; renderTable();" class="w-full sm:w-auto bg-[#061229] border border-blue-400/30 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-400">
               <option value="ALL">Semua Wilayah</option>
               <option value="Kota Jayapura">Kota Jayapura</option>
               <option value="Kab. Jayapura">Kab. Jayapura</option>
               <option value="Kab. Keerom">Kab. Keerom</option>
             </select>
 
-            <div class="relative flex-1 sm:w-64">
+            <div class="relative w-full sm:w-64">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input
                 id="search-posko"
@@ -414,7 +426,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full min-w-[920px] text-left border-collapse">
             <thead>
               <tr class="bg-[#0d2552]/90 border-b border-blue-400/20 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-200">
                 <th class="py-3 px-4 w-12 text-center">No</th>
@@ -439,8 +451,8 @@
         </div>
 
         <div class="px-4 py-2.5 bg-[#071530]/95 border-t border-blue-400/20 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-          <div class="hidden sm:block text-slate-400">
-            Klik baris posko untuk memfilter statistik ke posko tersebut.
+          <div class="text-slate-400 text-[11px] sm:text-xs">
+            Ketuk baris posko untuk memfilter statistik.
           </div>
 
           <div class="flex items-center gap-2 mx-auto sm:mx-0">
@@ -463,7 +475,7 @@
             </button>
           </div>
 
-          <div class="hidden sm:block text-slate-400">
+          <div class="text-slate-400 text-[11px] sm:text-xs">
             Total: <span id="total-records-count" class="font-bold text-white">0</span> Posko
           </div>
         </div>
@@ -474,14 +486,14 @@
 
   <!-- 5. FOOTER RESMI BPBD PROVINSI PAPUA -->
   <footer class="w-full bg-[#040b18] border-t border-blue-400/20 mt-2">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-2 text-xs text-center lg:text-left">
       <div class="flex items-center gap-2.5">
         <span class="inline-block w-3 h-4 bg-amber-400 -skew-x-12 rounded-xs"></span>
         <span class="inline-block w-1.5 h-4 bg-blue-500 -skew-x-12 rounded-xs"></span>
         <span class="font-bold tracking-wide text-slate-100">Siaga Bencana, Tangguh Bersama</span>
       </div>
 
-      <div class="flex items-center gap-2 text-slate-300 font-semibold">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-slate-300 font-semibold">
         <i class="fa-solid fa-globe text-blue-400"></i>
         <span>BPBD Provinsi Papua</span>
         <span class="text-slate-500">|</span>
@@ -489,7 +501,7 @@
       </div>
 
       <div class="flex items-center gap-2 px-3 py-1 rounded-md bg-amber-500/10 border border-amber-400/30 text-amber-300 font-semibold">
-        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+        <i class="fa-solid fa-triangle-exclamation text-amber-400 flex-shrink-0"></i>
         <span id="footer-ticker-text">SIAGA DARURAT BENCANA • Informasi Resmi Penanggulangan Bencana di Provinsi Papua</span>
       </div>
     </div>
@@ -778,10 +790,10 @@
       const pill = document.getElementById('cloud-status-pill');
       if (!pill) return;
       if (live) {
-        pill.className = 'px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        pill.className = 'px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 flex-shrink-0';
         pill.textContent = text || 'LIVE CLOUD';
       } else {
-        pill.className = 'px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        pill.className = 'px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 flex-shrink-0';
         pill.textContent = text || 'CACHE LOKAL';
       }
     }
@@ -1226,10 +1238,16 @@
 
       const barsEl = document.getElementById('rincian-bars');
       barsEl.innerHTML = items.map(item => {
-        const heightPct = Math.max((item.value / yMax) * 100, 3);
+        const heightPct = item.value > 0
+          ? Math.min(100, Math.max((item.value / yMax) * 100, 2))
+          : 0;
         const extraTitle = item.genderBreakdown
           ? ` (L : ${item.genderBreakdown.L}, P : ${item.genderBreakdown.P})`
           : '';
+        const barClass = item.value > 0
+          ? `w-full max-w-[38px] rounded-t-lg bg-gradient-to-b ${item.gradient} shadow-lg relative overflow-hidden border-t border-white/40`
+          : 'w-full max-w-[38px] h-0 overflow-hidden';
+
         return `
           <div class="h-full flex flex-col items-center justify-end group">
             <div class="text-center mb-1 transition-transform group-hover:-translate-y-0.5">
@@ -1238,7 +1256,7 @@
             </div>
             <div
               style="height: ${heightPct}%"
-              class="bar-fill w-full max-w-[38px] rounded-t-lg bg-gradient-to-b ${item.gradient} shadow-lg relative overflow-hidden border-t border-white/40"
+              class="bar-fill ${barClass}"
               title="${item.label}: ${item.value} Jiwa${extraTitle}"
             >
               <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition"></div>
@@ -1312,7 +1330,7 @@
         return `
           <div class="flex items-start gap-2">
             <span class="w-2.5 h-2.5 rounded-full ${cat.dot} mt-1 flex-shrink-0 shadow-sm"></span>
-            <div class="leading-tight">
+            <div class="leading-tight min-w-0">
               <p class="font-bold text-slate-100 text-[11px]">${cat.name}</p>
               <p class="text-[10px] text-slate-300 font-medium">${cat.value.toLocaleString('id-ID')} Jiwa <span class="text-slate-400">(${pct}%)</span></p>
             </div>
@@ -1410,11 +1428,20 @@
       const tfoot = document.getElementById('posko-table-foot');
       if (!tfoot) return;
 
-      const summaryTargets = [
+      const defaultTargets = [
         { wilayah: 'Kota Jayapura', label: 'Total Pengungsi Posko Kota Jayapura', badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40' },
         { wilayah: 'Kab. Jayapura', label: 'Total Pengungsi Posko Kab. Jayapura', badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40' }
       ];
 
+      const extraWilayah = Array.from(new Set(filteredList.map(p => p.wilayah).filter(Boolean)))
+        .filter(w => !defaultTargets.some(d => d.wilayah === w))
+        .map(w => ({
+          wilayah: w,
+          label: `Total Pengungsi Posko ${w}`,
+          badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-400/40'
+        }));
+
+      const summaryTargets = [...defaultTargets, ...extraWilayah];
       const rowsToRender = summaryTargets.filter(t => wilayahFilter === 'ALL' || wilayahFilter === t.wilayah);
 
       if (rowsToRender.length === 0) {
