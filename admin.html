@@ -53,6 +53,100 @@
       box-shadow: 0 10px 30px -5px rgba(2, 8, 23, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(12px);
     }
+
+    /* Mode Terang (Light Mode) */
+    html:not(.dark) body {
+      background: radial-gradient(circle at 50% 0%, #dbeafe 0%, #eff6ff 55%, #e2e8f0 100%);
+      color: #0f172a;
+    }
+
+    html:not(.dark) .glass-panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.96) 100%);
+      border: 1px solid rgba(30, 64, 175, 0.18);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+    }
+
+    html:not(.dark) header,
+    html:not(.dark) footer {
+      background-color: #ffffff !important;
+      border-color: rgba(30, 64, 175, 0.2) !important;
+    }
+
+    html:not(.dark) .text-white {
+      color: #0f172a !important;
+    }
+
+    html:not(.dark) .text-slate-100,
+    html:not(.dark) .text-slate-200 {
+      color: #1e293b !important;
+    }
+
+    html:not(.dark) .text-slate-300,
+    html:not(.dark) .text-slate-400,
+    html:not(.dark) .text-blue-200 {
+      color: #334155 !important;
+    }
+
+    html:not(.dark) .text-sky-300,
+    html:not(.dark) .text-blue-300 {
+      color: #1d4ed8 !important;
+    }
+
+    html:not(.dark) .text-cyan-200,
+    html:not(.dark) .text-cyan-300 {
+      color: #0e7490 !important;
+    }
+
+    html:not(.dark) .text-emerald-200,
+    html:not(.dark) .text-emerald-300 {
+      color: #047857 !important;
+    }
+
+    html:not(.dark) .text-amber-200,
+    html:not(.dark) .text-amber-300,
+    html:not(.dark) .text-amber-400 {
+      color: #b45309 !important;
+    }
+
+    html:not(.dark) .text-purple-200,
+    html:not(.dark) .text-purple-300 {
+      color: #6d28d9 !important;
+    }
+
+    html:not(.dark) .text-rose-200,
+    html:not(.dark) .text-rose-300 {
+      color: #be123c !important;
+    }
+
+    html:not(.dark) input[type="email"],
+    html:not(.dark) input[type="password"],
+    html:not(.dark) input[type="text"],
+    html:not(.dark) input[type="number"],
+    html:not(.dark) select,
+    html:not(.dark) textarea,
+    html:not(.dark) .bg-\[\#061229\],
+    html:not(.dark) .bg-\[\#050e21\],
+    html:not(.dark) .bg-\[\#071530\],
+    html:not(.dark) .bg-\[\#071636\]\/90,
+    html:not(.dark) .bg-\[\#081838\]\/90 {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: rgba(30, 64, 175, 0.25) !important;
+    }
+
+    html:not(.dark) .bg-\[\#0b224d\] {
+      background-color: #eff6ff !important;
+      border-color: rgba(30, 64, 175, 0.2) !important;
+    }
+
+    html:not(.dark) .bg-blue-950\/50 {
+      background-color: rgba(239, 246, 255, 0.95) !important;
+    }
+
+    html:not(.dark) .bg-rose-950\/30 {
+      background-color: rgba(255, 241, 242, 0.95) !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-slate-950 flex flex-col justify-between">
@@ -125,9 +219,15 @@
           <a href="index.html" target="_blank" rel="noopener" class="w-full sm:w-auto text-center px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-blue-300 border border-blue-400/25 transition">
             <i class="fa-solid fa-display mr-1.5"></i>Buka Dashboard
           </a>
-          <button type="submit" id="admin-login-submit-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-right-to-bracket"></i> Masuk Admin
-          </button>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button type="button" onclick="toggleThemeMode()" aria-label="Ganti mode terang atau gelap" title="Ganti Mode Terang / Gelap" class="px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white border border-blue-400/35 transition active:scale-95 flex items-center gap-1.5 text-xs font-bold flex-shrink-0">
+              <i data-theme-icon class="fa-solid fa-sun text-amber-300 text-sm"></i>
+              <span data-theme-label>Mode Gelap</span>
+            </button>
+            <button type="submit" id="admin-login-submit-btn" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-to-bracket"></i> Masuk Admin
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -174,6 +274,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="toggleThemeMode()" aria-label="Ganti mode terang atau gelap" title="Ganti Mode Terang / Gelap" class="px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white border border-blue-400/35 transition active:scale-95 flex items-center gap-1.5 text-xs font-bold">
+          <i data-theme-icon class="fa-solid fa-sun text-amber-300 text-sm"></i>
+          <span data-theme-label>Mode Gelap</span>
+        </button>
         <button type="button" onclick="openPoskoModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 transition">
           <i class="fa-solid fa-plus"></i> Tambah Posko Baru
         </button>
@@ -650,6 +754,7 @@
     const STORAGE_KEY = 'bpbd_papua_posko_v3';
     const SETTINGS_KEY = 'bpbd_papua_settings_v1';
     const LOGS_KEY = 'bpbd_papua_logs_v1';
+    const THEME_STORAGE_KEY = 'bpbd_papua_theme_v1';
     const SYNC_CHANNEL_NAME = 'bpbd_papua_posko_sync_channel';
 
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
@@ -663,7 +768,8 @@
       officerName: 'Regu Piket A – Pusdalops BPBD Papua',
       alertStatus: 'SIAGA DARURAT BENCANA',
       footerTicker: 'Informasi Resmi Penanggulangan Bencana di Provinsi Papua',
-      refreshInterval: 300
+      refreshInterval: 300,
+      theme: 'dark'
     };
 
     const DEFAULT_POSKO_DATA = [
@@ -750,6 +856,50 @@
     let currentUser = null;
     let isRemoteUpdating = false;
     let hasAttachedDbListener = false;
+
+    function getActiveTheme() {
+      if (systemSettings && (systemSettings.theme === 'light' || systemSettings.theme === 'dark')) {
+        return systemSettings.theme;
+      }
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark') return saved;
+      } catch (e) {}
+      return 'dark';
+    }
+
+    function applyThemeMode(theme) {
+      const mode = theme === 'light' ? 'light' : 'dark';
+      const htmlEl = document.documentElement;
+      if (mode === 'dark') {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, mode);
+      } catch (e) {}
+
+      document.querySelectorAll('[data-theme-label]').forEach((el) => {
+        el.textContent = mode === 'dark' ? 'Mode Gelap' : 'Mode Terang';
+      });
+      document.querySelectorAll('[data-theme-icon]').forEach((el) => {
+        el.className = mode === 'dark'
+          ? 'fa-solid fa-sun text-amber-300 text-sm'
+          : 'fa-solid fa-moon text-slate-700 text-sm';
+      });
+    }
+
+    async function toggleThemeMode() {
+      const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+      systemSettings.theme = nextTheme;
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(systemSettings));
+      } catch (e) {}
+      applyThemeMode(nextTheme);
+      await persistCloudAndSync('theme_updated');
+      showToast(`Tampilan beralih ke ${nextTheme === 'dark' ? 'Mode Gelap' : 'Mode Terang'}.`, 'info');
+    }
 
     function splitGenderPair(r, baseKey, legacyFallback = 0) {
       const hasNewKeys = (r[`${baseKey}L`] !== undefined) || (r[`${baseKey}P`] !== undefined);
@@ -952,6 +1102,13 @@
       });
     }
 
+    window.addEventListener('storage', (event) => {
+      if (event.key === THEME_STORAGE_KEY || event.key === SETTINGS_KEY) {
+        loadSettingsAndLogs();
+        applySettingsToUI();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       loadDataFromStorage();
       loadSettingsAndLogs();
@@ -1136,6 +1293,7 @@
     }
 
     function applySettingsToUI() {
+      applyThemeMode(getActiveTheme());
       document.getElementById('admin-active-officer').textContent = systemSettings.officerName;
       document.getElementById('set-officer-name').value = systemSettings.officerName;
       document.getElementById('set-alert-status').value = systemSettings.alertStatus;
@@ -1609,8 +1767,10 @@
       const totalRentan = poskoList.reduce((acc, p) => acc + calculatePoskoRentanTotal(p), 0);
 
       const poskoLines = poskoList.map((p, idx) =>
-        `${idx + 1}. *${p.nama}* (${p.wilayah}) [${p.status || 'Aktif'}]\n   • Terdata Posko: *${calculatePoskoTerdataPosko(p).toLocaleString('id-ID')}* Jiwa | Menetap: *${calculatePoskoTotalJiwa(p).toLocaleString('id-ID')}* Jiwa / ${Number(p.kk || 0).toLocaleString('id-ID')} KK | Rentan: *${calculatePoskoRentanTotal(p).toLocaleString('id-ID')}* Jiwa`
-      ).join('\n');
+        `${idx + 1}. *${p.nama}* (${p.wilayah}) [${p.status || 'Aktif'}]
+   • Terdata Posko: *${calculatePoskoTerdataPosko(p).toLocaleString('id-ID')}* Jiwa | Menetap: *${calculatePoskoTotalJiwa(p).toLocaleString('id-ID')}* Jiwa / ${Number(p.kk || 0).toLocaleString('id-ID')} KK | Rentan: *${calculatePoskoRentanTotal(p).toLocaleString('id-ID')}* Jiwa`
+      ).join('
+');
 
       const lokasiList = poskoList.map(p => p.nama).join(', ');
 
@@ -1649,7 +1809,8 @@
         '',
         'NB:',
         'Rincian kategori hanya dihitung pada Pengungsi Menetap; Ibu Hamil tidak dihitung dalam Pengungsi Menetap; Total Pengungsi Terdata di Posko diisi manual.'
-      ].join('\n');
+      ].join('
+');
     }
 
     function copyWhatsAppReport() {
@@ -1700,7 +1861,8 @@
         ].join(',');
       });
 
-      const csvBody = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const csvBody = '﻿' + [headers.join(','), ...rows].join('
+');
       const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
