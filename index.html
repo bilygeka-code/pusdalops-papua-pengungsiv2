@@ -599,7 +599,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2 text-slate-300 font-semibold">
-        <span>&copy; 2026 Pusdalops PB</span>
+        <span>© 2026</span>
         <span class="text-slate-500">|</span>
         <span id="footer-officer-badge" class="text-sky-300">Created by Bilardo A. Amijaya</span>
       </div>
@@ -634,8 +634,8 @@
     const SYNC_CHANNEL_NAME = 'bpbd_papua_posko_sync_channel';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
 
-const DEFAULT_SETTINGS = {
-      officerName: 'Pusdalops PB BPBD Provinsi Papua',
+    const DEFAULT_SETTINGS = {
+      officerName: 'Created by Bilardo A. Amijaya',
       alertStatus: 'SIAGA DARURAT BENCANA',
       footerTicker: 'Pusdalops PB BPBD Provinsi Papua',
       refreshInterval: 300,
@@ -1080,10 +1080,16 @@ const DEFAULT_SETTINGS = {
 
     function applySettingsToUI() {
       applyThemeMode(getActiveTheme());
-      document.getElementById('footer-officer-badge').textContent = systemSettings.officerName || DEFAULT_SETTINGS.officerName;
+      const badgeEl = document.getElementById('footer-officer-badge');
+      if (badgeEl) {
+        badgeEl.textContent = 'Created by Bilardo A. Amijaya';
+      }
       const alertText = systemSettings.alertStatus || DEFAULT_SETTINGS.alertStatus;
       const tickerText = systemSettings.footerTicker || DEFAULT_SETTINGS.footerTicker;
-      document.getElementById('footer-ticker-text').textContent = `${alertText} • ${tickerText}`;
+      const tickerEl = document.getElementById('footer-ticker-text');
+      if (tickerEl) {
+        tickerEl.textContent = `${alertText} • ${tickerText}`;
+      }
     }
 
     function startLiveClockAndCountdown() {
