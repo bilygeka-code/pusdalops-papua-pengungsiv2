@@ -388,7 +388,7 @@
           <i class="fa-solid fa-house-chimney-user absolute -right-3 -bottom-4 text-7xl text-white/10 pointer-events-none"></i>
         </div>
 
-        <!-- Kartu 4: Kelompok Rentan (5 Kategori) -->
+        <!-- Kartu 4: Kelompok Rentan -->
         <div class="kpi-orange rounded-2xl p-4 sm:p-5 relative overflow-hidden flex items-center gap-3.5 sm:gap-4 transition-transform duration-200 hover:-translate-y-0.5">
           <div class="w-13 h-13 sm:w-16 sm:h-16 p-3 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0 border border-white/30">
             <i class="fa-solid fa-people-roof text-2xl sm:text-3xl text-white"></i>
@@ -474,7 +474,7 @@
             </div>
             <div>
               <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Kelompok Rentan</h2>
-              <p class="text-[11px] text-slate-400">Bayi, Balita, Ibu Hamil (Khusus), Disabilitas (Khusus), Lansia +60 Thn (Khusus)</p>
+              <p class="text-[11px] text-slate-400">Bayi, Balita, Anak 5-12 Thn, Ibu Hamil (Khusus), Disabilitas (Khusus), Lansia +60 Thn (Khusus)</p>
             </div>
           </div>
 
@@ -938,12 +938,14 @@
       const r = p.rincian || {};
       const bayi = Number(r.bayi0_11L || 0) + Number(r.bayi0_11P || 0);
       const balita = Number(r.balita12_59L || 0) + Number(r.balita12_59P || 0);
+      const anak = Number(r.anak5_12L || 0) + Number(r.anak5_12P || 0);
       const disabilitas = Number(r.disabilitasL || 0) + Number(r.disabilitasP || 0);
       const lansia = Number(r.lansia60PlusL || 0) + Number(r.lansia60PlusP || 0);
 
       return (
         bayi +
         balita +
+        anak +
         Number(r.bumilMenyusui || 0) +
         disabilitas +
         lansia
@@ -1461,6 +1463,7 @@
       const categories = [
         { name: 'Bayi 0-11 Bln', value: sumCat.bayi0_11L + sumCat.bayi0_11P, color: '#34d399', dot: 'bg-emerald-400' },
         { name: 'Balita 12-59 Bln', value: sumCat.balita12_59L + sumCat.balita12_59P, color: '#38bdf8', dot: 'bg-sky-400' },
+        { name: 'Anak 5-12 Thn', value: sumCat.anak5_12L + sumCat.anak5_12P, color: '#fb923c', dot: 'bg-orange-400' },
         { name: 'Ibu Hamil (Khusus)', value: sumCat.bumilMenyusui, color: '#ec4899', dot: 'bg-pink-500' },
         { name: 'Disabilitas (Khusus)', value: sumCat.disabilitasL + sumCat.disabilitasP, color: '#14b8a6', dot: 'bg-teal-400' },
         { name: 'Lansia +60 Thn (Khusus)', value: sumCat.lansia60PlusL + sumCat.lansia60PlusP, color: '#f59e0b', dot: 'bg-amber-500' }
