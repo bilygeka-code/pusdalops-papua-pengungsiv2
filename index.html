@@ -635,10 +635,10 @@
     const SYNC_CHANNEL_NAME = 'bpbd_papua_posko_sync_channel';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
 
-    const DEFAULT_SETTINGS = {
-      officerName: 'Pusdalops BPBD Papua',
+const DEFAULT_SETTINGS = {
+      officerName: 'Pusdalops PB BPBD Provinsi Papua',
       alertStatus: 'SIAGA DARURAT BENCANA',
-      footerTicker: ',
+      footerTicker: 'Pusdalops PB BPBD Provinsi Papua',
       refreshInterval: 300,
       theme: 'dark'
     };
