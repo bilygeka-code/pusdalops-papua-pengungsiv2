@@ -251,8 +251,8 @@
         <div class="absolute inset-0 bg-gradient-to-r from-[#061229] via-[#061229]/65 to-[#061229]/90"></div>
       </div>
 
-      <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Kiri: Logo BPBD + Judul Instansi + Status Siaga -->
+      <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <!-- Kiri: Logo BPBD + Judul Instansi -->
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <div class="w-14 h-14 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center">
             <img
@@ -272,15 +272,9 @@
           </div>
 
           <div class="border-l-2 border-blue-400/40 pl-3 sm:pl-4 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <p class="text-[10px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.16em] text-blue-200 uppercase">
-                PEMERINTAH PROVINSI PAPUA
-              </p>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase">
-                <i class="fa-solid fa-triangle-exclamation text-amber-400 flex-shrink-0"></i>
-                <span id="header-alert-badge">SIAGA DARURAT BENCANA • BPBD Provinsi Papua</span>
-              </span>
-            </div>
+            <p class="text-[10px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.16em] text-blue-200 uppercase">
+              PEMERINTAH PROVINSI PAPUA
+            </p>
             <h1 class="text-lg sm:text-2xl md:text-[28px] font-extrabold tracking-tight text-white leading-tight drop-shadow mt-0.5">
               BPBD PROVINSI PAPUA
             </h1>
@@ -290,41 +284,50 @@
           </div>
         </div>
 
-        <!-- Kanan: Status Live Data, Waktu WIT & Timer Hitung Mundur -->
-        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
-          <div class="glass-panel rounded-xl px-3.5 py-2 flex flex-col justify-center border border-emerald-400/30 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+        <!-- Kanan: Baris atas sejajar (Live Cloud + Pembaruan Otomatis/Mode Gelap), baris bawah Status Siaga -->
+        <div class="flex flex-col items-stretch sm:items-end gap-2 w-full lg:w-auto">
+          <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 w-full">
+            <div class="glass-panel rounded-xl px-3.5 py-2 flex flex-col justify-center border border-emerald-400/30 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+                  </span>
+                  <span class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Data Terakhir Diperbarui</span>
+                </div>
+                <span id="cloud-status-pill" class="px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 flex-shrink-0">
+                  LIVE CLOUD
                 </span>
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Data Terakhir Diperbarui</span>
               </div>
-              <span id="cloud-status-pill" class="px-2 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 flex-shrink-0">
-                LIVE CLOUD
-              </span>
+              <div class="flex items-start sm:items-center gap-2 mt-1 text-[11px] sm:text-[13px] font-mono font-semibold text-white">
+                <i class="fa-regular fa-clock text-blue-300 mt-0.5 sm:mt-0 flex-shrink-0"></i>
+                <span id="live-clock-wit" class="break-words leading-snug">Minggu, 13 Desember 2026 10:59:00 WIT</span>
+              </div>
             </div>
-            <div class="flex items-start sm:items-center gap-2 mt-1 text-[11px] sm:text-[13px] font-mono font-semibold text-white">
-              <i class="fa-regular fa-clock text-blue-300 mt-0.5 sm:mt-0 flex-shrink-0"></i>
-              <span id="live-clock-wit" class="break-words leading-snug">Minggu, 13 Desember 2026 10:59:00 WIT</span>
+
+            <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2.5 border border-blue-400/30">
+              <div class="text-left sm:text-center">
+                <p class="text-[11px] font-medium text-blue-200 leading-none">Pembaruan otomatis dalam</p>
+                <div id="countdown-timer" class="text-lg sm:text-2xl font-mono font-extrabold text-white tracking-wider mt-1">
+                  05:00
+                </div>
+              </div>
+              <button type="button" onclick="manualRefresh()" title="Perbarui Data Sekarang" class="p-2.5 rounded-lg bg-blue-600/40 hover:bg-blue-500 text-white border border-blue-400/40 transition active:scale-95 flex-shrink-0">
+                <i id="refresh-icon" class="fa-solid fa-rotate text-sm"></i>
+              </button>
+              <button type="button" onclick="toggleThemeMode()" aria-label="Ganti mode terang atau gelap" title="Ganti Mode Terang / Gelap" class="px-3 py-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-white border border-blue-400/35 transition active:scale-95 flex items-center gap-1.5 text-xs font-bold flex-shrink-0">
+                <i data-theme-icon class="fa-solid fa-sun text-amber-300 text-sm"></i>
+                <span data-theme-label class="hidden sm:inline">Mode Gelap</span>
+              </button>
             </div>
           </div>
 
-          <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2.5 border border-blue-400/30">
-            <div class="text-left sm:text-center">
-              <p class="text-[11px] font-medium text-blue-200 leading-none">Pembaruan otomatis dalam</p>
-              <div id="countdown-timer" class="text-lg sm:text-2xl font-mono font-extrabold text-white tracking-wider mt-1">
-                05:00
-              </div>
-            </div>
-            <button type="button" onclick="manualRefresh()" title="Perbarui Data Sekarang" class="p-2.5 rounded-lg bg-blue-600/40 hover:bg-blue-500 text-white border border-blue-400/40 transition active:scale-95 flex-shrink-0">
-              <i id="refresh-icon" class="fa-solid fa-rotate text-sm"></i>
-            </button>
-            <button type="button" onclick="toggleThemeMode()" aria-label="Ganti mode terang atau gelap" title="Ganti Mode Terang / Gelap" class="px-3 py-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-white border border-blue-400/35 transition active:scale-95 flex items-center gap-1.5 text-xs font-bold flex-shrink-0">
-              <i data-theme-icon class="fa-solid fa-sun text-amber-300 text-sm"></i>
-              <span data-theme-label class="hidden sm:inline">Mode Gelap</span>
-            </button>
+          <div class="flex items-center justify-center sm:justify-end w-full">
+            <span class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase">
+              <i class="fa-solid fa-triangle-exclamation text-amber-400 flex-shrink-0"></i>
+              <span id="header-alert-badge" class="truncate">SIAGA DARURAT BENCANA • BPBD Provinsi Papua</span>
+            </span>
           </div>
         </div>
       </div>
